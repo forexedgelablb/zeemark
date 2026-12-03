@@ -24,6 +24,7 @@ Last updated: 2026-12-03
 - [x] CI runs #28-#33 passed the catalog security and database status changes
 - [x] CI run #43 passed typecheck, tests, and application build for the catalog data layer and storefront catalogue page
 - [x] CI run #50 passed typecheck, tests, and application build after currency-aware price formatting was added
+- [x] CI run #63 passed after the staff Edge Function JWT verification configuration was committed (2026-12-03)
 - [x] Next.js storefront scaffold and responsive ZEEMARK Lebanon landing page
 - [x] Static export configuration for the storefront
 - [x] Catalog-domain workspace package with product onboarding validation and pricing calculations
