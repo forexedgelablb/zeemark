@@ -1,7 +1,8 @@
 {
   "countryCode": "EG",
   "marketplaceName": "ZEEMARKT-EGY",
-  "currency": "EGP",
+  "supportedCurrencies": ["EGP"],
+  "defaultCurrency": "EGP",
   "locale": "en-EG",
   "deploymentStatus": "planned"
 }
