@@ -1,0 +1,39 @@
+.page { min-height: 100vh; background: #f5f6f1; color: #142d3a; }
+.header { height: 72px; padding: 0 6%; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e1e7df; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: #142d3a; font-size: 13px; font-weight: 800; letter-spacing: .15em; }
+.mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #142d3a; color: #c6e5a4; font: italic 20px Georgia,serif; }
+.headerLabel, .eyebrow { color: #78915f; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+.logout, .secondaryButton { border: 1px solid #d4ddd0; background: transparent; padding: 9px 14px; color: #52646b; font-size: 11px; cursor: pointer; }
+.shell { width: min(1120px, 88%); margin: 0 auto; padding: 68px 0 100px; }
+.heading { max-width: 650px; margin-bottom: 38px; }
+.heading h1 { margin: 14px 0; font-size: clamp(38px, 5vw, 58px); letter-spacing: -.06em; line-height: 1.05; }
+.heading h1 em { font-family: Georgia,serif; font-weight: 500; }
+.heading > p:last-child { max-width: 540px; color: #718087; font-size: 12px; line-height: 1.8; }
+.loginCard, .notice, .records { border: 1px solid #e0e7dd; background: #fff; padding: 28px; }
+.loginCard { width: min(430px, 100%); }
+.loginCard h2, .recordsHead h2 { margin: 8px 0 22px; font-size: 22px; letter-spacing: -.04em; }
+.loginCard label { display: block; margin: 16px 0 7px; color: #53656b; font-size: 11px; }
+.loginCard input { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid #dce4d9; background: #fbfcf9; color: #142d3a; outline-color: #8ca578; }
+.primaryButton { width: 100%; margin-top: 20px; min-height: 44px; border: 0; background: #142d3a; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+.primaryButton:disabled { opacity: .55; cursor: wait; }
+.helper { color: #89958f; font-size: 10px; line-height: 1.7; }
+.loginCard .helper { margin-top: 17px; }
+.error { color: #a04436; font-size: 11px; line-height: 1.6; }
+.notice { max-width: 680px; color: #65767a; font-size: 12px; line-height: 1.8; }
+.notice strong { color: #142d3a; font-size: 14px; }
+.notice p { margin: 8px 0 0; }
+.secondaryButton { margin-top: 18px; }
+.records { width: 100%; }
+.recordsHead { display: flex; justify-content: space-between; align-items: end; gap: 18px; padding-bottom: 20px; }
+.recordsHead h2 { margin-bottom: 0; }
+.recordsHead > span { color: #89958f; font-size: 10px; }
+.tableWrap { overflow-x: auto; }
+.records table { width: 100%; border-collapse: collapse; min-width: 820px; text-align: left; }
+.records th { padding: 12px 10px; background: #f2f5ee; color: #728078; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.records td { padding: 14px 10px; border-bottom: 1px solid #edf0ea; color: #42565e; font-size: 11px; white-space: nowrap; }
+.records td strong, .records td small { display: block; }
+.records td strong { color: #142d3a; font-size: 11px; }
+.records td small { margin-top: 5px; color: #99a29c; font-size: 9px; }
+.status { display: inline-block; padding: 5px 7px; background: #edf2e8; color: #657e50; font-size: 9px; text-transform: capitalize; }
+.records > .helper { margin-top: 18px; }
+@media (max-width: 640px) { .header { padding: 0 5%; } .headerLabel { display: none; } .shell { width: 90%; padding-top: 48px; } .loginCard, .notice, .records { padding: 20px; } .recordsHead { align-items: start; flex-direction: column; } }
