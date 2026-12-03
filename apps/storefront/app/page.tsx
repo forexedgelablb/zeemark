@@ -27,7 +27,7 @@ const steps = [
 
 export default function HomePage() {
   return (
-    <main>
+    <main id="top">
       <div className="announcement">
         <span className="announcement-dot" />
         ZEEMARK Lebanon pilot is being prepared
@@ -151,7 +151,7 @@ export default function HomePage() {
       <footer className="site-footer">
         <a className="brand brand-footer" href="#"><span className="brand-mark">Z</span><span className="brand-name">ZEE<span>MARK</span></span></a>
         <span>© 2026 ZEEMARK. Built for discovery.</span>
-        <a href="#top" onClick={(event) => { event.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Back to top ↑</a>
+        <a href="#top">Back to top ↑</a>
       </footer>
     </main>
   );
