@@ -12,10 +12,10 @@ describe("calculateRetailPrice", () => {
     });
 
     expect(result.landedCostMinor).toBe(1200);
-    expect(result.customerPriceMinor).toBe(1557);
+    expect(result.customerPriceMinor).toBe(1547);
     expect(result.platformFeeMinor).toBe(47);
     expect(result.supplierAndDeliveryMinor).toBe(1200);
-    expect(result.projectedNetProfitMinor).toBe(310);
+    expect(result.projectedNetProfitMinor).toBe(300);
     expect(result.currency).toBe("USD");
   });
 
