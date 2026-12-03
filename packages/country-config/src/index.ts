@@ -14,8 +14,8 @@ export interface CountryConfig {
 }
 
 const COUNTRY_CONFIGS: Record<CountryCode, CountryConfig> = {
-  LB: lebanon,
-  EG: egypt,
+  LB: lebanon as CountryConfig,
+  EG: egypt as CountryConfig,
 };
 
 export function loadCountryConfig(
