@@ -17,7 +17,7 @@ The shared codebase will contain:
 - Admin and operations console
 - API and domain services
 - Supplier directory and supplier integrations
-- Product normalization and pricing rules
+- Product normalization and pricing rules (initial tested pricing engine in `packages/catalog-domain`)
 - Cart, checkout, order lifecycle, and customer support
 - Payment orchestration and reconciliation
 - Fulfillment, delivery, returns, and refunds
