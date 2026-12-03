@@ -44,12 +44,13 @@ Last updated: 2026-12-03
 
 ## Storefront status
 
-The Lebanon landing page is implemented and its production build passes CI (CI run #20). It currently presents the marketplace concept and category previews only. It is not yet connected to a product database, customer accounts, cart, checkout, or live supplier feeds.
+The Lebanon landing page is implemented. The Next.js app is configured for static export so it can be hosted on a free static-site plan. CI run #25 has passed type-checking and tests; the static production build is still being verified. Render service creation was attempted but Render could not fetch this private GitHub repository from the currently connected Git provider account. Connect the `forexedgelablb/zeemarkt` repository to Render before retrying deployment. The page currently presents the marketplace concept and category previews only; it is not connected to product persistence, customer accounts, cart, checkout, or live supplier feeds.
 
 ## Not yet done
 
 - [ ] Apply and verify the initial catalog migration against a country-specific PostgreSQL database
 - [ ] Provision independent Lebanon and Egypt databases
+- [ ] Choose a database provider: the Render workspace already has its single active Free Postgres instance assigned to another project; do not reuse it. Render Free Postgres also expires after 30 days. A paid Render database must not be created without explicit cost approval.
 - Authentication, customer accounts, and admin roles
 - Product/category persistence and admin catalogue management
 - Supplier integrations and supplier availability refresh
