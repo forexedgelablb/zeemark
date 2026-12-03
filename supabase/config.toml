@@ -1,0 +1,2 @@
+[functions.staff-product-costs]
+verify_jwt = true
