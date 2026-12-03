@@ -22,8 +22,8 @@ Last updated: 2026-12-03
 - [x] Country configuration package scaffolding
 - [x] Country configuration contract and validation
 - [x] Initial country configuration tests authored
-- [ ] Local dependency installation and test execution
-- [ ] CI workflow
+- [ ] Local dependency installation and test execution (not run in this session)
+- [x] CI workflow added (first GitHub Actions run pending)
 - [ ] Database schema and migrations
 - [ ] Authentication and role model
 - [ ] Lebanon storefront and admin
