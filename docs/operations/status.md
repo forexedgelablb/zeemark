@@ -28,6 +28,7 @@ Last updated: 2026-12-03
 - [x] Publishing gate: a product must be approved and confirmed in stock
 - [x] Retail price calculation for landed cost, markup, platform fee, and projected net profit
 - [x] Initial country-scoped supplier, category, product, and pricing-rule SQL migration authored
+- [x] Follow-up catalog row-level security migration authored (not yet applied to a database)
 
 ## Country configuration behavior
 
@@ -43,6 +44,16 @@ Last updated: 2026-12-03
 - Platform fee is grossed up in the customer price estimate.
 - Tax, FX, discounts, returns, and provider-specific payment charges are not yet included.
 - Imported products must pass review before publication; availability must be confirmed as in stock.
+
+## Catalog access controls authored
+
+- Row-level security is enabled in the second migration for suppliers, categories, products, and price rules.
+- Public catalogue reads are limited to active categories and products that are approved, confirmed in stock, and published.
+- Supplier records and draft catalogue records are staff-only.
+- Staff policies require trusted JWT app_metadata claims for country and role; user-editable metadata is not used for authorization.
+- Staff roles currently scoped in the migration are `catalog_admin` and `supplier_manager`.
+- Normal staff deletion is not provided; records should be paused or archived.
+- These policies still require application against a ZEEMARK database and live role-based tests before they can be considered verified.
 
 ## Storefront and deployment status
 
@@ -64,7 +75,8 @@ Last updated: 2026-12-03
 ## Not yet done
 
 - [ ] Select or create a ZEEMARK-specific Supabase organization and provision the Lebanon development database after cost review
-- [ ] Apply and verify the initial catalog migration against the ZEEMARK-LB database
+- [ ] Apply and verify migrations 0001 and 0002 against the ZEEMARK-LB database
+- [ ] Test public and staff row-level security with separate anon/authenticated roles
 - [ ] Provision an independent Egypt database only when its rollout begins
 - [ ] Resolve Render's GitHub provider authorization for `forexedgelablb/zeemarkt`
 - [ ] Deploy the static ZEEMARK-LB storefront
@@ -79,7 +91,7 @@ Last updated: 2026-12-03
 
 ## Next implementation sequence
 
-1. Secure a ZEEMARK-only database boundary and apply the existing catalog foundation migration.
+1. Secure a ZEEMARK-only database boundary and apply the catalog migrations.
 2. Implement supplier, product, category, and product-review persistence.
 3. Build the admin catalogue and supplier operations screens.
 4. Add customer accounts, cart, and order lifecycle.
