@@ -4,6 +4,37 @@ export type MarketplaceCountry = "LB" | "EG";
 export type ProductReviewStatus = "draft" | "pending_review" | "approved" | "rejected";
 export type ProductAvailability = "in_stock" | "out_of_stock" | "unknown";
 
+/**
+ * Formats a database minor-unit amount using the currency's actual ISO fraction
+ * digits. PostgreSQL bigint values may arrive as strings through PostgREST.
+ */
+export function formatMinorCurrency(
+  amountMinor: number | string,
+  currency: string,
+  locale = "en-US",
+): string {
+  if (!/^[A-Z]{3}$/.test(currency)) {
+    throw new Error("Currency must be a three-letter uppercase code");
+  }
+
+  if (typeof amountMinor === "string" && !/^(0|[1-9][0-9]*)$/.test(amountMinor)) {
+    throw new Error("Price amount must be a non-negative integer");
+  }
+
+  const amount = Number(amountMinor);
+  if (!Number.isSafeInteger(amount) || amount < 0) {
+    throw new Error("Price amount exceeds the safe integer range");
+  }
+
+  const formatter = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency,
+  });
+  const fractionDigits = formatter.resolvedOptions().maximumFractionDigits;
+
+  return formatter.format(amount / 10 ** fractionDigits);
+}
+
 export interface CatalogEnvironment {
   supabaseUrl: string;
   supabaseAnonKey: string;
@@ -35,7 +66,7 @@ export interface PublicPrice {
   id: string;
   country_code: MarketplaceCountry;
   product_id: string;
-  customer_price_minor: number;
+  customer_price_minor: number | string;
   currency: string;
   effective_from: string;
 }
