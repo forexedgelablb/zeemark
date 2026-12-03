@@ -19,8 +19,11 @@ Last updated: 2026-12-03
 - [x] Turborepo task pipeline
 - [x] Environment variable example without credentials
 - [x] Architecture overview
-- [ ] Application and package scaffolding
-- [ ] Automated test setup and CI
+- [x] Country configuration package scaffolding
+- [x] Country configuration contract and validation
+- [x] Initial country configuration tests authored
+- [ ] Local dependency installation and test execution
+- [ ] CI workflow
 - [ ] Database schema and migrations
 - [ ] Authentication and role model
 - [ ] Lebanon storefront and admin
@@ -29,16 +32,25 @@ Last updated: 2026-12-03
 - [ ] 9Router integration
 - [ ] Egypt deployment configuration
 
+## Country configuration behavior
+
+- Lebanon config supports USD and LBP; USD is currently a provisional default, not a final payment decision.
+- Egypt config supports EGP.
+- The shared package validates country identity, marketplace identity, supported currencies, default currency, and locale.
+- The initial tests cover both country configurations, unknown country rejection, cross-country identity mismatch, and unsupported default currency.
+- Tests have been committed but have **not yet been executed** in a local or CI runtime.
+
 ## Not yet done
 
 No production services have been provisioned. No live supplier, payment, shipping, or AI-agent integration is connected. No real customer or transaction data exists in this repository.
 
 ## Next implementation sequence
 
-1. Establish the TypeScript package conventions and test runner.
-2. Define country configuration contracts and test isolation rules.
-3. Build the core domain types and validation.
-4. Add catalog and supplier modules.
-5. Implement Lebanon order lifecycle and payment boundaries.
-6. Add AI agent capabilities behind approval gates.
-7. Verify the Lebanon pilot before preparing Egypt deployment.
+1. Install dependencies and run the focused and full test suites; fix any issues found.
+2. Add CI to run tests and type checks on every change.
+3. Define country-scoped environment and database boundaries.
+4. Build core domain types and validation.
+5. Add catalog and supplier modules.
+6. Implement Lebanon order lifecycle and payment boundaries.
+7. Add AI agent capabilities behind approval gates.
+8. Verify the Lebanon pilot before preparing Egypt deployment.
