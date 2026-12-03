@@ -12,6 +12,8 @@ Last updated: 2026-12-03
 - [x] No physical inventory ownership in the initial business model
 - [x] Human approval required for sensitive financial actions
 - [x] No paid infrastructure or financial commitments without explicit approval
+- [x] ZEEMARK uses the existing Supabase organization `charbel oneissy`, with a separate ZEEMARK project
+- [x] Imperial Elite Supabase project and all Imperial Elite resources are strictly out of scope
 
 ## Verified repository foundation
 
@@ -27,8 +29,7 @@ Last updated: 2026-12-03
 - [x] Supplier product onboarding and review-state validation
 - [x] Publishing gate: a product must be approved and confirmed in stock
 - [x] Retail price calculation for landed cost, markup, platform fee, and projected net profit
-- [x] Initial country-scoped supplier, category, product, and pricing-rule SQL migration authored
-- [x] Follow-up catalog row-level security migration authored (not yet applied to a database)
+- [x] Catalog database migrations 0001-0005 committed
 
 ## Country configuration behavior
 
@@ -45,57 +46,68 @@ Last updated: 2026-12-03
 - Tax, FX, discounts, returns, and provider-specific payment charges are not yet included.
 - Imported products must pass review before publication; availability must be confirmed as in stock.
 
-## Catalog access controls authored
+## Catalog access controls
 
-- Row-level security is enabled in the second migration for suppliers, categories, products, and price rules.
+- Row-level security is enabled for suppliers, categories, products, and product price rules.
 - Public catalogue reads are limited to active categories and products that are approved, confirmed in stock, and published.
 - Supplier records and draft catalogue records are staff-only.
 - Staff policies require trusted JWT app_metadata claims for country and role; user-editable metadata is not used for authorization.
-- Staff roles currently scoped in the migration are `catalog_admin` and `supplier_manager`.
+- Staff roles currently scoped are `catalog_admin` and `supplier_manager`.
+- The Lebanon database is pinned to country code `LB` by a private-schema security-definer function and singleton marketplace setting.
+- This prevents Egypt country records from being read or written through the Lebanon database policies.
 - Normal staff deletion is not provided; records should be paused or archived.
-- These policies still require application against a ZEEMARK database and live role-based tests before they can be considered verified.
+
+## Supabase database status
+
+- Supabase project created in the existing organization `charbel oneissy`:
+  - Project: `zeemarkt-lb-dev`
+  - Project ref: `oyplifwgdduxzlqzharj`
+  - Region: `eu-central-1`
+  - Status: `ACTIVE_HEALTHY`
+- This is a separate project from `imperial-elite-drago-db`. No ZEEMARK migration or operation was run against the Imperial Elite project.
+- Applied and recorded migrations:
+  1. `catalog_foundation`
+  2. `catalog_row_level_security`
+  3. `catalog_rls_policy_optimization`
+  4. `zeemarkt_lb_database_country_lock`
+  5. `move_country_lock_function_private`
+- Verified tables: suppliers, categories, products, product_price_rules, and marketplace_settings.
+- RLS is enabled on all five tables.
+- Marketplace country setting verified as `LB`.
+- All five tables currently contain zero catalogue records; marketplace_settings contains the single LB setting row.
+- Supabase security, performance, and health checks returned no warning-level findings after the country-lock function was moved into the private schema.
+- This is a development database, not a production-ready customer/order/payment database.
 
 ## Storefront and deployment status
 
-- The ZEEMARK-LB landing page is implemented and the static production build passes CI.
+- The ZEEMARK-LB landing page is implemented and the static production build passed CI run #25.
 - The page currently presents the marketplace concept and category previews only. It is not connected to product persistence, customer accounts, cart, checkout, or live supplier feeds.
 - Render workspace access is connected, but its current service list contains no ZEEMARK deployment.
 - The previous Render creation attempt was rejected because Render could not fetch the private `forexedgelablb/zeemarkt` repository through the currently connected Git provider authorization. No ZEEMARK site was created.
 - Do not modify existing Render services or databases belonging to other projects.
 
-## Database status and safety boundary
-
-- Supabase connector access is now available.
-- The connected Supabase account currently exposes one organization, `charbel oneissy`, and one project, `imperial-elite-drago-db`.
-- That project belongs to Imperial Elite and is explicitly out of scope. Do not apply ZEEMARK migrations to it, alter it, or use it as a shared database.
-- No ZEEMARK Supabase project or country database has been created.
-- A ZEEMARK-specific Supabase organization/project choice is still required before provisioning. Check quoted cost and obtain approval before any nonzero-cost creation.
-- The existing Render Free Postgres instance is assigned to another project and must not be reused. Render Free Postgres also expires after 30 days. Do not create paid infrastructure without explicit approval.
-
 ## Not yet done
 
-- [ ] Select or create a ZEEMARK-specific Supabase organization and provision the Lebanon development database after cost review
-- [ ] Apply and verify migrations 0001 and 0002 against the ZEEMARK-LB database
-- [ ] Test public and staff row-level security with separate anon/authenticated roles
-- [ ] Provision an independent Egypt database only when its rollout begins
+- [ ] Test public and staff row-level security with anon/authenticated test sessions and trusted LB staff claims
+- [ ] Implement database-backed product/category/supplier APIs and admin catalogue management
+- [ ] Seed reviewed LB categories and verified supplier/product records
 - [ ] Resolve Render's GitHub provider authorization for `forexedgelablb/zeemarkt`
 - [ ] Deploy the static ZEEMARK-LB storefront
 - [ ] Authentication, customer accounts, and admin roles
-- [ ] Product/category persistence and admin catalogue management
 - [ ] Supplier integrations and supplier availability refresh
 - [ ] Cart, checkout, order lifecycle, payment orchestration, and refunds
 - [ ] Shipping, delivery, returns, and customer notifications
-- [ ] 9Router AI integration and approval-gated support workflows
+- [ ] 9Router support automation with human approval for financial or supplier-side actions
 - [ ] Production hosting, domain, monitoring, and security review
-- [ ] Egypt deployment
+- [ ] Provision a separate Egypt database and deployment only when the Egypt rollout begins
 
 ## Next implementation sequence
 
-1. Secure a ZEEMARK-only database boundary and apply the catalog migrations.
-2. Implement supplier, product, category, and product-review persistence.
+1. Connect the storefront and admin application to the ZEEMARK-LB database using least-privilege keys.
+2. Implement supplier, product, category, and product-review persistence and test row-level security.
 3. Build the admin catalogue and supplier operations screens.
-4. Add customer accounts, cart, and order lifecycle.
-5. Design and validate Lebanon payment and delivery flows before connecting providers.
-6. Add 9Router support automation with human approval for financial or supplier-side actions.
-7. Pilot ZEEMARK-LB with verified suppliers and real operational policies.
-8. Prepare ZEEMARK-EGY as a separate deployment after the Lebanon pilot is validated.
+4. Populate a small pilot catalogue with verified suppliers and confirmed stock.
+5. Resolve Render GitHub access and deploy the static storefront.
+6. Design and validate Lebanon payment and delivery flows before connecting providers.
+7. Add 9Router support automation with human approval for financial or supplier-side actions.
+8. Pilot ZEEMARK-LB before preparing ZEEMARK-EGY as an independent deployment.
