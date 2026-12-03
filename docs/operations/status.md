@@ -25,6 +25,7 @@ Last updated: 2026-12-03
 - [x] Supplier product onboarding and review-state validation
 - [x] Publishing gate: a product must be approved and confirmed in stock
 - [x] Retail price calculation for landed cost, markup, platform fee, and projected net profit
+- [x] Initial country-scoped supplier, category, product, and pricing-rule SQL migration authored
 
 ## Country configuration behavior
 
@@ -43,11 +44,12 @@ Last updated: 2026-12-03
 
 ## Storefront status
 
-The Lebanon landing page is implemented and its production build passes CI. It currently presents the marketplace concept and category previews only. It is not yet connected to a product database, customer accounts, cart, checkout, or live supplier feeds.
+The Lebanon landing page is implemented and its production build passes CI (CI run #20). It currently presents the marketplace concept and category previews only. It is not yet connected to a product database, customer accounts, cart, checkout, or live supplier feeds.
 
 ## Not yet done
 
-- Database schema, migrations, and country-isolated database provisioning
+- [ ] Apply and verify the initial catalog migration against a country-specific PostgreSQL database
+- [ ] Provision independent Lebanon and Egypt databases
 - Authentication, customer accounts, and admin roles
 - Product/category persistence and admin catalogue management
 - Supplier integrations and supplier availability refresh
