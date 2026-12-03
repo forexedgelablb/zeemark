@@ -22,7 +22,8 @@ Last updated: 2026-12-03
 - [x] Country configuration package scaffolding
 - [x] Country configuration contract and validation
 - [x] Initial country configuration tests authored
-- [ ] Local dependency installation and test execution (not run in this session)
+- [x] GitHub Actions successfully installed dependencies and ran the initial country-config checks
+- [ ] Verify the new catalog-domain pricing tests in the latest CI run
 - [x] CI workflow added (first GitHub Actions run pending)
 - [ ] Database schema and migrations
 - [ ] Authentication and role model
@@ -39,6 +40,13 @@ Last updated: 2026-12-03
 - The shared package validates country identity, marketplace identity, supported currencies, default currency, and locale.
 - The initial tests cover both country configurations, unknown country rejection, cross-country identity mismatch, and unsupported default currency.
 - Tests have been committed but have **not yet been executed** in a local or CI runtime.
+
+## Catalog pricing foundation
+
+- [x] Added a standalone catalog-domain workspace package.
+- [x] Added tests for landed cost, markup, platform fee gross-up, currency format, and invalid inputs.
+- [x] Implemented retail price calculation using integer minor currency units.
+- [ ] Latest CI run for the pricing engine is still being verified.
 
 ## Not yet done
 
