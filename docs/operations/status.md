@@ -23,6 +23,7 @@ Last updated: 2026-12-03
 - [x] GitHub Actions CI for typecheck, tests, and application builds
 - [x] CI runs #28-#33 passed the catalog security and database status changes
 - [x] CI run #43 passed typecheck, tests, and application build for the catalog data layer and storefront catalogue page
+- [x] CI run #50 passed typecheck, tests, and application build after currency-aware price formatting was added
 - [x] Next.js storefront scaffold and responsive ZEEMARK Lebanon landing page
 - [x] Static export configuration for the storefront
 - [x] Catalog-domain workspace package with product onboarding validation and pricing calculations
@@ -30,6 +31,7 @@ Last updated: 2026-12-03
 - [x] Product publication requires approval and confirmed in-stock availability
 - [x] Supabase catalog data-access package with safe public reads and staff-gated supplier/product submission and review functions
 - [x] Lebanon catalogue page wired to the public Supabase data-access layer; it shows an empty-state until reviewed products are published
+- [x] Currency display uses ISO currency fraction digits, including zero-decimal LBP and two-decimal USD/EGP; bigint string values are handled safely
 
 ## Country configuration behavior
 
