@@ -1,7 +1,8 @@
 {
   "countryCode": "LB",
   "marketplaceName": "ZEEMARKT-LB",
-  "currency": "LBP",
+  "supportedCurrencies": ["USD", "LBP"],
+  "defaultCurrency": "USD",
   "locale": "en-LB",
   "deploymentStatus": "planned"
 }
