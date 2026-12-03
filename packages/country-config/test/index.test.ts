@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadCountryConfig, type CountryConfig } from "../src/index.js";
+import { loadCountryConfig, type CountryConfig } from "../src/index";
 
 describe("country configuration", () => {
   it("loads ZEEMARKT-LB with USD and LBP support", () => {
