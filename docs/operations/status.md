@@ -6,59 +6,64 @@ Last updated: 2026-12-03
 
 - [x] Main repository: `forexedgelablb/zeemarkt`
 - [x] One shared software platform
-- [x] Two separate country marketplaces: Lebanon and Egypt
+- [x] Two independent country marketplaces: ZEEMARK-LB and ZEEMARK-EGY
 - [x] Lebanon is the first implementation target
 - [x] Egypt is a later rollout
 - [x] No physical inventory ownership in the initial business model
 - [x] Human approval required for sensitive financial actions
 
-## Repository foundation
+## Verified repository foundation
 
-- [x] Root project manifest
-- [x] pnpm workspace definition
-- [x] Turborepo task pipeline
-- [x] Environment variable example without credentials
-- [x] Architecture overview
-- [x] Country configuration package scaffolding
-- [x] Country configuration contract and validation
-- [x] Initial country configuration tests authored
-- [x] GitHub Actions successfully installed dependencies and ran the initial country-config checks
-- [ ] Verify the new catalog-domain pricing tests in the latest CI run
-- [x] CI workflow added (first GitHub Actions run pending)
-- [ ] Database schema and migrations
-- [ ] Authentication and role model
-- [ ] Lebanon storefront and admin
-- [ ] Supplier and product onboarding
-- [ ] Order and payment workflows
-- [ ] 9Router integration
-- [ ] Egypt deployment configuration
+- [x] Root project manifest, pnpm workspace, and Turborepo pipeline
+- [x] Separate Lebanon and Egypt country configuration files
+- [x] Country configuration contract and validation tests
+- [x] GitHub Actions CI for typecheck, tests, and application builds
+- [x] CI run #21 passed on commit `f2f311d`
+- [x] Next.js 16.4.6 storefront application scaffold
+- [x] Responsive ZEEMARK Lebanon landing page
+- [x] Catalog-domain workspace package
+- [x] Supplier product onboarding and review-state validation
+- [x] Publishing gate: a product must be approved and confirmed in stock
+- [x] Retail price calculation for landed cost, markup, platform fee, and projected net profit
 
 ## Country configuration behavior
 
-- Lebanon config supports USD and LBP; USD is currently a provisional default, not a final payment decision.
-- Egypt config supports EGP.
-- The shared package validates country identity, marketplace identity, supported currencies, default currency, and locale.
-- The initial tests cover both country configurations, unknown country rejection, cross-country identity mismatch, and unsupported default currency.
-- Tests have been committed but have **not yet been executed** in a local or CI runtime.
+- Lebanon supports USD and LBP; USD is a provisional default only.
+- Egypt supports EGP.
+- Country identity, marketplace identity, supported currencies, default currency, and locale are validated.
+- Production databases, credentials, payment accounts, and customer records must remain country-separated.
 
-## Catalog pricing foundation
+## Catalog and pricing behavior
 
-- [x] Added a standalone catalog-domain workspace package.
-- [x] Added tests for landed cost, markup, platform fee gross-up, currency format, and invalid inputs.
-- [x] Implemented retail price calculation using integer minor currency units.
-- [ ] Latest CI run for the pricing engine is still being verified.
+- Supplier cost and delivery cost are represented as integer minor currency units.
+- Markup is applied to landed cost.
+- Platform fee is grossed up in the customer price estimate.
+- Tax, FX, discounts, returns, and provider-specific payment charges are not yet included.
+- Imported products must pass review before publication; availability must be confirmed as in stock.
+
+## Storefront status
+
+The Lebanon landing page is implemented and its production build passes CI. It currently presents the marketplace concept and category previews only. It is not yet connected to a product database, customer accounts, cart, checkout, or live supplier feeds.
 
 ## Not yet done
 
-No production services have been provisioned. No live supplier, payment, shipping, or AI-agent integration is connected. No real customer or transaction data exists in this repository.
+- Database schema, migrations, and country-isolated database provisioning
+- Authentication, customer accounts, and admin roles
+- Product/category persistence and admin catalogue management
+- Supplier integrations and supplier availability refresh
+- Cart, checkout, order lifecycle, payment orchestration, and refunds
+- Shipping, delivery, returns, and customer notifications
+- 9Router AI integration and approval-gated support workflows
+- Production hosting, domain, monitoring, and security review
+- Egypt deployment
 
 ## Next implementation sequence
 
-1. Install dependencies and run the focused and full test suites; fix any issues found.
-2. Add CI to run tests and type checks on every change.
-3. Define country-scoped environment and database boundaries.
-4. Build core domain types and validation.
-5. Add catalog and supplier modules.
-6. Implement Lebanon order lifecycle and payment boundaries.
-7. Add AI agent capabilities behind approval gates.
-8. Verify the Lebanon pilot before preparing Egypt deployment.
+1. Define country-scoped database schema and migrations.
+2. Implement supplier, product, category, and product-review persistence.
+3. Build the admin catalogue and supplier operations screens.
+4. Add customer accounts, cart, and order lifecycle.
+5. Design and validate Lebanon payment and delivery flows before connecting providers.
+6. Add 9Router support automation with human approval for financial or supplier-side actions.
+7. Pilot ZEEMARK-LB with verified suppliers and real operational policies.
+8. Prepare ZEEMARK-EGY as a separate deployment after the Lebanon pilot is validated.
