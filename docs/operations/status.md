@@ -11,6 +11,7 @@ Last updated: 2026-12-03
 - [x] Egypt is a later rollout
 - [x] No physical inventory ownership in the initial business model
 - [x] Human approval required for sensitive financial actions
+- [x] No paid infrastructure or financial commitments without explicit approval
 
 ## Verified repository foundation
 
@@ -18,9 +19,10 @@ Last updated: 2026-12-03
 - [x] Separate Lebanon and Egypt country configuration files
 - [x] Country configuration contract and validation tests
 - [x] GitHub Actions CI for typecheck, tests, and application builds
-- [x] CI run #21 passed on commit `f2f311d`
+- [x] CI run #25 passed all steps on commit `e9bfe77` (December 3, 2026)
 - [x] Next.js 16.4.6 storefront application scaffold
 - [x] Responsive ZEEMARK Lebanon landing page
+- [x] Static export configuration for the storefront
 - [x] Catalog-domain workspace package
 - [x] Supplier product onboarding and review-state validation
 - [x] Publishing gate: a product must be approved and confirmed in stock
@@ -42,27 +44,42 @@ Last updated: 2026-12-03
 - Tax, FX, discounts, returns, and provider-specific payment charges are not yet included.
 - Imported products must pass review before publication; availability must be confirmed as in stock.
 
-## Storefront status
+## Storefront and deployment status
 
-The Lebanon landing page is implemented. The Next.js app is configured for static export so it can be hosted on a free static-site plan. CI run #25 has passed type-checking and tests; the static production build is still being verified. Render service creation was attempted but Render could not fetch this private GitHub repository from the currently connected Git provider account. Connect the `forexedgelablb/zeemarkt` repository to Render before retrying deployment. The page currently presents the marketplace concept and category previews only; it is not connected to product persistence, customer accounts, cart, checkout, or live supplier feeds.
+- The ZEEMARK-LB landing page is implemented and the static production build passes CI.
+- The page currently presents the marketplace concept and category previews only. It is not connected to product persistence, customer accounts, cart, checkout, or live supplier feeds.
+- Render workspace access is connected, but its current service list contains no ZEEMARK deployment.
+- The previous Render creation attempt was rejected because Render could not fetch the private `forexedgelablb/zeemarkt` repository through the currently connected Git provider authorization. No ZEEMARK site was created.
+- Do not modify existing Render services or databases belonging to other projects.
+
+## Database status and safety boundary
+
+- Supabase connector access is now available.
+- The connected Supabase account currently exposes one organization, `charbel oneissy`, and one project, `imperial-elite-drago-db`.
+- That project belongs to Imperial Elite and is explicitly out of scope. Do not apply ZEEMARK migrations to it, alter it, or use it as a shared database.
+- No ZEEMARK Supabase project or country database has been created.
+- A ZEEMARK-specific Supabase organization/project choice is still required before provisioning. Check quoted cost and obtain approval before any nonzero-cost creation.
+- The existing Render Free Postgres instance is assigned to another project and must not be reused. Render Free Postgres also expires after 30 days. Do not create paid infrastructure without explicit approval.
 
 ## Not yet done
 
-- [ ] Apply and verify the initial catalog migration against a country-specific PostgreSQL database
-- [ ] Provision independent Lebanon and Egypt databases
-- [ ] Choose a database provider: the Render workspace already has its single active Free Postgres instance assigned to another project; do not reuse it. Render Free Postgres also expires after 30 days. A paid Render database must not be created without explicit cost approval.
-- Authentication, customer accounts, and admin roles
-- Product/category persistence and admin catalogue management
-- Supplier integrations and supplier availability refresh
-- Cart, checkout, order lifecycle, payment orchestration, and refunds
-- Shipping, delivery, returns, and customer notifications
-- 9Router AI integration and approval-gated support workflows
-- Production hosting, domain, monitoring, and security review
-- Egypt deployment
+- [ ] Select or create a ZEEMARK-specific Supabase organization and provision the Lebanon development database after cost review
+- [ ] Apply and verify the initial catalog migration against the ZEEMARK-LB database
+- [ ] Provision an independent Egypt database only when its rollout begins
+- [ ] Resolve Render's GitHub provider authorization for `forexedgelablb/zeemarkt`
+- [ ] Deploy the static ZEEMARK-LB storefront
+- [ ] Authentication, customer accounts, and admin roles
+- [ ] Product/category persistence and admin catalogue management
+- [ ] Supplier integrations and supplier availability refresh
+- [ ] Cart, checkout, order lifecycle, payment orchestration, and refunds
+- [ ] Shipping, delivery, returns, and customer notifications
+- [ ] 9Router AI integration and approval-gated support workflows
+- [ ] Production hosting, domain, monitoring, and security review
+- [ ] Egypt deployment
 
 ## Next implementation sequence
 
-1. Define country-scoped database schema and migrations.
+1. Secure a ZEEMARK-only database boundary and apply the existing catalog foundation migration.
 2. Implement supplier, product, category, and product-review persistence.
 3. Build the admin catalogue and supplier operations screens.
 4. Add customer accounts, cart, and order lifecycle.
