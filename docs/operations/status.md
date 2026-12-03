@@ -30,7 +30,8 @@ Last updated: 2026-12-03
 - [x] Supplier product onboarding defaults to pending review
 - [x] Product publication requires approval and confirmed in-stock availability
 - [x] Supabase catalog data-access package with safe public reads and staff-gated supplier/product submission and review functions
-- [x] Server-side staff catalogue endpoint deployed as a Supabase Edge Function; validates live user sessions and trusted app_metadata country/role claims before reading confidential supplier costs
+- [x] Server-side staff catalogue endpoint deployed as a Supabase Edge Function; validates user sessions and trusted app_metadata country/role claims before reading confidential supplier costs
+- [x] Read-only staff operations console added at `/admin`, with staff sign-in and a server-validated catalogue view
 - [x] Lebanon catalogue page wired to the public Supabase data-access layer; it shows an empty-state until reviewed products are published
 - [x] Currency display uses ISO currency fraction digits, including zero-decimal LBP and two-decimal USD/EGP; bigint string values are handled safely
 
@@ -80,7 +81,8 @@ Last updated: 2026-12-03
 - An anon-role database check confirmed that the six active categories are publicly readable and no products are currently visible.
 - Supabase security linter returned zero warning-level findings after the staff endpoint hardening.
 - Supabase Edge Function `staff-product-costs` is deployed and ACTIVE with platform JWT verification enabled. It revalidates the user through Auth, authorizes only trusted `app_metadata` roles (`catalog_admin` / `supplier_manager`) and country claims (`LB` / `EG`), and keeps the secret key server-side.
-- The staff endpoint is deployed, but it has not yet been exercised with a provisioned staff account. No staff accounts or trusted staff claims have been provisioned.
+- The staff endpoint is deployed and uses Supabase's current `@supabase/server` user-auth wrapper; the secret-backed admin client stays server-side. The browser preflight is handled separately and the endpoint is configured for JWT verification.
+- The `/admin` page is a read-only first version. It has not yet been exercised with a provisioned staff account. No staff accounts or trusted staff claims have been provisioned.
 - This is a development database, not a production-ready customer/order/payment database.
 
 ## Storefront and deployment status
@@ -97,7 +99,8 @@ Last updated: 2026-12-03
 
 - [ ] Create and configure the ZEEMARK staff login flow and assign trusted LB staff app_metadata claims
 - [ ] Exercise the staff Edge Function with a real LB staff account and verify normal customer sessions are rejected
-- [ ] Build the supplier and catalogue admin screens on top of the staff-gated data layer
+- [ ] Provision the first trusted LB staff account and test the `/admin` sign-in and data flow
+- [ ] Extend the read-only console with auditable supplier and product review actions
 - [ ] Run anon and authenticated RLS tests using real test sessions and trusted LB staff claims
 - [ ] Seed reviewed LB categories and verified supplier/product records
 - [ ] Configure public Supabase URL and anon key in the Lebanon hosting environment
@@ -113,7 +116,7 @@ Last updated: 2026-12-03
 
 1. Build staff login and trusted role provisioning without exposing service-role credentials.
 2. Test the deployed staff Edge Function with real staff and ordinary customer sessions.
-3. Build the supplier, category, product intake, and product-review admin screens.
+3. Extend the read-only staff console with auditable supplier, category, product intake, and product-review actions.
 4. Seed the first approved categories and verified supplier records.
 5. Configure the Lebanon public database settings and deploy the static storefront.
 6. Design and validate Lebanon payment and delivery flows before connecting providers.
