@@ -69,7 +69,9 @@ Last updated: 2026-12-03
   - authenticated users also cannot read supplier cost columns through the catalogue API
   - supplier records remain accessible only through authenticated sessions that pass staff RLS policies
 - Supabase security, performance, and health checks returned no warning-level findings after the public column permissions migration.
-- The catalogue tables currently contain no supplier/product records; marketplace_settings contains the single LB setting row.
+- Six active Lebanon top-level categories have been seeded: Fashion, Jewelry & Bijouterie, Beauty & Personal Care, Home & Living, Accessories, and Tech & Gadgets.
+- Supplier and product tables remain empty until supplier verification and product review begin; marketplace_settings contains the single LB setting row.
+- An anon-role database check confirmed that the six active categories are publicly readable and no products are currently visible.
 - This is a development database, not a production-ready customer/order/payment database.
 
 ## Storefront and deployment status
