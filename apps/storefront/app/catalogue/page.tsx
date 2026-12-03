@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   createZeemarktCatalogClient,
   getPublicCatalog,
+  formatMinorCurrency,
   type PublicCatalog,
 } from "@zeemarkt/catalog-data";
 import styles from "./page.module.css";
@@ -152,7 +153,7 @@ export default function CataloguePage() {
                     <p>{product.description || "Selected for the ZEEMARK catalogue"}</p>
                     {price && (
                       <strong>
-                        {(price.customer_price_minor / 100).toFixed(2)} {price.currency}
+                        {formatMinorCurrency(price.customer_price_minor, price.currency, "en-LB")}
                       </strong>
                     )}
                   </div>
