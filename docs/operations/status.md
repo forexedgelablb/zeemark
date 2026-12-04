@@ -176,3 +176,13 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [ ] No licensed PSP selected or merchant account approved; no real card payments, refunds or supplier bank payouts are active.
 - [ ] Supplier post-payment credit terms remain unnegotiated and unsigned.
 - [ ] Typecheck, unit tests, CI and Render deployment for these latest commits still require verification.
+
+
+## Pre-incorporation completion programme — 4 December 2026
+
+- [x] Founder confirmed ZEEMARK is not yet legally registered; sequence is design and due diligence first, incorporation second, banking/PSP activation after registration.
+- [x] Added master readiness plan at `docs/operations/pre-incorporation-readiness-plan.md`, covering pre-registration boundaries, Lebanon-first scope, supplier evidence gates, China-to-Lebanon delivery/import proof, category compliance, technology completion, legal establishment sequence, banking/PSP activation and release gates.
+- [ ] Lebanese counsel/accountant to confirm legal form, activity wording, shareholder/manager/beneficial-owner requirements, current capital and filing requirements.
+- [ ] No-cost supplier and courier enquiries to obtain written Lebanon route, landed-cost, importer-of-record, customs, returns and post-payment terms.
+- [ ] Customer checkout/order lifecycle, staff authorization and end-to-end sandbox tests remain to be implemented and verified.
+- [ ] No paid commitments, incorporation filing, supplier contract, bank account or PSP account authorized or completed.
