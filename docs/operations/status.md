@@ -107,3 +107,13 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] Anonymous role cannot INSERT, UPDATE, DELETE, or REFERENCES on categories, suppliers, products, or product_price_rules.
 - [x] Browser roles cannot DELETE core catalogue records; staff updates/inserts remain subject to the existing country-and-role RLS policies.
 - [x] Supabase security, performance, and health issue checks return no warning-level findings after the change.
+
+
+## China marketplace channel research — 4 December 2026
+
+- [x] Initial ten-channel discovery shortlist documented for lingerie, jewelry/bijouterie, stainless-steel goods, fashion/role-play apparel, and cosmetics in `docs/suppliers/china-marketplace-shortlist.md`.
+- [x] SHEIN treated separately: trend/price benchmark only until written commercial resale and content-use permission is obtained; ordinary retail terms are not evidence of a wholesale/dropship arrangement.
+- [x] Cosmetics flagged as a compliance-gated category requiring product-specific documentation and Lebanon import checks before sourcing or listing.
+- [x] Universal qualification checklist covers legal identity, product specs, MOQ, shipping to Lebanon, dropshipping, payment timing, returns, IP rights and landed cost.
+- [ ] No supplier contacted, sampled, independently verified or approved yet; no supplier data inserted into production tables.
+- [ ] Zero-upfront / COD-funded supplier settlement is not yet confirmed with any supplier or Lebanon logistics provider.
