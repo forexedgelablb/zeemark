@@ -1,0 +1,69 @@
+export type CustomerPaymentStatus = "pending" | "authorized" | "captured" | "failed" | "voided";
+export type SupplierApprovalStatus = "approved" | "pending_review" | "paused" | "rejected";
+export type SupplierOrderStatus =
+  | "pending_confirmation"
+  | "accepted"
+  | "rejected"
+  | "processing"
+  | "shipped"
+  | "delivered"
+  | "cancelled"
+  | "exception";
+export type SupplierTermsStatus = "approved" | "pending_review" | "suspended" | "rejected";
+
+export interface SupplierDispatchGate {
+  paymentStatus: CustomerPaymentStatus;
+  supplierStatus: SupplierApprovalStatus;
+  paymentTermsStatus: SupplierTermsStatus;
+  shipsToCountry: boolean;
+  supportsDropshipping: boolean;
+  stockConfirmed: boolean;
+}
+
+export function canDispatchSupplierOrder(input: SupplierDispatchGate): boolean {
+  return input.paymentStatus === "captured"
+    && input.supplierStatus === "approved"
+    && input.paymentTermsStatus === "approved"
+    && input.shipsToCountry
+    && input.supportsDropshipping
+    && input.stockConfirmed;
+}
+
+export interface SupplierSettlementGate {
+  paymentStatus: CustomerPaymentStatus;
+  supplierOrderStatus: SupplierOrderStatus;
+  paymentTermsStatus: SupplierTermsStatus;
+}
+
+export function canReleaseSupplierSettlement(input: SupplierSettlementGate): boolean {
+  return input.paymentStatus === "captured"
+    && input.supplierOrderStatus !== "pending_confirmation"
+    && input.supplierOrderStatus !== "rejected"
+    && input.supplierOrderStatus !== "cancelled"
+    && input.supplierOrderStatus !== "exception"
+    && input.paymentTermsStatus === "approved";
+}
+
+export interface SupplierPayableInput {
+  quantity: number;
+  supplierUnitCostMinor: number;
+  supplierShippingMinor: number;
+}
+
+export function calculateSupplierPayableMinor(input: SupplierPayableInput): number {
+  const { quantity, supplierUnitCostMinor, supplierShippingMinor } = input;
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 100) {
+    throw new Error("Quantity must be an integer between 1 and 100");
+  }
+  if (!Number.isSafeInteger(supplierUnitCostMinor) || supplierUnitCostMinor <= 0) {
+    throw new Error("Supplier unit cost must be a positive safe integer");
+  }
+  if (!Number.isSafeInteger(supplierShippingMinor) || supplierShippingMinor < 0) {
+    throw new Error("Supplier shipping must be a non-negative safe integer");
+  }
+  const total = quantity * supplierUnitCostMinor + supplierShippingMinor;
+  if (!Number.isSafeInteger(total)) {
+    throw new Error("Supplier payable exceeds the safe integer range");
+  }
+  return total;
+}
