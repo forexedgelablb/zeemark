@@ -117,3 +117,14 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] Universal qualification checklist covers legal identity, product specs, MOQ, shipping to Lebanon, dropshipping, payment timing, returns, IP rights and landed cost.
 - [ ] No supplier contacted, sampled, independently verified or approved yet; no supplier data inserted into production tables.
 - [ ] Zero-upfront / COD-funded supplier settlement is not yet confirmed with any supplier or Lebanon logistics provider.
+
+
+## Lebanon COD and supplier settlement research — 4 December 2026
+
+- [x] Public COD/last-mile provider shortlist documented for Wakilni, Aramex, MIK Express, Khazzin, MEGO, Droply and iCARRY in `docs/operations/lebanon-cod-logistics-research.md`.
+- [x] Public settlement claims and missing commercial terms distinguished; no provider quote or account agreement is claimed.
+- [x] Identified the key model constraint: domestic COD pickup does not automatically support direct China-to-customer parcels; supplier-origin pickup and third-party stock ownership must be agreed.
+- [x] China supplier RFQ template and candidate comparison worksheet committed under `docs/suppliers/`.
+- [x] Lebanon import document and cosmetics approval screening notes added to the China marketplace shortlist.
+- [ ] No courier or supplier has been contacted or contracted; no payout or supplier settlement flow is active.
+- [ ] Exact Lebanon COD rates, remittance schedule, supplier-site pickup, cross-border handoff and post-COD supplier settlement remain unverified.
