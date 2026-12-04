@@ -49,10 +49,16 @@
 | [Chinagoods](https://en.chinagoods.com/) | Yiwu wholesale market | Jewelry and crafts are explicit catalog categories | Verify booth/shop identity and export/fulfilment arrangement |
 | [DHgate](https://www.dhgate.com/) | Small-lot wholesale / retail | Useful for small-batch ready-made style tests | Verify material authenticity, seller reviews, dispute window and repeat pricing |
 | [AliExpress](https://www.aliexpress.com/) | Retail / small-lot | Single-piece sampling and trend-price checks | Treat as sample/benchmark channel, not presumed supplier credit |
-| [NihaoJewelry](https://www.nihaojewelry.com/) | Specialist wholesaler | Jewelry/accessories catalog, mixed styles, no-MOQ claims and consolidated shipping stated by platform | Platform claims require a Lebanon shipping quote, landed-cost check and sample QC |
-| [JewelryBund](https://www.jewelrybund.com/) | Specialist wholesaler / manufacturer network | Jewelry-focused wholesale catalog including stainless steel, with dropshipping service described in its FAQ | Obtain written dropship workflow, dispatch origin, return address and Lebanon carrier quote |
+| [NihaoJewelry](https://www.nihaojewelry.com/) | Specialist wholesaler | Current site states one-piece/no-MOQ wholesale, mixed-style consolidated shipping and delivery to 200+ destinations | It accepts payment methods at checkout; no supplier-credit or pay-after-COD term is published. Request Lebanon checkout quote, customs handling, dropship/neutral-packaging terms and samples |
+| [JewelryBund](https://www.jewelrybund.com/) | Specialist wholesaler / manufacturer network | Current FAQ says no MOQ on selected styles and offers worldwide shipping; a separate dropship membership page describes direct-to-customer shipping | Dropship program requires a one-time USD 99.99 non-refundable membership, then ZEEMARK must place/pay each wholesale order. Not zero-cash; Lebanon delivery, duty handling and post-COD credit remain unconfirmed |
 
 **Initial priority:** NihaoJewelry, JewelryBund, Yiwugo and Alibaba. Jewelry is a strong early pilot candidate because small, lightweight SKUs can be tested in low quantities; claims such as “waterproof,” “hypoallergenic” and “316L” must be supported, not copied from listing text.
+
+### Seller-level desk screen — jewelry (4 December 2026)
+
+- **NihaoJewelry — conditional discovery candidate.** Its current site states no MOQ/one-piece wholesale and shipping coverage to 200+ destinations, including the Middle East, with air, sea and express options. Its published payment methods are cards, digital wallets and bank transfer; the buyer still pays for the order. It has not confirmed a Lebanon-specific shipping rate, customs arrangement, neutral dropship packaging, or post-COD supplier settlement. Do not label it an approved zero-upfront supplier.
+- **JewelryBund — dropship workflow exists, but fails ZEEMARK's zero-cost gate today.** Its published dropship membership costs USD 99.99 once and is non-refundable; after signup, ZEEMARK places and pays each customer order at wholesale price, and JewelryBund ships directly to the customer without its branding/invoice. Its FAQ says it ships to 200+ countries, but Lebanon-specific delivery and customs costs still need checkout confirmation. This is no-stock dropshipping, not no-cash or pay-after-COD supply.
+- **Decision:** keep both as research candidates only. NihaoJewelry is the lower-friction test candidate if customer orders can be funded; JewelryBund is not suitable for the user's current zero-spend requirement unless the fee is waived and order payment is deferred in writing.
 
 ## 3. Stainless-steel goods — ten channels to screen
 
