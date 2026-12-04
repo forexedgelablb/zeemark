@@ -58,3 +58,8 @@
 .rejectButton { min-height: 44px; border: 1px solid #e0c9c4; background: #fff; color: #a04436; padding: 0 18px; font-size: 11px; font-weight: 700; cursor: pointer; }
 .rejectButton:disabled { opacity: .5; cursor: wait; }
 @media (max-width: 680px) { .reviewCard > div:first-child { align-items: flex-start; flex-direction: column; } .reviewActions { flex-direction: column; } .reviewActions button { width: 100%; } }
+
+.supplierEvidence { margin: 12px 0; padding: 12px; background: #f5f6f1; color: #53656b; font-size: 10px; line-height: 1.7; overflow-wrap: anywhere; }
+.supplierEvidence p { margin: 4px 0; white-space: pre-wrap; }
+.supplierEvidence strong { color: #142d3a; }
+.supplierEvidence a { color: #657e50; text-decoration: underline; }
