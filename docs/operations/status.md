@@ -159,3 +159,20 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] Lingerie and cosmetics deferred to gated Phase 2; latex/role-play apparel deferred to Phase 3 pending specific demand and supplier evidence.
 - [x] No-cost demand-validation protocol documented; no customer payment is to be taken during the interest-test phase.
 - [ ] No actual customer interest test or sales campaign has started. No sales forecast or category profitability is claimed.
+
+
+## ZEEMARK PAY and USD treasury architecture — 4 December 2026
+
+- [x] Decision confirmed: ZEEMARK owns its payment brand, checkout, transaction ledger, supplier payable/settlement controls and refunds; a licensed PSP/bank partner handles regulated card processing and settlement.
+- [x] Payment flow defined: customer pays online at ZEEMARK checkout; PSP captures payment; cleared net settlement reaches ZEEMARK USD Operating Account; ZEEMARK separately pays suppliers under written post-payment terms and retains the residual after fees, refunds, chargebacks and taxes.
+- [x] Added migration 0013 for private orders, order items, payment records, supplier payment terms, supplier orders, supplier settlements and financial ledger entries.
+- [x] Migration 0013 applied successfully to Supabase project `oyplifwgdduxzlqzharj`.
+- [x] Verified all seven financial/order tables have RLS enabled; anon and authenticated roles cannot SELECT; service_role can SELECT.
+- [x] Added migration 0014 for private treasury account metadata, with USD operating and reserve account roles. Migration applied successfully.
+- [x] Treasury registry intentionally stores metadata and masked suffix only; no full bank account numbers, passwords, card data or provider secrets.
+- [x] Documented two-account banking design and bank/PSP due-diligence checklist in `docs/finance/usd-bank-account-plan.md`.
+- [x] Added domain tests for supplier routing and settlement gates; supplier settlement requires captured payment, cleared funds, approved written terms and supplier acceptance/fulfilment status.
+- [ ] No bank account has been opened; no bank selected; fresh/transferable USD treatment and incoming PSP settlement acceptance remain unverified.
+- [ ] No licensed PSP selected or merchant account approved; no real card payments, refunds or supplier bank payouts are active.
+- [ ] Supplier post-payment credit terms remain unnegotiated and unsigned.
+- [ ] Typecheck, unit tests, CI and Render deployment for these latest commits still require verification.
