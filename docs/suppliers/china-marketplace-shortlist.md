@@ -10,6 +10,7 @@
 3. Do not assume any marketplace will accept payment after ZEEMARK has collected from the customer. Most supplier payment timing is negotiated per order and must be verified in writing.
 4. **SHEIN is not approved as a resale/dropship source.** Its U.S. terms limit site use to personal, non-commercial shopping and prohibit commercial use absent prior permission; other regional terms also restrict commercial use/resale. Its U.S. Marketplace seller program is a program for merchants selling *on SHEIN*, with stated eligibility requirements, not evidence that SHEIN sells wholesale stock to ZEEMARK. Use SHEIN for trend/price research only unless SHEIN provides written commercial authorization for the exact market and workflow.
 5. Cosmetics are a compliance-gated category. No cosmetic SKU should be imported or listed until the exact product, manufacturer, ingredient/label documentation, claims, and Lebanon import requirements are checked.
+6. **FashionTIY dropshipping status has changed:** its current service notice says it no longer offers dropshipping. Keep it only as a possible wholesale/private-label source, not as a dropship candidate; recheck current order minimums and Lebanon shipping before any use.
 
 ## Channel types and shorthand
 
@@ -31,10 +32,10 @@
 | [Chinagoods](https://en.chinagoods.com/) | Yiwu wholesale market | Official Yiwu-market platform with clothing and underwear categories | Verify the physical booth and seller; confirm direct export to Lebanon |
 | [DHgate](https://www.dhgate.com/) | Small-lot wholesale / retail | Can help compare ready-made products and small order quantities | Listing-specific seller, product consistency, actual dispatch origin and commercial resale terms |
 | [AliExpress](https://www.aliexpress.com/) | Retail / small-lot | Useful for sample-level product and price discovery | Not a dependable wholesale or supplier-credit model; check seller terms and repeat-order pricing |
-| [FashionTIY](https://www.fashiontiy.com/) | Specialist wholesale | Its catalog explicitly includes lingerie, bras, panties and sleepwear | Platform states a $100 minimum order value and self-operated warehouse fulfilment; not zero-upfront by default |
+| [FashionTIY](https://www.fashiontiy.com/) | Specialist wholesale / private label; dropshipping discontinued | Lingerie catalog discovery may still be useful | Current notice says dropshipping is no longer offered; verify current MOQ, Lebanon shipping and payment terms before treating it as a candidate |
 | [VVIC](https://global.vvic.com/) | Specialist apparel B2B | Guangzhou women's apparel wholesale network; useful for trend-led women's apparel discovery | Confirm lingerie-specific assortment, export capability, language support, minimums and returns |
 
-**Initial priority:** Alibaba, Yiwugo, Chinagoods, FashionTIY and VVIC for discovery; compare at least one low-MOQ source against an export factory quote before choosing a pilot item.
+**Initial priority:** Alibaba, Yiwugo, Chinagoods and VVIC for discovery. FashionTIY is downgraded: it no longer offers dropshipping, so it is relevant only if ZEEMARK later accepts wholesale/private-label purchasing and upfront supplier payment.
 
 ## 2. Jewelry and bijouterie — ten channels to screen
 
@@ -81,7 +82,7 @@ This category includes jewelry and non-jewelry goods such as kitchenware, househ
 | [Made-in-China](https://www.made-in-china.com/) | B2B export | Apparel and garment manufacturer directory | Check product-specific factory capability and minimums |
 | [Global Sources](https://www.globalsources.com/) | B2B export / directory | Export supplier discovery | Check whether it has a real advantage for the specific fashion subcategory |
 | [VVIC](https://global.vvic.com/) | Specialist apparel B2B | Guangzhou women's apparel wholesale platform with a large style catalog | Strong candidate for trend-led clothing; verify export handling and returns |
-| [FashionTIY](https://www.fashiontiy.com/) | Specialist wholesale | Apparel, swimwear, lingerie, shoes, bags and accessories; states low/no MOQ on selected ranges | $100 minimum order value stated; confirm Lebanon delivery and stock status |
+| [FashionTIY](https://www.fashiontiy.com/) | Specialist wholesale / private label; dropshipping discontinued | Apparel, swimwear, lingerie, shoes, bags and accessories may remain useful for catalog discovery | Current notice says dropshipping is no longer offered; confirm present MOQ, Lebanon shipping and commercial terms |
 | [Yiwugo](https://en.yiwugo.com/) | Yiwu wholesale market | Apparel, underwear, swimwear, accessories and textiles across market districts | Confirm product-specific stock and size/colour pack ratios |
 | [Chinagoods](https://en.chinagoods.com/) | Yiwu wholesale market | Clothing and underwear, textiles and fashion accessories categories | Verify merchant and shipment terms |
 | [DHgate](https://www.dhgate.com/) | Small-lot wholesale / retail | Small order comparisons for ready-made clothing and costumes | Inspect quality, fabric, sizing and actual seller dispatch performance |
@@ -155,7 +156,7 @@ None of these channels is currently verified to let ZEEMARK receive a customer o
 - [Made-in-China platform overview](https://en.made-in-china.com/) and [its FAQ](https://www.made-in-china.com/faq/detail1u606227064/Does-Made-in-China-com-supply-or-sell-products-.html) — supplier directory, verification and eligible secured-trading service; platform says it does not itself sell the listed goods.
 - [Yiwugo company overview](https://en.yiwugo.com/web/company_overview.html) and [market map](https://en.yiwugo.com/?local=en) — Yiwu market platform and category/market coverage.
 - [Chinagoods](https://en.chinagoods.com/) — official Yiwu-market platform and category directory.
-- [FashionTIY About](https://www.fashiontiy.com/about.html) — platform-described self-operated wholesale model, in-house warehouse and $100 minimum order value.
+- [FashionTIY dropshipping service update](https://www.fashiontiy.com/dropshipping.html) — current notice says dropshipping is no longer offered. Its older wholesale/about material should not be used to imply an active dropship service.
 - [VVIC](https://global.vvic.com/pages/newuser-en) — Guangzhou women's clothing B2B platform.
 - [NihaoJewelry](https://www.nihaojewelry.com/about-us) and [new-user guide](https://www.nihaojewelry.com/new-user-guide) — specialist jewelry/accessories wholesaler and platform-stated MOQ/payment/shipping claims.
 - [JewelryBund About](https://www.jewelrybund.com/content/3-about-us) and [FAQ](https://www.jewelrybund.com/content/10-faq) — jewelry supplier network and stated dropship service.
