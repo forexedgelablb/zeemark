@@ -141,7 +141,9 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] Tested the approval RPC inside a rollback-only transaction using a simulated Lebanon catalog_admin claim. It returned the expected test retail price of 1,643 USD minor units for 1,000 supplier + 200 delivery cost, 3,000 markup bps and 500 fee bps. The test supplier/product were rolled back; persistent test-row counts are zero.
 - [x] Supabase warning-level security/health issue check returned no issues after the grant/function changes.
 - [x] GitHub CI typecheck, unit tests and application build passed for the review workflow commit.
-- [ ] Latest Render service update for the supplier/product review UI is still in progress/queued; do not mark the new review page live until the deployment is confirmed and browser-checked.
+- [x] Latest Render deployment `dep-dc9appug51as73ap09cg` for commit `643f3e7a50997e2c79095b5db1a25a3e65838857` reached `live` on 4 December 2026.
+- [x] Live browser verification returned HTTP 200 for `/admin/products/` and `/admin/review/`; both correctly display the staff-only sign-in gate when signed out.
+- [ ] Authenticated staff review queue, product submission and publish flow remain untested because no trusted LB staff account has been provisioned.
 - [ ] Actual staff login and UI submission/publish remain untested because no trusted LB staff account has been provisioned.
 - [ ] No supplier or product records have been added to production; the catalog remains empty pending genuine sourcing and staff review.
 
