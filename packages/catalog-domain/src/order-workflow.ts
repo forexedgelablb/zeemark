@@ -33,14 +33,16 @@ export interface SupplierSettlementGate {
   paymentStatus: CustomerPaymentStatus;
   supplierOrderStatus: SupplierOrderStatus;
   paymentTermsStatus: SupplierTermsStatus;
+  fundsCleared: boolean;
 }
 
 export function canReleaseSupplierSettlement(input: SupplierSettlementGate): boolean {
   return input.paymentStatus === "captured"
-    && input.supplierOrderStatus !== "pending_confirmation"
-    && input.supplierOrderStatus !== "rejected"
-    && input.supplierOrderStatus !== "cancelled"
-    && input.supplierOrderStatus !== "exception"
+    && input.fundsCleared
+    && (input.supplierOrderStatus === "accepted"
+      || input.supplierOrderStatus === "processing"
+      || input.supplierOrderStatus === "shipped"
+      || input.supplierOrderStatus === "delivered")
     && input.paymentTermsStatus === "approved";
 }
 
