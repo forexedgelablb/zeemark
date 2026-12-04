@@ -98,7 +98,8 @@ Last updated: 2026-12-04
 
 ## Not yet done
 
-- [ ] Create and configure the ZEEMARK staff login flow and assign trusted LB staff app_metadata claims
+- [x] Implement the `/admin` staff login form, password sign-in, session check, and sign-out flow.
+- [ ] Provision the first trusted LB staff account and assign trusted `app_metadata` claims through a secure administrator process.
 - [ ] Exercise the staff Edge Function with a real LB staff account and verify normal customer sessions are rejected
 - [ ] Test the `/admin` sign-in and data flow with the provisioned trusted LB staff account.
 - [ ] Extend the read-only console with auditable supplier and product review actions
@@ -115,7 +116,7 @@ Last updated: 2026-12-04
 
 ## Next implementation sequence
 
-1. Build staff login and trusted role provisioning without exposing service-role credentials.
+1. Provision the first trusted LB staff account and assign trusted `app_metadata` claims without exposing service-role credentials.
 2. Test the deployed staff Edge Function with real staff and ordinary customer sessions.
 3. Extend the read-only staff console with auditable supplier, category, product intake, and product-review actions.
 4. Seed the first approved categories and verified supplier records.
