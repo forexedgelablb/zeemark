@@ -12,7 +12,7 @@ type Product = {
   availability: string; currency: string; supplier_cost_minor: number | string;
   delivery_cost_minor: number | string; source_url: string | null;
   source_currency: string | null; source_price_minor: number | string | null;
-  created_at: string; supplier: { name: string } | null; category: { name: string } | null;
+  created_at: string; supplier: { name: string }[] | null; category: { name: string }[] | null;
 };
 
 const countryCode = process.env.NEXT_PUBLIC_ZEEMARKT_COUNTRY === "EG" ? "EG" : "LB";
@@ -196,7 +196,7 @@ export default function ProductIntakePage() {
         <section className={styles.listCard}>
           <div className={styles.sectionHead}><div><p className={styles.eyebrow}>COUNTRY PRODUCT REGISTER</p><h2>Product candidates</h2></div><span>{products.length} records</span></div>
           {products.length === 0 ? <p className={styles.empty}>No product candidates have been submitted yet.</p> : <div className={styles.tableWrap}><table><thead><tr><th>Product</th><th>Supplier</th><th>Category</th><th>Supplier cost</th><th>Delivery</th><th>Review</th><th>Stock</th></tr></thead><tbody>
-            {products.map(p => <tr key={p.id}><td><strong>{p.title}</strong><small>{p.supplier_product_ref}</small></td><td>{p.supplier?.name ?? "—"}</td><td>{p.category?.name ?? "—"}</td><td>{money(p.supplier_cost_minor, p.currency)}</td><td>{money(p.delivery_cost_minor, p.currency)}</td><td><span className={styles.status}>{p.review_status.replaceAll("_", " ")}</span></td><td>{p.availability.replaceAll("_", " ")}</td></tr>)}
+            {products.map(p => <tr key={p.id}><td><strong>{p.title}</strong><small>{p.supplier_product_ref}</small></td><td>{p.supplier?.[0]?.name ?? "—"}</td><td>{p.category?.[0]?.name ?? "—"}</td><td>{money(p.supplier_cost_minor, p.currency)}</td><td>{money(p.delivery_cost_minor, p.currency)}</td><td><span className={styles.status}>{p.review_status.replaceAll("_", " ")}</span></td><td>{p.availability.replaceAll("_", " ")}</td></tr>)}
           </tbody></table></div>}
           <p className={styles.helper}>Supplier and product review remain separate. No automatic listing, stock confirmation, order or supplier payment is triggered.</p>
         </section>
