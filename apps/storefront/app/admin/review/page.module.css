@@ -1,0 +1,31 @@
+.navLink { display: inline-block; margin: 14px 16px 0 0; color: #657e50; font-size: 12px; font-weight: 700; text-decoration: none; }
+.queueHead { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 22px 0; color: #142d3a; font-size: 13px; }
+.reviewList { display: grid; gap: 18px; }
+.reviewCard { padding: 24px; border: 1px solid #e0e7dd; background: #fff; }
+.cardTop { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.cardTop h2 { margin: 6px 0; color: #142d3a; font-size: 20px; letter-spacing: -.04em; }
+.subline, .description { color: #718087; font-size: 11px; line-height: 1.7; }
+.pending { padding: 6px 8px; background: #f2f5ee; color: #657e50; font-size: 9px; white-space: nowrap; text-transform: uppercase; letter-spacing: .08em; }
+.productImage { display: block; width: 150px; height: 150px; object-fit: contain; margin: 14px 0; background: #f7f8f4; }
+.evidence { display: flex; flex-wrap: wrap; gap: 16px; margin: 12px 0 18px; }
+.evidence a { color: #657e50; font-size: 10px; font-weight: 700; }
+.evidence span { color: #a04436; font-size: 10px; }
+.costGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 18px 0; }
+.costGrid > div { padding: 12px; background: #f5f6f1; }
+.costGrid span, .preview span { display: block; color: #89958f; font-size: 9px; }
+.costGrid strong { display: block; margin-top: 6px; color: #142d3a; font-size: 13px; }
+.warning { margin: 14px 0; padding: 14px; border: 1px solid #eadbd4; background: #fffaf7; color: #8b4d3e; font-size: 10px; line-height: 1.7; }
+.warning ul { margin: 8px 0 0; padding-left: 18px; }
+.pricing { margin-top: 18px; padding-top: 18px; border-top: 1px solid #edf0ea; }
+.pricingInputs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) minmax(200px,1.2fr); gap: 12px; margin: 12px 0; }
+.pricingInputs label { color: #53656b; font-size: 10px; }
+.pricingInputs input { display: block; width: 100%; min-height: 40px; margin-top: 7px; padding: 8px 10px; border: 1px solid #dce4d9; background: #fbfcf9; color: #142d3a; font: inherit; font-size: 12px; }
+.preview { padding: 10px 12px; background: #f2f5ee; }
+.preview strong { display: block; margin: 6px 0; color: #142d3a; font-size: 18px; }
+.preview small { color: #89958f; font-size: 9px; line-height: 1.5; }
+.stockCheck { display: flex; align-items: flex-start; gap: 9px; color: #53656b; font-size: 10px; line-height: 1.7; }
+.stockCheck input { margin-top: 2px; accent-color: #657e50; }
+.actions { display: flex; gap: 10px; margin-top: 16px; }
+.rejectButton { min-height: 44px; padding: 0 18px; border: 1px solid #e0c9c4; background: #fff; color: #a04436; font-size: 11px; font-weight: 700; cursor: pointer; }
+.rejectButton:disabled { opacity: .5; cursor: wait; }
+@media(max-width:680px) { .queueHead,.cardTop { align-items: stretch; flex-direction: column; } .costGrid,.pricingInputs { grid-template-columns: 1fr; } .actions { flex-direction: column; } .actions button { width: 100%; } }
