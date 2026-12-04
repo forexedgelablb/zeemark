@@ -5,14 +5,15 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "pnpm dlx serve@14.2.4 out --single --listen tcp://0.0.0.0:${PORT:-3000}",
+    "start": "serve out --single --listen tcp://0.0.0.0:${PORT:-3000}",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@zeemarkt/catalog-data": "workspace:*",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "serve": "14.2.4"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
