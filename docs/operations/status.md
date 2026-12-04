@@ -84,3 +84,18 @@ Security and data:
 ## Explicitly not active
 
 Supplier marketplace integrations, automated supplier ordering, customer payments, refunds, live order fulfillment, production customer accounts, and executable AI agent runtime are not active. The Render Free service is a pilot deployment, not a production-readiness certification.
+
+
+## Supplier qualification and database expansion
+
+- [x] Supplier qualification standard committed at docs/suppliers/qualification-standard.md.
+- [x] Hard approval gates and weighted 100-point score defined.
+- [x] Category-specific checks documented for lingerie, fashion, jewelry, stainless steel, cosmetics, home and tech.
+- [x] SHEIN treated as a discovery/retail marketplace unless resale and fulfillment terms are verified; Alibaba sellers are assessed individually.
+- [x] Migration 20261204113802_supplier_due_diligence_and_product_source_fields applied and verified in Supabase.
+- [x] Supplier schema now captures supplier type, source marketplace, website, origin, Lebanon shipping, dropshipping, MOQ, dispatch estimate, shipping methods, payment/return terms and verification notes.
+- [x] Product schema now captures source URL, image URL, source currency/price, weight and last stock-check timestamp.
+- [x] Supabase security, performance and health checks currently report no warning-level issues.
+- [ ] Candidate supplier research and verification not yet completed.
+- [ ] Supplier and product tables remain empty.
+- [ ] First trusted Lebanon staff account is not provisioned, so staff workflows still require end-to-end authorization testing.
