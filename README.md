@@ -1,11 +1,11 @@
-# ZEEMARKT
+# ZEEMARK
 
-ZEEMARKT is a reusable marketplace platform designed to power independent country marketplaces.
+ZEEMARK is a reusable marketplace platform designed to power independent country marketplaces.
 
 ## Country deployments
 
-- **ZEEMARKT-LB** — Lebanon; first implementation target.
-- **ZEEMARKT-EGY** — Egypt; later rollout using the same software.
+- **ZEEMARK-LB** — Lebanon; first implementation target.
+- **ZEEMARK-EGY** — Egypt; later rollout using the same software.
 
 These are separate marketplace operations and deployments, not shared customer or transaction databases.
 
