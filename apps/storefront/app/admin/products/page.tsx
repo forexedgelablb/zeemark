@@ -18,17 +18,25 @@ type Product = {
 const countryCode = process.env.NEXT_PUBLIC_ZEEMARKT_COUNTRY === "EG" ? "EG" : "LB";
 const currencies = ["USD", "LBP", "EUR", "CNY", "AED", "EGP"];
 
-function toMinor(value: string): number | null {
+function currencyDigits(currency: string): number {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits;
+  } catch {
+    return 2;
+  }
+}
+function toMinor(value: string, currency: string): number | null {
   if (!value.trim()) return null;
   const parsed = Number(value);
   if (!Number.isFinite(parsed) || parsed < 0) return null;
-  const minor = Math.round(parsed * 100);
+  const minor = Math.round(parsed * 10 ** currencyDigits(currency));
   return Number.isSafeInteger(minor) ? minor : null;
 }
 function money(minor: number | string, currency: string) {
   const value = Number(minor);
-  try { return new Intl.NumberFormat("en", { style: "currency", currency }).format(value / 100); }
-  catch { return currency + " " + (value / 100).toFixed(2); }
+  const digits = currencyDigits(currency);
+  try { return new Intl.NumberFormat("en", { style: "currency", currency }).format(value / 10 ** digits); }
+  catch { return currency + " " + (value / 10 ** digits).toFixed(digits); }
 }
 
 export default function ProductIntakePage() {
@@ -108,7 +116,7 @@ export default function ProductIntakePage() {
     if (supplier === null || delivery === null || !Number.isFinite(margin) || margin < 0 || margin >= 90) return null;
     const landed = supplier + delivery;
     return { landed, retail: Math.ceil(landed / (1 - margin / 100)), profit: Math.ceil(landed / (1 - margin / 100)) - landed };
-  }, [supplierCost, deliveryCost, targetMargin]);
+  }, [supplierCost, deliveryCost, targetMargin, currency]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -120,7 +128,7 @@ export default function ProductIntakePage() {
     const grams = weight.trim() ? Number(weight) : null;
     if (!supplierId || !categoryId) { setMessage("Select a supplier and category before saving."); return; }
     if (!cleanTitle || !supplierRef.trim()) { setMessage("Product title and supplier product reference are required."); return; }
-    if (supplierMinor === null || deliveryMinor === null || (sourcePrice.trim() && sourceMinor === null)) { setMessage("Enter valid non-negative costs. Amounts support up to two decimal places."); return; }
+    if (supplierMinor === null || deliveryMinor === null || (sourcePrice.trim() && sourceMinor === null)) { setMessage("Enter valid non-negative costs. Amounts use the selected currency precision."); return; }
     if (grams !== null && (!Number.isSafeInteger(grams) || grams < 0)) { setMessage("Weight must be a non-negative whole number of grams."); return; }
     if (sourceUrl.trim() && !/^https?:\/\//i.test(sourceUrl.trim())) { setMessage("Source URL must start with http:// or https://."); return; }
     if (imageUrl.trim() && !/^https?:\/\//i.test(imageUrl.trim())) { setMessage("Image URL must start with http:// or https://."); return; }
