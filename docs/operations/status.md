@@ -123,3 +123,12 @@ Last updated: 2026-12-03
 6. Design and validate Lebanon payment and delivery flows before connecting providers.
 7. Add 9Router support automation with human approval for financial or supplier-side actions.
 8. Pilot ZEEMARK-LB before preparing ZEEMARK-EGY as an independent deployment.
+
+
+## AI operations role integration (2026-12-04)
+
+- [x] Eight ZEEMARK-specific specialist role instruction files merged into `main` through pull request #1.
+- [x] GitHub Actions CI run #65 passed for the AI role documentation change.
+- [x] Roles cover operations orchestration, product catalog, supplier sourcing, orders and fulfillment, customer support, finance and risk, growth and merchandising, and trust and quality review.
+- [x] Role instructions preserve LB/EGY data separation and require human approval for purchases, payments, refunds, and other sensitive financial actions.
+- [ ] These are role definitions only; an executable agent runtime, 9Router integration, tools, permissions, and audit workflow are not yet activated.
