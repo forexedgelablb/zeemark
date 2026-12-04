@@ -108,6 +108,18 @@ This category includes jewelry and non-jewelry goods such as kitchenware, househ
 
 **Initial priority:** BeautySourcing, Made-in-China, Global Sources and Alibaba for documented manufacturer discovery. Start with beauty tools/accessories before skincare, makeup or products making therapeutic claims.
 
+
+## Lebanon import and customs checks
+
+The Lebanon pilot must calculate import costs from the actual HS code and shipment facts, not a generic percentage:
+- Lebanon Customs publishes the integrated tariff table. Chapter 33 includes cosmetics, skin-care and perfume classifications; the current table displays rates such as 15% for several 3303/3304 headings and 11% VAT in the tariff result. The exact HS subheading, country of origin, preferential agreement and any restrictions must be checked for each SKU on the live [Lebanese Customs tariff table](https://customs.gov.lb/Tariff/Tariff_Table.aspx?CH=33).
+- Lebanon's Ministry of Economy & Trade describes 11% VAT on imports and directs importers to the Customs tariff for duty rates: [International Trade for SMEs](https://www.economy.gov.lb/en/services/support-to-smes/international-trade-for-smes).
+- The U.S. International Trade Administration's 23 February 2026 Lebanon import guide lists core commercial import documents including SAD declaration, bill of lading, packing list, original commercial invoice, delivery order, proof of payment, sales contract and certificate of origin where needed; additional permits/certificates may apply by product: [Import Requirements and Documentation](https://www.trade.gov/country-commercial-guides/lebanon-import-requirements-and-documentation).
+- Aramex's Lebanon customs guide states that cosmetics, hair and skin-care products require approvals from the Ministry of Economy & Trade, Industrial Research Institute and Ministry of Public Health. Treat this as a screening flag and confirm the exact product route with the relevant authorities/customs broker before import: [Aramex Lebanon customs clearance](https://www.aramex.com/lb/en/support/customs-clearance/country-search-results?country=LB).
+- The Lebanese government services portal lists a Ministry of Public Health "Cosmetics Entry Request": [Dawlati government services](https://dawlati.gov.lb/en/government-services/).
+
+**ZEEMARK decision:** cosmetics remain a hold category until the importer of record, applicable approvals, product dossier, labeling, HS code, duties and taxes are confirmed for the exact SKU. Do not rely on a supplier's generic certificate or marketplace badge.
+
 ## SHEIN — separate decision, not a normal supplier slot
 
 SHEIN remains important to ZEEMARK's fashion trend research because the user identified it as a key reference. However, the terms reviewed do not support treating ordinary SHEIN retail checkout as an authorized commercial supply channel:
