@@ -20,7 +20,7 @@ const currencies = ["USD", "LBP", "EUR", "CNY", "AED", "EGP"];
 
 function currencyDigits(currency: string): number {
   try {
-    return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits;
+    return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
   } catch {
     return 2;
   }
@@ -110,8 +110,8 @@ export default function ProductIntakePage() {
   }
 
   const economics = useMemo(() => {
-    const supplier = toMinor(supplierCost);
-    const delivery = toMinor(deliveryCost || "0");
+    const supplier = toMinor(supplierCost, currency);
+    const delivery = toMinor(deliveryCost || "0", currency);
     const margin = Number(targetMargin);
     if (supplier === null || delivery === null || !Number.isFinite(margin) || margin < 0 || margin >= 90) return null;
     const landed = supplier + delivery;
@@ -122,9 +122,9 @@ export default function ProductIntakePage() {
     event.preventDefault();
     if (!client) return;
     const cleanTitle = title.trim();
-    const supplierMinor = toMinor(supplierCost);
-    const deliveryMinor = toMinor(deliveryCost || "0");
-    const sourceMinor = sourcePrice.trim() ? toMinor(sourcePrice) : null;
+    const supplierMinor = toMinor(supplierCost, currency);
+    const deliveryMinor = toMinor(deliveryCost || "0", currency);
+    const sourceMinor = sourcePrice.trim() ? toMinor(sourcePrice, sourceCurrency) : null;
     const grams = weight.trim() ? Number(weight) : null;
     if (!supplierId || !categoryId) { setMessage("Select a supplier and category before saving."); return; }
     if (!cleanTitle || !supplierRef.trim()) { setMessage("Product title and supplier product reference are required."); return; }
