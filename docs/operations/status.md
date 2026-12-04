@@ -112,6 +112,7 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 ## China marketplace channel research — 4 December 2026
 
 - [x] Initial ten-channel discovery shortlist documented for lingerie, jewelry/bijouterie, stainless-steel goods, fashion/role-play apparel, and cosmetics in `docs/suppliers/china-marketplace-shortlist.md`.
+- [x] Follow-up check on 4 December 2026 found FashionTIY's current notice says dropshipping is discontinued; the shortlist was corrected to remove it as an active dropship candidate.
 - [x] SHEIN treated separately: trend/price benchmark only until written commercial resale and content-use permission is obtained; ordinary retail terms are not evidence of a wholesale/dropship arrangement.
 - [x] Cosmetics flagged as a compliance-gated category requiring product-specific documentation and Lebanon import checks before sourcing or listing.
 - [x] Universal qualification checklist covers legal identity, product specs, MOQ, shipping to Lebanon, dropshipping, payment timing, returns, IP rights and landed cost.
