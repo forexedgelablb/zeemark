@@ -34,16 +34,25 @@ describe("ZEEMARK supplier order workflow", () => {
       paymentStatus: "captured",
       supplierOrderStatus: "accepted",
       paymentTermsStatus: "approved",
+      fundsCleared: true,
     })).toBe(true);
     expect(canReleaseSupplierSettlement({
       paymentStatus: "pending",
       supplierOrderStatus: "accepted",
       paymentTermsStatus: "approved",
+      fundsCleared: true,
     })).toBe(false);
     expect(canReleaseSupplierSettlement({
       paymentStatus: "captured",
       supplierOrderStatus: "pending_confirmation",
       paymentTermsStatus: "approved",
+      fundsCleared: true,
+    })).toBe(false);
+    expect(canReleaseSupplierSettlement({
+      paymentStatus: "captured",
+      supplierOrderStatus: "accepted",
+      paymentTermsStatus: "approved",
+      fundsCleared: false,
     })).toBe(false);
   });
 
