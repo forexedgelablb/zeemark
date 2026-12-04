@@ -10,8 +10,6 @@ services:
     startCommand: pnpm --filter @zeemarkt/storefront start
     healthCheckPath: /
     envVars:
-      - key: NODE_ENV
-        value: production
       - key: APP_COUNTRY
         value: LB
       - key: NEXT_PUBLIC_ZEEMARKT_COUNTRY
