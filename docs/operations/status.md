@@ -99,3 +99,11 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [ ] Candidate supplier research and verification not yet completed.
 - [ ] Supplier and product tables remain empty.
 - [ ] First trusted Lebanon staff account is not provisioned, so staff workflows still require end-to-end authorization testing.
+
+
+## Security hardening follow-up
+
+- [x] Migration 20261204113850_restrict_catalog_browser_write_grants applied and verified.
+- [x] Anonymous role cannot INSERT, UPDATE, DELETE, or REFERENCES on categories, suppliers, products, or product_price_rules.
+- [x] Browser roles cannot DELETE core catalogue records; staff updates/inserts remain subject to the existing country-and-role RLS policies.
+- [x] Supabase security, performance, and health issue checks return no warning-level findings after the change.
