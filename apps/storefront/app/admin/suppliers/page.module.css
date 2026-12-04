@@ -44,3 +44,17 @@
 .status { display: inline-block; padding: 5px 7px; background: #edf2e8; color: #657e50; font-size: 9px; text-transform: capitalize; }
 .empty { padding: 22px 0; color: #89958f; font-size: 12px; }
 @media (max-width: 680px) { .header { padding: 0 5%; } .headerLabel { display: none; } .shell { width: 90%; padding-top: 28px; } .loginCard, .notice, .formCard, .listCard { padding: 20px; } .formGrid { grid-template-columns: 1fr; } .full { grid-column: auto; } .formFooter, .sectionHead { align-items: stretch; flex-direction: column; } .formFooter .primaryButton { width: 100%; } }
+
+.reviewQueue { margin-top: 30px; padding-top: 22px; border-top: 1px solid #edf0ea; }
+.reviewQueue h3 { margin: 8px 0 18px; font-size: 18px; letter-spacing: -.03em; }
+.reviewCard { padding: 18px; margin: 14px 0; border: 1px solid #e0e7dd; background: #fbfcf9; }
+.reviewCard > div:first-child { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.reviewCard > div:first-child strong { color: #142d3a; font-size: 13px; }
+.reviewCard > div:first-child span { color: #89958f; font-size: 10px; }
+.blockers { color: #65767a; font-size: 11px; line-height: 1.7; }
+.verifyRow { display: flex; align-items: flex-start; gap: 9px; color: #53656b; font-size: 10px; line-height: 1.7; }
+.verifyRow input { margin-top: 2px; accent-color: #657e50; }
+.reviewActions { display: flex; gap: 10px; margin-top: 14px; }
+.rejectButton { min-height: 44px; border: 1px solid #e0c9c4; background: #fff; color: #a04436; padding: 0 18px; font-size: 11px; font-weight: 700; cursor: pointer; }
+.rejectButton:disabled { opacity: .5; cursor: wait; }
+@media (max-width: 680px) { .reviewCard > div:first-child { align-items: flex-start; flex-direction: column; } .reviewActions { flex-direction: column; } .reviewActions button { width: 100%; } }
