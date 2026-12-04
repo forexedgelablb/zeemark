@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: zeemark-lb
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: pnpm install && pnpm --filter @zeemarkt/storefront build
+    startCommand: pnpm --filter @zeemarkt/storefront start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_COUNTRY
+        value: LB
+      - key: NEXT_PUBLIC_ZEEMARKT_COUNTRY
+        value: LB
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        value: https://oyplifwgdduxzlqzharj.supabase.co
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        value: sb_publishable_veTOx1NHaMEn9ZJsaZoelQ_-5sF4VG7
