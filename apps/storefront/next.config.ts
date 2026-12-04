@@ -2,7 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  output: "export",\n  trailingSlash: true,
+  output: "export",
+  trailingSlash: true,
   transpilePackages: ["@zeemarkt/catalog-data"],
 };
 
