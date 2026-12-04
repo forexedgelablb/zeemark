@@ -6,7 +6,7 @@ services:
     region: frankfurt
     branch: main
     autoDeployTrigger: commit
-    buildCommand: pnpm install && pnpm --filter @zeemarkt/storefront build
+    buildCommand: pnpm install --prod=false && pnpm --filter @zeemarkt/storefront build
     startCommand: pnpm --filter @zeemarkt/storefront start
     healthCheckPath: /
     envVars:
