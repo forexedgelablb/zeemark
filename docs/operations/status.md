@@ -128,3 +128,19 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] Lebanon import document and cosmetics approval screening notes added to the China marketplace shortlist.
 - [ ] No courier or supplier has been contacted or contracted; no payout or supplier settlement flow is active.
 - [ ] Exact Lebanon COD rates, remittance schedule, supplier-site pickup, cross-border handoff and post-COD supplier settlement remain unverified.
+
+
+## Supplier and product review workflows — 4 December 2026
+
+- [x] Supplier intake now includes an evidence-gated review queue. Approval requires traceable contact, confirmed Lebanon shipping, one-piece dropshipping, MOQ of one or less, shipping methods, written payment terms, written returns/defects policy, verification notes, and an explicit staff evidence-check confirmation.
+- [x] Supplier approval sets `status=approved` and `last_verified_at` only after the authorized staff action. Rejection is a separate staff action. Neither action purchases stock or sends payment.
+- [x] Added staff product review route `/admin/review` with supplier qualification gates, source/image evidence, landed-cost display, markup/platform-fee inputs, and a live-stock confirmation checkbox.
+- [x] Added atomic database RPC `staff_approve_product_and_publish`: verifies trusted country staff claims, approved/verified supplier, Lebanon shipping, source/image evidence, positive supplier cost and explicit stock confirmation; inserts a pricing rule and publishes in one transaction.
+- [x] RPC uses SECURITY INVOKER, RLS remains enforced, anonymous execution is revoked, and the function is executable only by authenticated users.
+- [x] Added RLS-scoped SELECT grants for public and authenticated product catalogue reads; removed TRUNCATE, TRIGGER and REFERENCES privileges from anon/authenticated catalogue roles.
+- [x] Tested the approval RPC inside a rollback-only transaction using a simulated Lebanon catalog_admin claim. It returned the expected test retail price of 1,643 USD minor units for 1,000 supplier + 200 delivery cost, 3,000 markup bps and 500 fee bps. The test supplier/product were rolled back; persistent test-row counts are zero.
+- [x] Supabase warning-level security/health issue check returned no issues after the grant/function changes.
+- [x] GitHub CI typecheck, unit tests and application build passed for the review workflow commit.
+- [ ] Latest Render service update for the supplier/product review UI is still in progress/queued; do not mark the new review page live until the deployment is confirmed and browser-checked.
+- [ ] Actual staff login and UI submission/publish remain untested because no trusted LB staff account has been provisioned.
+- [ ] No supplier or product records have been added to production; the catalog remains empty pending genuine sourcing and staff review.
