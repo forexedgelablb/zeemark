@@ -16,6 +16,11 @@ type Supplier = {
   minimum_order_quantity: number | null;
   estimated_dispatch_days: number | null;
   payment_terms: string | null;
+  contact_email: string | null;
+  contact_url: string | null;
+  shipping_methods: string[];
+  return_policy: string | null;
+  verification_notes: string | null;
   status: string;
   created_at: string;
 };
@@ -25,6 +30,19 @@ type ClaimValue = "unknown" | "yes" | "no";
 
 const countryCode = process.env.NEXT_PUBLIC_ZEEMARKT_COUNTRY === "EG" ? "EG" : "LB";
 const supplierTypes = ["factory", "trading_company", "marketplace_seller", "brand", "local_distributor", "other"];
+
+function supplierApprovalBlockers(supplier: Supplier): string[] {
+  const blockers: string[] = [];
+  if (!supplier.contact_email && !supplier.contact_url && !supplier.website_url) blockers.push("traceable contact or website is missing");
+  if (supplier.ships_to_lebanon !== true) blockers.push("written Lebanon shipping confirmation is missing");
+  if (supplier.supports_dropshipping !== true) blockers.push("one-piece dropshipping is not confirmed");
+  if (supplier.minimum_order_quantity === null || supplier.minimum_order_quantity > 1) blockers.push("MOQ of one or less is not confirmed");
+  if (!supplier.shipping_methods?.length) blockers.push("shipping methods are missing");
+  if (!supplier.payment_terms?.trim()) blockers.push("written payment terms are missing");
+  if (!supplier.return_policy?.trim()) blockers.push("written returns/defects policy is missing");
+  if (!supplier.verification_notes?.trim()) blockers.push("verification evidence notes are missing");
+  return blockers;
+}
 
 function claimToValue(value: ClaimValue): boolean | null {
   if (value === "yes") return true;
@@ -36,6 +54,7 @@ export default function SupplierOperationsPage() {
   const [client, setClient] = useState<ReturnType<typeof createZeemarktCatalogClient> | null>(null);
   const [state, setState] = useState<PageState>("loading");
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [verifiedSuppliers, setVerifiedSuppliers] = useState<Record<string, boolean>>({});
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
@@ -85,7 +104,7 @@ export default function SupplierOperationsPage() {
     setMessage("");
     const { data, error } = await supabase
       .from("suppliers")
-      .select("id,name,supplier_type,source_marketplace,website_url,country_of_origin,ships_to_lebanon,supports_dropshipping,minimum_order_quantity,estimated_dispatch_days,payment_terms,status,created_at")
+      .select("id,name,supplier_type,source_marketplace,website_url,country_of_origin,ships_to_lebanon,supports_dropshipping,minimum_order_quantity,estimated_dispatch_days,payment_terms,contact_email,contact_url,shipping_methods,return_policy,verification_notes,status,created_at")
       .eq("country_code", countryCode)
       .order("created_at", { ascending: false });
     if (!active) return;
@@ -187,6 +206,52 @@ export default function SupplierOperationsPage() {
     setBusy(false);
   }
 
+  async function handleApproveSupplier(supplier: Supplier) {
+    if (!client) return;
+    const blockers = supplierApprovalBlockers(supplier);
+    if (blockers.length) {
+      setMessage(`${supplier.name} cannot be approved: ${blockers.join("; ")}.`);
+      return;
+    }
+    if (!verifiedSuppliers[supplier.id]) {
+      setMessage("Confirm that you independently checked the supplier evidence before approval.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await client.from("suppliers")
+      .update({ status: "approved", last_verified_at: new Date().toISOString() })
+      .eq("id", supplier.id)
+      .eq("country_code", countryCode)
+      .eq("status", "pending_review");
+    if (error) {
+      setMessage("Supplier approval failed. Check staff permissions and retry.");
+      setBusy(false);
+      return;
+    }
+    await loadSuppliers(client);
+    setVerifiedSuppliers((current) => ({ ...current, [supplier.id]: false }));
+    setMessage(`${supplier.name} approved after staff verification. No purchase or payment was made.`);
+    setBusy(false);
+  }
+
+  async function handleRejectSupplier(supplier: Supplier) {
+    if (!client) return;
+    setBusy(true);
+    const { error } = await client.from("suppliers")
+      .update({ status: "rejected" })
+      .eq("id", supplier.id)
+      .eq("country_code", countryCode)
+      .eq("status", "pending_review");
+    if (error) {
+      setMessage("Supplier rejection failed. Check staff permissions and retry.");
+      setBusy(false);
+      return;
+    }
+    await loadSuppliers(client);
+    setMessage(`${supplier.name} moved to rejected. No purchase or payment was made.`);
+    setBusy(false);
+  }
+
   async function handleLogout() {
     if (!client) return;
     await client.auth.signOut();
@@ -260,6 +325,25 @@ export default function SupplierOperationsPage() {
                 </tbody></table></div>
               )}
               <p className={styles.helper}>Supplier claims are not independent verification. Approval remains a separate human-controlled review.</p>
+              {suppliers.some((supplier) => supplier.status === "pending_review") && <div className={styles.reviewQueue}>
+                <p className={styles.eyebrow}>QUALIFICATION GATES</p>
+                <h3>Review pending suppliers</h3>
+                {suppliers.filter((supplier) => supplier.status === "pending_review").map((supplier) => {
+                  const blockers = supplierApprovalBlockers(supplier);
+                  return <article className={styles.reviewCard} key={supplier.id}>
+                    <div><strong>{supplier.name}</strong><span>{supplier.source_marketplace ?? supplier.supplier_type.replaceAll("_", " ")}</span></div>
+                    <p className={styles.blockers}>{blockers.length ? `Still required: ${blockers.join("; ")}.` : "All recorded qualification fields are present. Independently verify the evidence before approval."}</p>
+                    <label className={styles.verifyRow}>
+                      <input type="checkbox" checked={Boolean(verifiedSuppliers[supplier.id])} onChange={(event) => setVerifiedSuppliers((current) => ({ ...current, [supplier.id]: event.target.checked }))} />
+                      I independently checked the legal identity, one-piece fulfillment, Lebanon shipping, payment terms, returns policy and supporting evidence.
+                    </label>
+                    <div className={styles.reviewActions}>
+                      <button className={styles.primaryButton} type="button" disabled={busy || blockers.length > 0 || !verifiedSuppliers[supplier.id]} onClick={() => handleApproveSupplier(supplier)}>Approve verified supplier</button>
+                      <button className={styles.rejectButton} type="button" disabled={busy} onClick={() => handleRejectSupplier(supplier)}>Reject</button>
+                    </div>
+                  </article>;
+                })}
+              </div>}
             </section>
           </>
         )}
