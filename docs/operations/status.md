@@ -144,3 +144,14 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [ ] Latest Render service update for the supplier/product review UI is still in progress/queued; do not mark the new review page live until the deployment is confirmed and browser-checked.
 - [ ] Actual staff login and UI submission/publish remain untested because no trusted LB staff account has been provisioned.
 - [ ] No supplier or product records have been added to production; the catalog remains empty pending genuine sourcing and staff review.
+
+
+## Lebanon category demand assessment — 4 December 2026
+
+- [x] Lebanon demand evidence and competition caveats documented in `docs/market-research/lebanon-category-demand-and-pilot.md`.
+- [x] Ipsos evidence used directionally: fashion is the leading measured online-shopping category (66% of online shoppers in the 2024 survey); personal care is 34%; convenience and promotions are major purchase drivers.
+- [x] Trade.gov 2026 guidance supports treating COD and customer trust as important local commerce constraints.
+- [x] Proposed Phase 1 tests: fashion accessories, jewelry/bijouterie and selected small non-food-contact stainless-steel/home accessories.
+- [x] Lingerie and cosmetics deferred to gated Phase 2; latex/role-play apparel deferred to Phase 3 pending specific demand and supplier evidence.
+- [x] No-cost demand-validation protocol documented; no customer payment is to be taken during the interest-test phase.
+- [ ] No actual customer interest test or sales campaign has started. No sales forecast or category profitability is claimed.
