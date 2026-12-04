@@ -1,13 +1,20 @@
 # ZEEMARK
 
-ZEEMARK is a reusable marketplace platform designed to power independent country marketplaces.
+ZEEMARK is a curated, supplier-connected marketplace platform for independent country markets.
 
-## Country deployments
+## Country marketplaces
 
-- **ZEEMARK-LB** — Lebanon; first implementation target.
-- **ZEEMARK-EGY** — Egypt; later rollout using the same software.
+- **ZEEMARK-LB** — Lebanon; first live pilot.
+- **ZEEMARK-EGY** — Egypt; planned next deployment using the shared codebase and independent country infrastructure.
 
-These are separate marketplace operations and deployments, not shared customer or transaction databases.
+## Current live milestone
+
+- Public Lebanon storefront: https://zeemark-lb.onrender.com
+- Public catalogue: https://zeemark-lb.onrender.com/catalogue
+- Hosting: Render, Free plan, Frankfurt region.
+- Database: Supabase project `zeemarkt-lb-dev` in `eu-central-1`.
+- Six Lebanon categories are seeded and confirmed visible on the live catalogue.
+- Product and supplier records are still empty; no supplier feed or customer checkout is live.
 
 ## Architecture principles
 
@@ -18,21 +25,23 @@ These are separate marketplace operations and deployments, not shared customer o
 5. Test-first implementation for business logic and integrations.
 6. Prefer free or low-cost infrastructure until actual usage justifies upgrades.
 
-## Planned technology baseline
+## Technology
 
 - TypeScript and pnpm workspaces
-- Next.js for storefront and admin applications
-- Node.js API
-- PostgreSQL, with Supabase as the initial managed option
-- Render for application hosting
-- 9Router as the AI model gateway
-
-Technology choices will be validated as implementation begins; this document is the current architecture baseline, not a claim that services have been provisioned.
+- Next.js storefront and operations console
+- PostgreSQL/Supabase for catalogue data and authentication
+- Render for hosting
+- 9Router planned as the AI model gateway
 
 ## Repository map
 
-See [docs/architecture/overview.md](docs/architecture/overview.md) for the system boundaries and [docs/operations/status.md](docs/operations/status.md) for verified progress.
+- `apps/storefront` — public storefront and staff console
+- `packages/catalog-data` — Supabase catalogue access and validation
+- `packages/catalog-domain` — catalogue and pricing domain logic
+- `agents/zeemark` — specialist role instructions
+- `docs/architecture/overview.md` — system boundaries
+- `docs/operations/status.md` — verified implementation status
 
-## Development status
+## Not yet live
 
-The repository foundation and architecture documentation are being established. No production deployment, payment integration, supplier connection, or AI automation is active yet.
+Supplier onboarding, product imports, customer accounts, cart, checkout, order management, payment orchestration, delivery integrations, and executable AI agents are not yet active.
