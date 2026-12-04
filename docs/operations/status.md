@@ -1,6 +1,6 @@
 # ZEEMARKT Project Status
 
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 
 ## Confirmed decisions
 
@@ -100,7 +100,7 @@ Last updated: 2026-12-03
 
 - [ ] Create and configure the ZEEMARK staff login flow and assign trusted LB staff app_metadata claims
 - [ ] Exercise the staff Edge Function with a real LB staff account and verify normal customer sessions are rejected
-- [ ] Provision the first trusted LB staff account and test the `/admin` sign-in and data flow
+- [ ] Test the `/admin` sign-in and data flow with the provisioned trusted LB staff account.
 - [ ] Extend the read-only console with auditable supplier and product review actions
 - [ ] Run anon and authenticated RLS tests using real test sessions and trusted LB staff claims
 - [ ] Seed reviewed LB categories and verified supplier/product records
