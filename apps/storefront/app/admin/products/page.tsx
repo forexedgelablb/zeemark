@@ -163,7 +163,7 @@ export default function ProductIntakePage() {
       <a className={styles.backLink} href="/admin">← Operations overview</a>
       <div className={styles.heading}>
         <p className={styles.eyebrow}>ZEEMARKT INTERNAL</p><h1>Product <em>intake.</em></h1>
-        <p>Capture supplier source, landed cost and product evidence. Every submission stays pending review; nothing is automatically published or purchased.</p>
+        <p>Capture supplier source, landed cost and product evidence. Every submission stays pending review; nothing is automatically published or purchased.</p><a className={styles.backLink} href="/admin/review">Open product review queue →</a>
       </div>
       {state === "configuration" && <div className={styles.notice}><strong>Connection not configured</strong><p>Supabase public connection settings are missing from this deployment.</p></div>}
       {state === "login" && <form className={styles.loginCard} onSubmit={handleLogin}>
