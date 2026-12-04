@@ -127,7 +127,7 @@ export default function AdminPage() {
         <div className={styles.heading}>
           <p className={styles.eyebrow}>ZEEMARKT INTERNAL</p>
           <h1>Catalogue <em>operations.</em></h1>
-          <p>Supplier review, product quality and internal pricing — restricted to authorized country staff.</p>
+          <p>Supplier review, product quality and internal pricing — restricted to authorized country staff.</p>\n          <a href="/admin/suppliers" style={{ display: "inline-block", marginTop: 16, color: "#657e50", fontSize: 12, fontWeight: 700 }}>Open supplier intake →</a>
         </div>
 
         {state === "configuration" && (
