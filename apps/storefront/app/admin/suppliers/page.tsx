@@ -332,6 +332,15 @@ export default function SupplierOperationsPage() {
                   const blockers = supplierApprovalBlockers(supplier);
                   return <article className={styles.reviewCard} key={supplier.id}>
                     <div><strong>{supplier.name}</strong><span>{supplier.source_marketplace ?? supplier.supplier_type.replaceAll("_", " ")}</span></div>
+                    <div className={styles.supplierEvidence}>
+                      <p><strong>Website:</strong> {supplier.website_url ? <a href={supplier.website_url} target="_blank" rel="noreferrer">{supplier.website_url}</a> : "Not provided"}</p>
+                      <p><strong>Contact:</strong> {supplier.contact_email ?? "No email"} {supplier.contact_url ? <a href={supplier.contact_url} target="_blank" rel="noreferrer">· Contact page</a> : ""}</p>
+                      <p><strong>Lebanon shipping:</strong> {supplier.ships_to_lebanon === true ? "Confirmed in record" : "Not confirmed"} · <strong>Dropshipping:</strong> {supplier.supports_dropshipping === true ? "Claimed" : "Not confirmed"} · <strong>MOQ:</strong> {supplier.minimum_order_quantity ?? "Unknown"}</p>
+                      <p><strong>Shipping methods:</strong> {supplier.shipping_methods?.join(", ") || "Not provided"}</p>
+                      <p><strong>Payment terms:</strong> {supplier.payment_terms || "Not provided"}</p>
+                      <p><strong>Returns / defects:</strong> {supplier.return_policy || "Not provided"}</p>
+                      <p><strong>Verification evidence:</strong> {supplier.verification_notes || "Not provided"}</p>
+                    </div>
                     <p className={styles.blockers}>{blockers.length ? `Still required: ${blockers.join("; ")}.` : "All recorded qualification fields are present. Independently verify the evidence before approval."}</p>
                     <label className={styles.verifyRow}>
                       <input type="checkbox" checked={Boolean(verifiedSuppliers[supplier.id])} onChange={(event) => setVerifiedSuppliers((current) => ({ ...current, [supplier.id]: event.target.checked }))} />
