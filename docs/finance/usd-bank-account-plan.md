@@ -68,3 +68,29 @@ The two-account structure is an internal ZEEMARK treasury design. It does not it
 - [ ] PSP settlement to operating account tested.
 - [ ] Supplier post-payment agreements signed.
 - [ ] Supplier payouts and reserve transfers tested end-to-end.
+
+
+## Initial Lebanon bank and PSP candidate screen — 4 December 2026
+
+This is a public-information shortlist for enquiries, not an endorsement or confirmation of account opening or merchant acceptance.
+
+### Banks to approach for written corporate USD terms
+
+1. **Byblos Bank** — its published business account page advertises USD/LBP/EUR options, local and international transfers, online payment gateway/POS solutions, digital banking, and eligibility for fully registered companies and individual establishments. Ask specifically for a fresh/transferable USD business operating account and a separate reserve account; ask whether the same legal entity may hold two accounts and whether the PSP can settle into them.
+2. **BLOM Bank — Business Plus** — its published Business Plus page says it is for businesses receiving incoming transfers from abroad or depositing cash banknotes in LBP or foreign currency; it advertises local/international transfers, eBLOM and USD 5 monthly account fees. Confirm fresh USD classification, outgoing supplier transfer fees and merchant settlement acceptance.
+3. **SGBL — Business Fresh Account** — its published page describes business cashflow, supplier payments, customer receipts and international incoming/outgoing transfers. Obtain written fees, USD settlement details and online banking access.
+4. **Bank Audi — Business External Account** — published information describes a business external account in major foreign currencies under BDL Basic Circular 150. Confirm current corporate onboarding, fees, account eligibility and exact transfer treatment directly with the bank.
+
+### Payment provider candidate to approach
+
+**MontyPay / Monty Finance SAL** publishes a Lebanon payment-gateway Key Facts Statement dated 21 October 2026. It states that merchants must be a duly registered entity or licensed individual; transaction and settlement currencies include USD and LBP; settlement cycle is transaction date + 2 days depending on where the settlement account is held; it lists local-card pricing of 2%, international-card pricing of 3.5%, supported digital-wallet pricing of 1.5%, USD 0.30 processing fee, USD 150 initial setup per domain and USD 35 monthly maintenance per domain. Payouts to MyMonty Business accounts are listed as free; payouts to bank accounts depend on acquiring-bank fees. The KFS mentions Whish Money as the supported Lebanese digital wallet at this stage.
+
+These published charges may be too expensive for a no-cost pilot. Request a written quote, waivers or a low-volume pilot arrangement before committing. Crucially, obtain written approval that ZEEMARK's marketplace model—collecting customer checkout funds and then paying independent third-party suppliers—is permitted, and confirm the exact settlement bank/account-holder requirements.
+
+### Regulatory boundary
+
+The Banque du Liban Basic Circular No. 1 describes payment facilitator services (including payment gateways/third-party processors) as requiring prior BDL licensing for a non-bank institution. ZEEMARK's launch architecture therefore remains a merchant checkout and marketplace ledger integrated with a licensed PSP/acquiring partner; ZEEMARK will not itself hold itself out as an independent payment facilitator or process card data.
+
+### Decision gate before opening
+
+Do not select the bank based on product-page claims alone. Compare written answers from at least two banks and one PSP for: business onboarding; USD fresh/transferable status; PSP settlement acceptance; supplier SWIFT/local transfer costs; account fees; marketplace underwriting; chargebacks/refunds; payout timing; reserves/holds; and account-name matching. No application or paid setup should be initiated without the user's explicit approval.
