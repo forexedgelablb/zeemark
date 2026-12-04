@@ -136,6 +136,7 @@ create table if not exists public.supplier_settlements (
   updated_at timestamptz not null default now(),
   foreign key (country_code, supplier_order_id) references public.supplier_orders(country_code,id) on delete restrict,
   foreign key (country_code, supplier_id) references public.suppliers(country_code,id) on delete restrict,
+  unique (country_code, id),
   unique (country_code, supplier_order_id),
   check (status not in ('approved','processing','paid') or (approved_by is not null and approved_at is not null))
 );
