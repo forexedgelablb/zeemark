@@ -272,7 +272,7 @@ export default function SupplierOperationsPage() {
         <div className={styles.heading}>
           <p className={styles.eyebrow}>ZEEMARKT INTERNAL</p>
           <h1>Supplier <em>intake.</em></h1>
-          <p>Record supplier candidates, source terms and due-diligence evidence. Every new record stays pending review until an authorized reviewer verifies it.</p>
+          <p>Record supplier candidates, source terms and due-diligence evidence. Every new record stays pending review until an authorized reviewer verifies it.</p><a className={styles.backLink} href="/admin/review">Open product review queue →</a>
         </div>
 
         {state === "configuration" && <div className={styles.notice}><strong>Connection not configured</strong><p>Supabase public connection settings are missing from this deployment.</p></div>}
