@@ -96,7 +96,8 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] Supplier schema now captures supplier type, source marketplace, website, origin, Lebanon shipping, dropshipping, MOQ, dispatch estimate, shipping methods, payment/return terms and verification notes.
 - [x] Product schema now captures source URL, image URL, source currency/price, weight and last stock-check timestamp.
 - [x] Supabase security, performance and health checks currently report no warning-level issues.
-- [ ] Candidate supplier research and verification not yet completed.
+- [x] Initial seller-level desk screening started for NihaoJewelry and JewelryBund; published MOQ, payment, dropship fee and shipping claims are recorded in the category shortlist.
+- [ ] Lebanon-specific landed-cost quotes, sample checks, written supplier credit/post-COD terms and independent seller verification remain outstanding.
 - [ ] Supplier and product tables remain empty.
 - [ ] First trusted Lebanon staff account is not provisioned, so staff workflows still require end-to-end authorization testing.
 
