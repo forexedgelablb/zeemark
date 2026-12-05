@@ -3,12 +3,13 @@ export type AgnesVideoDuration = 4 | 5 | 6 | 8 | 10 | 12;
 
 export interface AgnesVideoRequest {
   prompt: string;
-  durationSeconds: AgnesVideoDuration;
+  durationSeconds: number;
   aspectRatio: AgnesVideoAspectRatio;
   negativePrompt?: string;
 }
 
 export interface NormalizedAgnesVideoRequest extends AgnesVideoRequest {
+  durationSeconds: AgnesVideoDuration;
   prompt: string;
   width: 720 | 1280;
   height: 720 | 1280;
@@ -108,6 +109,9 @@ export class AgnesVideoClient {
     if (url.username || url.password) {
       throw new Error("Credentials must not be embedded in the Agnes service URL");
     }
+    if (url.pathname !== "/" || url.search || url.hash) {
+      throw new Error("Agnes service URL must be an origin without a path, query or fragment");
+    }
     const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
     if (url.protocol !== "https:" && !(isLocal && url.protocol === "http:")) {
       throw new Error("HTTPS is required for remote video services");
@@ -180,7 +184,7 @@ export class AgnesVideoClient {
     try {
       response = await this.fetchImpl(`${this.baseUrl}${path}`, {
         ...init,
-        headers: { ...this.headers, ...init.headers },
+        headers: this.headers,
         signal: AbortSignal.timeout(this.timeoutMs),
         cache: "no-store",
       });
