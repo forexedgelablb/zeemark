@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createZeemarktCatalogClient } from "@zeemarkt/catalog-data";
 import styles from "./page.module.css";
+import CampaignBuilder from "./CampaignBuilder";
 
 type AccessState = "checking" | "configuration" | "signed-out" | "authorized";
 const countryCode = process.env.NEXT_PUBLIC_ZEEMARKT_COUNTRY === "EG" ? "EG" : "LB";
@@ -99,6 +100,8 @@ export default function MediaAgencyPage() {
           <div><span className={styles.signalIcon}>⌁</span><b>HUMAN IN CONTROL</b><small>Approval-led publishing</small></div>
           <div><span className={styles.signalIcon}>↗</span><b>BUILT TO SCALE</b><small>Future client workspaces</small></div>
         </section>
+
+        <CampaignBuilder />
 
         <section className={styles.campaignSection} id="campaigns">
           <div className={styles.sectionIntro}>
