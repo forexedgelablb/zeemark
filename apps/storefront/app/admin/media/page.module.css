@@ -26,3 +26,43 @@
 .gate{max-width:520px;padding:48px;border:1px solid #344034;background:#172219}.wordmark{font:700 15px 'DM Sans',sans-serif;letter-spacing:.1em}.wordmark span{color:var(--lime)}.wordmark small{display:block;margin-top:8px;color:var(--lime);font:9px 'DM Mono',monospace;letter-spacing:.18em}.gate .kicker{margin-top:60px}.gate h1{font:600 43px/1.05 'Playfair Display',serif;letter-spacing:-.04em}.gate p:not(.kicker){color:#9ca99b;font-size:12px;line-height:1.8;margin-bottom:28px}
 @media(max-width:900px){.hero{padding:70px 7%;grid-template-columns:1fr  .8fr;gap:15px}.artStage{height:310px}.signalBar{grid-template-columns:repeat(2,1fr)}.campaignSection,.workspaceSection,.agentSection{padding:75px 6%}.workspaceGrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:620px){.rail{width:48px}.main{width:calc(100% - 48px);margin-left:48px}.railLogo{font-size:19px}.railLinks a{width:31px;height:31px}.topbar{height:56px;padding:0 4%}.breadcrumb{font-size:8px}.topRight{gap:8px}.topRight>a{display:none}.countryPill{font-size:8px;padding:6px}.hero{grid-template-columns:1fr;padding:60px 7% 52px;gap:35px}.hero h1{font-size:68px}.artStage{height:290px;max-width:none;width:92%;justify-self:center}.heroStamp{right:5%;bottom:12px}.signalBar>div{padding:16px 10px;grid-template-columns:25px 1fr}.signalBar b{font-size:8px}.signalBar small{font-size:9px}.campaignSection,.workspaceSection,.agentSection{padding:65px 6%}.sectionIntro,.sectionTitle,.agentHeading{align-items:flex-start;flex-direction:column;gap:18px}.sectionIntro>p,.agentHeading>p{max-width:none}.featureCanvas{grid-template-columns:1fr;min-height:570px}.featureLeft{min-height:310px}.featureRight{min-height:260px}.featureTypography{font-size:92px}.outputStrip{grid-template-columns:repeat(2,1fr)}.outputStrip>div:nth-child(2){border-right:0}.outputStrip>div:nth-child(-n+2){border-bottom:1px solid #303a30}.workspaceGrid{grid-template-columns:1fr}.workspaceCard{min-height:225px}.agentRow{grid-template-columns:34px 1fr 18px;gap:9px;padding:13px 10px}.agentState{grid-column:2;grid-row:2}.agentArrow{grid-column:3;grid-row:1}.agentName{grid-column:2;grid-row:1}.guardrailSection{grid-template-columns:40px 1fr;padding:55px 7%;gap:15px}.guardrailGlyph{font-size:32px}.guardrailSeal{grid-column:2;width:90px;height:90px}.footer{flex-direction:column;line-height:1.8;padding:22px 6%}}
+
+
+/* Interactive campaign brief builder */
+.builderSection{padding:94px 9%;background:#1b281d;border-top:1px solid #344034;border-bottom:1px solid #344034}
+.builderHeading{display:flex;justify-content:space-between;align-items:end;gap:35px;margin-bottom:36px}
+.builderHeading h2{font-size:clamp(38px,5vw,62px);line-height:.98;letter-spacing:-.065em;margin:17px 0 0}
+.builderHeading h2 i{font-family:'Playfair Display',Georgia,serif;font-weight:500;color:var(--lime)}
+.builderHeading>p{max-width:370px;color:#9aa69a;font-size:12px;line-height:1.9}
+.builderGrid{display:grid;grid-template-columns:1fr .9fr;border:1px solid #3a4739;background:#111914}
+.builderForm{padding:30px;display:flex;flex-direction:column;gap:11px}
+.builderForm label{margin-top:8px;color:#aab6a5;font:8px 'DM Mono',monospace;letter-spacing:.13em}
+.builderForm input,.builderForm select{width:100%;min-width:0;padding:13px 12px;border:1px solid #394639;background:#1b271d;color:#edf2e8;border-radius:0;font:11px 'DM Sans',sans-serif;outline:none}
+.builderForm input:focus,.builderForm select:focus{border-color:var(--lime)}
+.builderForm input::placeholder{color:#738071}
+.formTwoCol{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.formTwoCol>div{min-width:0;display:flex;flex-direction:column;gap:11px}
+.channelChoices{display:flex;flex-wrap:wrap;gap:7px}
+.channelButton,.channelSelected{padding:9px 11px;border:1px solid #3c493c;background:transparent;color:#a8b4a4;font-size:9px;cursor:pointer}
+.channelSelected{border-color:var(--lime);background:#293723;color:var(--lime)}
+.formError{margin:4px 0;color:#ffb4a8;font-size:10px}
+.buildButton{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:15px 17px;border:0;background:var(--lime);color:#152015;font-size:10px;font-weight:800;cursor:pointer}
+.buildButton span{font-size:17px}
+.builderFootnote{margin:4px 0 0;color:#718070;font:8px 'DM Mono',monospace;letter-spacing:.1em}
+.briefPreview{min-height:480px;padding:27px;background:linear-gradient(145deg,#d9efbb,#a9c88c);color:#17241a;position:relative;overflow:hidden}
+.previewTop{display:flex;justify-content:space-between;gap:10px;color:#4e6841;font:8px 'DM Mono',monospace;letter-spacing:.1em}
+.previewIndex{margin:50px 0 10px;color:#657f51;font:8px 'DM Mono',monospace;letter-spacing:.14em}
+.briefPreview>h3{font-size:clamp(28px,3vw,40px);letter-spacing:-.06em;margin:0 0 25px;overflow-wrap:anywhere}
+.previewMeta{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #839c6c66}
+.previewMeta span,.angleBlock>span{color:#5d754d;font:8px 'DM Mono',monospace;letter-spacing:.1em}
+.previewMeta b{max-width:65%;text-align:right;font-size:10px;overflow-wrap:anywhere}
+.angleBlock{margin-top:22px;padding:17px;background:#f0f6e7aa}
+.angleBlock p{font:15px/1.55 'Playfair Display',Georgia,serif;margin:10px 0 0}
+.previewDisclaimer{margin-top:17px;color:#5c704f;font-size:9px;line-height:1.7}
+.previewEmpty{min-height:390px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:15px 7%}
+.previewEmpty>span{font-size:42px;color:#65834d}
+.previewEmpty h3{font-size:40px;line-height:.98;letter-spacing:-.06em;margin:25px 0 13px}
+.previewEmpty h3 i{font-family:'Playfair Display',serif;font-weight:500;color:#66844e}
+.previewEmpty p{max-width:270px;color:#5e7253;font-size:11px;line-height:1.8}
+@media(max-width:900px){.builderSection{padding:75px 6%}.builderHeading{align-items:flex-start;flex-direction:column;gap:16px}.builderHeading>p{max-width:none}}
+@media(max-width:620px){.builderSection{padding:62px 6%}.builderGrid{grid-template-columns:1fr}.builderForm{padding:21px}.briefPreview{min-height:420px}.formTwoCol{grid-template-columns:1fr}.previewIndex{margin-top:35px}}
