@@ -205,3 +205,15 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [ ] PSP underwriting, import/customs requirements and product-specific permits remain separate launch gates.
 - [ ] No new incorporation filing, bank/PSP commitment, supplier purchase, customer collection or paid service has been initiated by this update.
 - [x] Detailed assessment and evidence checklist recorded in `docs/legal/existing-company-integration.md`.
+
+
+## Lebanon payment provider onboarding — 5 December 2026
+
+- [x] Whish Money / Whish Pay added as a priority local merchant-provider candidate for ZEEMARK-LB.
+- [x] Founder reports having a personal Whish account and believes a Whish Business account can be opened using M.E.M. SARL documents.
+- [x] Decision recorded: do not use the founder's personal wallet for ZEEMARK business collections; apply for a merchant/business facility in M.E.M. SARL's legal name after company/signatory verification.
+- [x] Written due-diligence checklist added at `docs/finance/lebanon-payment-provider-onboarding.md`, including Visa acceptance, API/sandbox, marketplace approval, settlement-to-bank route, withdrawal limits, fees, refunds and chargebacks.
+- [x] MontyPay, NetCommerce, areeba, COD and bank transfer retained as comparison candidates; none is represented as approved or integrated.
+- [ ] Whish Business onboarding requirements and merchant application not yet received/submitted.
+- [ ] Whish wallet and Visa merchant acceptance scope, marketplace permissions, settlement destination, limits and merchant fees not yet confirmed in writing.
+- [ ] No Whish Pay API credentials or sandbox tests; no customer payments are active.
