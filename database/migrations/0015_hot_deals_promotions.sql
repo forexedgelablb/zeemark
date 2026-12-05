@@ -106,8 +106,6 @@ grant select (
   starts_at, ends_at
 ) on public.promotions to anon, authenticated;
 
-grant select on public.promotions to authenticated;
-
 grant insert (
   country_code, supplier_id, product_id, title, description, image_url,
   source_url, currency, supplier_offer_cost_minor, delivery_cost_minor,
@@ -157,7 +155,7 @@ begin
   if p_promotion_id is null then
     raise exception 'Promotion ID is required' using errcode = '22023';
   end if;
-  if p_decision not in ('approved', 'rejected', 'paused') then
+  if p_decision is null or p_decision not in ('approved', 'rejected', 'paused') then
     raise exception 'Decision must be approved, rejected or paused' using errcode = '22023';
   end if;
 
