@@ -21,6 +21,7 @@ All roles must:
 - [Growth Strategist](./growth-strategist.md)
 - [Visual Art Director](./visual-art-director.md)
 - [Video Producer](./video-producer.md)
+- [Copywriter & Localization Specialist](./copywriter-localization.md)
 - [Brand Guardian](./brand-guardian.md)
 - [Performance Analyst](./performance-analyst.md)
 
