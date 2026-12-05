@@ -227,7 +227,8 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] Defined visual outputs: product creatives, homepage/Hot Deals banners, social posts/stories/carousels, ad variants and short-video creative packs.
 - [x] Defined human approval gates for public publishing, outreach, paid campaigns, spend and factual product/offer claims.
 - [x] Defined country/client isolation, private asset handling, rights tracking and provider-secret security requirements.
-- [ ] Dashboard module, database schema, asset library, agent orchestration and template renderer are not implemented yet.
+- [x] Cinematic Creative Lab dashboard shell and client-side campaign brief builder implemented on feature branch; not yet merged/deployed.
+- [ ] Campaign database schema/persistence, approved-product picker, asset library, approval records, agent orchestration and template renderer are not implemented yet.
 - [ ] Generative image/video provider and social publishing integrations are not connected; no API credentials or paid usage authorized.
 - [ ] External-client workspaces, agency billing and reporting are later-phase work.
 
