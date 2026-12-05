@@ -1,3 +1,5 @@
+import HotDealsSection from "./hot-deals-section";
+
 const categories = [
   { name: "Fashion", detail: "Everyday style and new finds", symbol: "✳" },
   { name: "Jewelry", detail: "Pieces that finish the look", symbol: "◇" },
@@ -42,6 +44,7 @@ export default function HomePage() {
         </a>
         <nav className="desktop-nav" aria-label="Main navigation">
           <a href="#categories">Categories</a>
+          <a href="/hot-deals/">Hot Deals</a>
           <a href="#how-it-works">How it works</a>
           <a href="#about">About ZEEMARK</a>
         </nav>
@@ -87,6 +90,8 @@ export default function HomePage() {
           <div className="art-index">Z / LB</div>
         </div>
       </section>
+
+      <HotDealsSection />
 
       <section className="trust-strip" aria-label="Marketplace principles">
         <div><span className="trust-icon">◎</span><span><strong>One destination</strong><small>Many product categories</small></span></div>
