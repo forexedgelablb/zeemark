@@ -27,14 +27,16 @@ const workspaces = [
 
 export default function MediaAgencyPage() {
   const [access, setAccess] = useState<AccessState>("checking");
+  const [client, setClient] = useState<ReturnType<typeof createZeemarktCatalogClient> | null>(null);
 
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
     if (!url || !anonKey) { setAccess("configuration"); return; }
-    const client = createZeemarktCatalogClient({ supabaseUrl: url, supabaseAnonKey: anonKey, countryCode });
+    const supabase = createZeemarktCatalogClient({ supabaseUrl: url, supabaseAnonKey: anonKey, countryCode });
+    setClient(supabase);
     let active = true;
-    client.auth.getSession().then(({ data, error }) => {
+    supabase.auth.getSession().then(({ data, error }) => {
       if (active) setAccess(!error && data.session ? "authorized" : "signed-out");
     });
     return () => { active = false; };
@@ -101,7 +103,7 @@ export default function MediaAgencyPage() {
           <div><span className={styles.signalIcon}>↗</span><b>BUILT TO SCALE</b><small>Future client workspaces</small></div>
         </section>
 
-        <CampaignBuilder />
+        {client && <CampaignBuilder client={client} countryCode={countryCode} />}
 
         <section className={styles.campaignSection} id="campaigns">
           <div className={styles.sectionIntro}>
