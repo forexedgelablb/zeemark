@@ -1,6 +1,6 @@
 # ZEEMARK Project Status
 
-Last verified: 2026-12-04
+Last verified: 2026-12-05
 
 ## Confirmed decisions
 
@@ -71,15 +71,15 @@ Security and data:
 
 ## Next implementation sequence
 
-1. Provision the first trusted LB staff account securely, without exposing service-role credentials.
-2. Test staff Edge Function authorization with a real trusted staff session and an ordinary customer session.
-3. Extend the operations console with auditable supplier onboarding, product intake, product review, and pricing workflows.
-4. Verify supplier marketplaces and direct suppliers by category; capture minimum order, dropship, shipping, returns, and payment terms.
-5. Import a small, reviewed pilot catalogue; confirm stock and delivery costs before publication.
-6. Design Lebanon customer ordering, cash-on-delivery/payment collection, supplier settlement, and refunds before connecting payment providers.
-7. Add order tracking, delivery coordination, notifications, and support workflows.
-8. Activate 9Router-backed AI roles with scoped permissions and human approval for financial/supplier actions.
-9. Pilot ZEEMARK-LB before preparing the independent ZEEMARK-EGY environment.
+1. Confirm M.E.M. SARL's current company documents, registered business objects, ownership/management and the founder's formal signing authority; obtain Lebanese legal/accounting confirmation that it can operate the ZEEMARK model.
+2. Ask M.E.M. SARL's existing bank to confirm the account holder, currency status, e-commerce suitability, PSP settlement acceptance and international supplier-transfer capability.
+3. Obtain licensed-PSP underwriting approval for M.E.M. SARL and ZEEMARK's exact marketplace funds flow; do not collect customer funds before approval.
+4. Provision the first trusted LB staff account securely, without exposing service-role credentials, then test staff/customer authorization boundaries.
+5. Use the existing supplier intake, product intake and review console to add only genuinely researched candidates and evidence-backed SKUs.
+6. Verify supplier and courier terms, landed costs, returns and supplier payment timing; no supplier is approved on marketplace presence alone.
+7. Complete customer cart, checkout, order lifecycle, COD/payment collection, refunds and supplier settlement only after the legal, banking and supplier gates pass.
+8. Add order tracking, delivery coordination, notifications and support workflows.
+9. Activate 9Router-backed AI roles with scoped permissions and human approval for financial/supplier actions; pilot ZEEMARK-LB before preparing ZEEMARK-EGY.
 
 ## Explicitly not active
 
@@ -172,7 +172,9 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] Treasury registry intentionally stores metadata and masked suffix only; no full bank account numbers, passwords, card data or provider secrets.
 - [x] Documented two-account banking design and bank/PSP due-diligence checklist in `docs/finance/usd-bank-account-plan.md`.
 - [x] Added domain tests for supplier routing and settlement gates; supplier settlement requires captured payment, cleared funds, approved written terms and supplier acceptance/fulfilment status.
-- [ ] No bank account has been opened; no bank selected; fresh/transferable USD treatment and incoming PSP settlement acceptance remain unverified.
+- [x] Founder reports that M.E.M. SARL already has a corporate bank account.
+- [ ] Existing M.E.M. SARL account holder, active status, currency/fresh-USD treatment, e-commerce suitability, incoming PSP settlement acceptance and international supplier-transfer capability remain unverified.
+- [ ] No separate ZEEMARK account has been opened; do not open duplicate accounts until the existing account is assessed.
 - [ ] No licensed PSP selected or merchant account approved; no real card payments, refunds or supplier bank payouts are active.
 - [ ] Supplier post-payment credit terms remain unnegotiated and unsigned.
 - [ ] Typecheck, unit tests, CI and Render deployment for these latest commits still require verification.
@@ -180,12 +182,13 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 
 ## Pre-incorporation completion programme — 4 December 2026
 
-- [x] Founder confirmed ZEEMARK is not yet legally registered; sequence is design and due diligence first, incorporation second, banking/PSP activation after registration.
+- [x] Founder confirmed the ZEEMARK brand itself is not separately incorporated.
+- [x] Founder later reported that M.E.M. SARL is an existing Lebanese import/export company with a corporate bank account; the legal sequence is revised to assess M.E.M. SARL as the candidate ZEEMARK-LB operator before considering a new incorporation.
 - [x] Added master readiness plan at `docs/operations/pre-incorporation-readiness-plan.md`, covering pre-registration boundaries, Lebanon-first scope, supplier evidence gates, China-to-Lebanon delivery/import proof, category compliance, technology completion, legal establishment sequence, banking/PSP activation and release gates.
 - [ ] Lebanese counsel/accountant to confirm legal form, activity wording, shareholder/manager/beneficial-owner requirements, current capital and filing requirements.
 - [ ] No-cost supplier and courier enquiries to obtain written Lebanon route, landed-cost, importer-of-record, customs, returns and post-payment terms.
 - [ ] Customer checkout/order lifecycle, staff authorization and end-to-end sandbox tests remain to be implemented and verified.
-- [ ] No paid commitments, incorporation filing, supplier contract, bank account or PSP account authorized or completed.
+- [ ] No paid commitments, new incorporation filing, supplier contract or PSP account authorized or completed. M.E.M. SARL's reported existing bank account is not yet approved for ZEEMARK marketplace settlement.
 
 
 ## Existing Lebanese company — founder update, 5 December 2026
