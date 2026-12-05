@@ -228,7 +228,8 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] Defined human approval gates for public publishing, outreach, paid campaigns, spend and factual product/offer claims.
 - [x] Defined country/client isolation, private asset handling, rights tracking and provider-secret security requirements.
 - [x] Cinematic Creative Lab dashboard shell and client-side campaign brief builder implemented on feature branch; not yet merged/deployed.
-- [ ] Campaign database schema/persistence, approved-product picker, asset library, approval records, agent orchestration and template renderer are not implemented yet.
+- [x] Campaign draft database schema and staff-only persistence are implemented on the feature branch and applied to the ZEEMARK-LB development Supabase project.
+- [ ] Approved-product picker, asset library, approval records, agent orchestration and template renderer remain to be implemented.
 - [ ] Generative image/video provider and social publishing integrations are not connected; no API credentials or paid usage authorized.
 - [ ] External-client workspaces, agency billing and reporting are later-phase work.
 
@@ -241,6 +242,20 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] Builder validates required campaign name/product and at least one selected channel, then generates a structured creative-direction preview.
 - [x] Builder is integrated into the existing staff-session-gated Media Agency route; it does not create a separate website or duplicate product catalogue.
 - [x] Preview explicitly identifies itself as a draft, not saved or published; users are reminded to verify product facts, image rights, stock, price and offer validity.
-- [ ] Campaign briefs are currently client-side previews only; database persistence, approved-product picker integration, template-based visual rendering, asset library, review records and orchestration are not yet implemented.
+- [x] Campaign briefs can now be saved to and reloaded from the country-scoped `media_campaigns` table; the builder includes a recent saved-campaign archive.
+- [ ] The product/category field is still a text reference; approved-product picker integration, template-based visual rendering, asset library, review records and orchestration remain pending.
 - [ ] No generative AI provider, social channel connection, scheduling, publishing, analytics or paid advertising execution is active.
 - [ ] GitHub Actions runs for the latest feature-branch commit were not returned at the time of this update; typecheck, tests, build and browser verification remain pending.
+
+
+## ZEEMARK Media Agency — campaign persistence foundation, 5 December 2026
+
+- [x] Added migration `media_campaign_drafts` and applied it to the existing ZEEMARK-LB development Supabase project.
+- [x] Created `public.media_campaigns` with country code, brief fields, channels, creative direction, draft status, creator and timestamps.
+- [x] Enabled RLS and added country-scoped staff SELECT/INSERT policies using trusted `app_metadata` claims; permitted roles are `catalog_admin` and `media_manager`.
+- [x] Verified the table exists, RLS is enabled, and anonymous users have no table grants. Authenticated users receive only SELECT and INSERT; no browser UPDATE or DELETE permission is granted.
+- [x] Added campaign input normalization/validation, Supabase save/list helpers and Vitest coverage.
+- [x] Updated the Creative Lab builder to save campaign drafts and display the latest saved campaigns inside the same ZEEMARK workspace.
+- [ ] Typecheck, Vitest, full CI/build and browser verification are pending; do not merge or deploy until they pass.
+- [ ] The product/category reference remains free text in this step; next implementation is the approved catalogue product/category picker.
+- [ ] No AI image/video provider, social publishing integration, advertising spend or public campaign publishing has been activated.
