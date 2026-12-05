@@ -16,6 +16,12 @@ ZEEMARK is a curated, supplier-connected marketplace platform for independent co
 - Six Lebanon categories are seeded and confirmed visible on the live catalogue.
 - Product and supplier records are still empty; no supplier feed or customer checkout is live.
 
+## Existing Lebanese company foundation — founder-reported
+
+The founder reports that **M.E.M. SARL** is an existing Lebanese company owned by the founder's sister (also the founder's business partner), officially registered for import/export activities, with an existing bank account. ZEEMARK is evaluating M.E.M. SARL as the candidate legal operating/importing entity for the Lebanon pilot, rather than assuming a new company must be incorporated immediately.
+
+These facts are founder-reported and have not yet been independently checked against the current Commercial Register extract, articles, tax/customs records, management/signatory authority or bank confirmation. The founder's formal role and signing authority also need to be established. Do not treat M.E.M. SARL as an approved ZEEMARK operator or merchant account until Lebanese professional review, bank confirmation and licensed-PSP underwriting are complete. See `docs/legal/existing-company-integration.md`.
+
 ## Architecture principles
 
 1. One shared, modular codebase; independent country deployments.
@@ -44,4 +50,4 @@ ZEEMARK is a curated, supplier-connected marketplace platform for independent co
 
 ## Not yet live
 
-Supplier onboarding, product imports, customer accounts, cart, checkout, order management, payment orchestration, delivery integrations, and executable AI agents are not yet active.
+Supplier onboarding, product imports, customer accounts, cart, checkout, order management, payment orchestration, delivery integrations, and executable AI agents are not yet active. M.E.M. SARL is the founder-reported candidate legal foundation; its suitability for ZEEMARK has not yet been verified.
