@@ -129,7 +129,7 @@ export default function AdminPage() {
           <h1>Catalogue <em>operations.</em></h1>
           <p>Supplier review, product quality and internal pricing — restricted to authorized country staff.</p>
           <a href="/admin/suppliers" style={{ display: "inline-block", marginTop: 16, color: "#657e50", fontSize: 12, fontWeight: 700 }}>Open supplier intake →</a>\n          <a href="/admin/products" style={{ display: "inline-block", marginTop: 10, color: "#657e50", fontSize: 12, fontWeight: 700 }}>Open product intake →</a>
-          <a href="/admin/review" style={{ display: "inline-block", marginTop: 10, marginLeft: 16, color: "#657e50", fontSize: 12, fontWeight: 700 }}>Open product review →</a>
+          <a href="/admin/review" style={{ display: "inline-block", marginTop: 10, marginLeft: 16, color: "#657e50", fontSize: 12, fontWeight: 700 }}>Open product review →</a>\n          <a href="/admin/media" style={{ display: "inline-block", marginTop: 10, marginLeft: 16, color: "#657e50", fontSize: 12, fontWeight: 700 }}>Open ZEEMARK Media Agency →</a>
         </div>
 
         {state === "configuration" && (
