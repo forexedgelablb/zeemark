@@ -148,3 +148,20 @@ The IDAL registration guide lists articles/bylaws, subscription deed, bank lette
 ## 10. Cost-control rule
 
 No paid subscription, sample order, incorporation filing, registered office lease, lawyer engagement, customs broker, bank setup, PSP setup or logistics commitment is authorized by this plan. Collect no-cost written information first, then present the actual unavoidable costs and obtain explicit approval before any spend.
+
+
+---
+
+## 11. Existing company update — 5 December 2026
+
+The founder has now reported an existing Lebanese company, **M.E.M. SARL**, owned by the founder's sister (also the founder's business partner), registered for import/export activities, with an existing bank account. This supersedes the earlier working assumption in this plan that no existing legal entity was available.
+
+**Revised legal sequence:** Do not assume ZEEMARK needs a new incorporation. First assess M.E.M. SARL as the candidate legal operator/importer for ZEEMARK-LB. Determine whether ZEEMARK can operate as a disclosed brand/business line of M.E.M. SARL, or whether a separate ZEEMARK entity is required for legal, tax, ownership, liability, bank or PSP reasons.
+
+The company facts are founder-reported, not independently document-verified. Before relying on M.E.M. SARL for contracts, invoices, customs declarations, bank settlement or PSP merchant onboarding, review its current Commercial Register extract, articles/business objects, tax/VAT and import/export status, management/signatory authority, and bank account holder/permissions. Confirm the founder's formal role and authority; a personal business partnership does not by itself establish registered shareholding or signing power.
+
+**Updated gate G4 — legal operator:** M.E.M. SARL's documents and Lebanese professional review confirm that the existing company may lawfully conduct the exact ZEEMARK activities and act as importer of record where appropriate, or counsel confirms the specific amendments/new entity required.
+
+**Updated gate G5 — banking/PSP:** The existing bank confirms in writing that the company's account supports the intended e-commerce/marketplace activity, incoming settlements from a licensed PSP and international supplier payments; the PSP separately approves M.E.M. SARL and the exact marketplace funds flow. The existing account is not automatically approved for these uses.
+
+All other release gates remain in force. No paid filing, bank product, PSP contract, supplier purchase, customer collection or other financial commitment is authorized by this update. See `docs/legal/existing-company-integration.md` for the complete evidence checklist.
