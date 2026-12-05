@@ -1,10 +1,10 @@
 # ZEEMARK USD banking structure — Lebanon
 
-Status: approved architecture; bank accounts not yet opened.
+Status: target treasury architecture; founder reports that M.E.M. SARL already has a bank account. Its account holder, currency treatment, e-commerce suitability and PSP settlement acceptance have not yet been document-verified.
 
 ## Decision
 
-ZEEMARK-LB will target two USD-denominated business accounts in the legal name of the ZEEMARK operating entity:
+If M.E.M. SARL is confirmed as the ZEEMARK-LB operating entity, first assess its existing company bank account as the candidate USD Operating Account. Do not open duplicate accounts until the bank, Lebanese counsel/accountant and licensed PSP confirm the required structure. The longer-term target may include two USD-denominated business accounts in the legal name of the approved operating entity:
 
 1. **USD Operating Account** — designated settlement destination for the licensed payment service provider (PSP), subject to PSP and bank approval. Used for customer-payment settlement, supplier payouts, approved refunds, courier/logistics payments and operating expenses.
 2. **USD Reserve Account** — separate account for retained earnings, refund/chargeback reserves and working capital. Not a checkout settlement destination. Transfers into and out of this account require recorded treasury instructions and authorized approval.
@@ -62,7 +62,10 @@ The two-account structure is an internal ZEEMARK treasury design. It does not it
 - [x] Backend-only treasury account metadata registry added to Supabase.
 - [x] Registry stores role, currency, bank name, masked suffix, status and verification metadata only.
 - [ ] Legal entity and beneficial-owner documentation confirmed.
-- [ ] Bank selected and accounts opened.
+- [ ] Existing M.E.M. SARL bank account reviewed for account-holder name, active status, currency and legal-entity match.
+- [ ] Bank confirms in writing that the existing account can support the intended e-commerce/marketplace activity and incoming licensed-PSP settlements.
+- [ ] Determine whether an additional separate USD Reserve Account is required; do not duplicate the existing account unnecessarily.
+- [ ] Any required additional account opened only after explicit approval.
 - [ ] Fresh/transferable USD status confirmed in writing.
 - [ ] PSP selected and merchant underwriting approved.
 - [ ] PSP settlement to operating account tested.
@@ -94,3 +97,12 @@ The Banque du Liban Basic Circular No. 1 describes payment facilitator services 
 ### Decision gate before opening
 
 Do not select the bank based on product-page claims alone. Compare written answers from at least two banks and one PSP for: business onboarding; USD fresh/transferable status; PSP settlement acceptance; supplier SWIFT/local transfer costs; account fees; marketplace underwriting; chargebacks/refunds; payout timing; reserves/holds; and account-name matching. No application or paid setup should be initiated without the user's explicit approval.
+
+
+## Existing M.E.M. SARL account update — 5 December 2026
+
+The founder reports that M.E.M. SARL, the existing Lebanese company being assessed as ZEEMARK-LB's candidate legal operator, already has a bank account. This changes the sequence: evaluate the existing corporate account first rather than assuming a fresh account must be opened.
+
+The following remain unverified until company-authorized bank confirmation is obtained: exact account-holder name, active status, available currencies, fresh/transferable USD treatment, incoming international/PSP settlement support, outgoing international supplier transfers, fees/limits, and the bank's acceptance of the intended e-commerce/marketplace activity.
+
+If the bank and PSP approve the existing account as the operating settlement account, retain it as the primary account and assess whether a separate reserve account is necessary. The reserve account remains a target control, not an instruction to open a duplicate account immediately. No bank application, account change, paid setup or transfer is authorized by this update.
