@@ -217,3 +217,16 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [ ] Whish Business onboarding requirements and merchant application not yet received/submitted.
 - [ ] Whish wallet and Visa merchant acceptance scope, marketplace permissions, settlement destination, limits and merchant fees not yet confirmed in writing.
 - [ ] No Whish Pay API credentials or sandbox tests; no customer payments are active.
+
+
+## ZEEMARK Media Agency — product direction, 5 December 2026
+
+- [x] Founder approved an integrated ZEEMARK Media Agency, with ZEEMARK as its first client and external-client servicing as a later revenue stream.
+- [x] Product specification committed at `docs/architecture/media-agency.md`.
+- [x] Defined specialist agent roles for research, strategy, art direction, image creative, video creative, copy/localization, social publishing, ads, partnerships, SEO, analytics and compliance.
+- [x] Defined visual outputs: product creatives, homepage/Hot Deals banners, social posts/stories/carousels, ad variants and short-video creative packs.
+- [x] Defined human approval gates for public publishing, outreach, paid campaigns, spend and factual product/offer claims.
+- [x] Defined country/client isolation, private asset handling, rights tracking and provider-secret security requirements.
+- [ ] Dashboard module, database schema, asset library, agent orchestration and template renderer are not implemented yet.
+- [ ] Generative image/video provider and social publishing integrations are not connected; no API credentials or paid usage authorized.
+- [ ] External-client workspaces, agency billing and reporting are later-phase work.
