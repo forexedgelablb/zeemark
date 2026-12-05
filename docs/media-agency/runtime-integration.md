@@ -37,6 +37,18 @@ The server-side model gateway adapter must:
 
 The exact request/response compatibility with the user's installed 9Router version must be verified before implementing a real adapter. Do not assume that the local Windows dashboard at `localhost:20128` is reachable from Render. A localhost endpoint on the founder's PC is not a production endpoint.
 
+## Agnes video engine adapter
+
+A provider adapter has been added in `@zeemarkt/media-integrations`. It maps ZEEMARK's prompt, duration and aspect ratio to Agnes's documented `POST /api/tasks/simple` contract, polls `GET /api/tasks/{task_id}`, and resolves the MP4 endpoint. It validates the upstream duration set and supports the first 10-second 9:16 and 16:9 tests.
+
+Upstream source: https://github.com/lcy362/agnes-video-generator  
+Reviewed revision: `043b6d1e54085fd610ec5a946ee879d2e6028470`  
+License: MIT; retain upstream copyright and license notices if source code is copied or redistributed.
+
+**Critical security finding:** the upstream application exposes configuration and task-management routes and its documented API does not provide an application-user authentication layer. It must run only on a private network, with its `AGNES_API_KEY` stored as a server-side secret. Never expose the Agnes service directly to the public internet or call it from browser code. The current adapter is a server-side integration library, not a deployed generation runtime.
+
+See [Agnes Video Engine integration and rollout controls](./agnes-video-engine.md). Real rendering remains disabled until the private runtime, staff-authenticated gateway, country-scoped asset storage and provider terms review are complete.
+
 ## Agent execution sequence
 
 1. Media Orchestrator validates the country-scoped brief and creates the task graph.
