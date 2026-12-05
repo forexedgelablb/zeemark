@@ -69,8 +69,10 @@ export function validateAgnesVideoRequest(
   }
 
   const vertical = request.aspectRatio === "9:16";
+  const durationSeconds = request.durationSeconds as AgnesVideoDuration;
   return {
     ...request,
+    durationSeconds,
     prompt: request.prompt.trim(),
     negativePrompt: request.negativePrompt?.trim() || undefined,
     width: vertical ? 720 : 1280,
