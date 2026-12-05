@@ -122,3 +122,31 @@ export async function saveMediaCampaignDraft(
   if (!data?.id) throw new Error("Campaign was not saved");
   return { id: data.id as string };
 }
+
+export interface MediaCampaignSummary {
+  id: string;
+  name: string;
+  product_reference: string;
+  objective: MediaCampaignObjective;
+  audience: string;
+  offer: string | null;
+  channels: MediaCampaignChannel[];
+  status: "draft" | "in_review" | "approved" | "rejected" | "archived";
+  created_at: string;
+}
+
+/** Lists the latest staff-visible campaign briefs for the selected country. */
+export async function listMediaCampaignDrafts(
+  client: SupabaseClient,
+  countryCode: MediaCountryCode,
+): Promise<MediaCampaignSummary[]> {
+  const { data, error } = await client
+    .from("media_campaigns")
+    .select("id,name,product_reference,objective,audience,offer,channels,status,created_at")
+    .eq("country_code", countryCode)
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  if (error) throw error;
+  return (data ?? []) as MediaCampaignSummary[];
+}
