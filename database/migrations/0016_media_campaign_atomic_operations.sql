@@ -34,19 +34,19 @@ begin
      or length(btrim(coalesce(p_locale, ''))) not between 2 and 20 then
     raise exception 'Campaign name, audience and locale are required' using errcode = '22023';
   end if;
-  if p_objective not in ('awareness', 'product_launch', 'traffic', 'sales', 'retention')
-     or p_tone not in ('premium_minimal', 'bold_editorial', 'playful', 'luxury', 'educational') then
+  if p_objective is null or p_objective not in ('awareness', 'product_launch', 'traffic', 'sales', 'retention')
+     or p_tone is null or p_tone not in ('premium_minimal', 'bold_editorial', 'playful', 'luxury', 'educational') then
     raise exception 'Unsupported campaign objective or creative tone' using errcode = '22023';
   end if;
   if coalesce(cardinality(p_channels), 0) = 0
-     or exists (select 1 from unnest(p_channels) ch where ch not in ('instagram', 'facebook', 'tiktok', 'youtube', 'pinterest'))
-     or (select count(*) from unnest(p_channels)) <> (select count(distinct ch) from unnest(p_channels) ch) then
+     or exists (select 1 from unnest(p_channels) as channel(value) where value not in ('instagram', 'facebook', 'tiktok', 'youtube', 'pinterest'))
+     or (select count(*) from unnest(p_channels)) <> (select count(distinct value) from unnest(p_channels) as channel(value)) then
     raise exception 'Campaign channels must be supported, non-empty and unique' using errcode = '22023';
   end if;
   if coalesce(cardinality(p_product_ids), 0) = 0 then
     raise exception 'At least one approved product is required' using errcode = '22023';
   end if;
-  if (select count(*) from unnest(p_product_ids)) <> (select count(distinct product_id) from unnest(p_product_ids) product_id) then
+  if (select count(*) from unnest(p_product_ids)) <> (select count(distinct selected_id) from unnest(p_product_ids) as selected(selected_id)) then
     raise exception 'Product selection must not contain duplicates' using errcode = '22023';
   end if;
 
@@ -73,7 +73,7 @@ begin
 
   insert into public.media_campaign_products (campaign_id, product_id, country_code)
   select v_campaign.id, product_id, v_campaign.country_code
-  from unnest(p_product_ids) product_id;
+  from unnest(p_product_ids) as selected(product_id);
 
   insert into public.media_campaign_events (
     campaign_id, country_code, actor_id, action, from_status, to_status, notes
