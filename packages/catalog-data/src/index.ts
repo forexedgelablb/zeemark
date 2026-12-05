@@ -262,3 +262,13 @@ export async function reviewProduct(
 
   if (error) throw error;
 }
+
+export {
+  buildMediaCampaignRecord,
+  saveMediaCampaignDraft,
+  type MediaCampaignChannel,
+  type MediaCampaignDraftInput,
+  type MediaCampaignDraftRecord,
+  type MediaCampaignObjective,
+  type MediaCountryCode,
+} from "./media";
