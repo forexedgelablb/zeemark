@@ -1,6 +1,6 @@
 # ZEEMARK Media Agency — Product and Automation Specification
 
-Status: approved product direction; Phase 1 visual workspace and client-side campaign brief preview implemented on feature branch; backend workflows remain pending.
+Status: approved product direction; Phase 1 visual workspace and database-backed campaign draft workflow implemented on feature branch; product picker, assets and agent workflows remain pending.
 
 ## Purpose
 
@@ -89,8 +89,9 @@ Agents may research, draft, generate previews, schedule proposals and analyze re
 
 ### Phase 1 — Internal ZEEMARK creative operations
 - [x] Media Agency navigation and cinematic Creative Lab dashboard shell (feature branch; not yet merged/deployed).
-- [x] Client-side template-driven campaign brief builder and creative-direction preview (draft only; not persisted).
-- [ ] Database-backed brand kit and campaign/creative brief records.
+- [x] Campaign brief builder with creative-direction preview and country-scoped database persistence; recent saved campaigns are listed in the workspace.
+- [x] Country-scoped `media_campaigns` table, staff-only RLS, campaign draft save/list helpers and input validation tests.
+- [ ] Database-backed brand kits.
 - [ ] Asset library and approval queue.
 - [ ] Template-based banners, Hot Deals graphics and social formats.
 - [ ] AI agent task orchestration with audit trail and manual execution fallback.
