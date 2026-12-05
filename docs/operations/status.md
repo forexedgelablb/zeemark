@@ -205,3 +205,17 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [ ] PSP underwriting, import/customs requirements and product-specific permits remain separate launch gates.
 - [ ] No new incorporation filing, bank/PSP commitment, supplier purchase, customer collection or paid service has been initiated by this update.
 - [x] Detailed assessment and evidence checklist recorded in `docs/legal/existing-company-integration.md`.
+
+
+## Hot Deals implementation — 5 December 2026
+
+- [x] Added the promotions table with country scoping, supplier/product relationships, scheduled offer windows, supplier and delivery costs, regular/offer prices, platform fee and minimum-profit controls.
+- [x] Added staff approval RPC checks for supplier approval/verification, Lebanon delivery, published in-stock product, current regular price, schedule and minimum profit after platform fee.
+- [x] Applied Supabase migrations `hot_deals_promotions` and `hot_deals_column_privileges` to ZEEMARK-LB.
+- [x] Verified both public and authenticated roles have no table-level SELECT privilege on promotions; supplier offer cost and source URL columns are not readable by either role; storefront-safe offer fields remain readable.
+- [x] Confirmed the promotions table currently contains zero records; no offers or products have been fabricated.
+- [x] Added a public-safe promotion reader and a homepage Hot Deals section directly below the hero, plus a dedicated `/hot-deals/` route with a real empty state.
+- [x] Opened draft PR #2: https://github.com/forexedgelablb/zeemark/pull/2.
+- [ ] Latest CI run for the final PR head must complete successfully.
+- [ ] Merge and Render deployment remain pending; the live storefront has not yet been changed.
+- [ ] Staff promotion intake/review UI, actual approved supplier offers, customer product/cart/checkout flows remain outstanding.
