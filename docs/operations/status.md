@@ -186,3 +186,19 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [ ] No-cost supplier and courier enquiries to obtain written Lebanon route, landed-cost, importer-of-record, customs, returns and post-payment terms.
 - [ ] Customer checkout/order lifecycle, staff authorization and end-to-end sandbox tests remain to be implemented and verified.
 - [ ] No paid commitments, incorporation filing, supplier contract, bank account or PSP account authorized or completed.
+
+
+## Existing Lebanese company — founder update, 5 December 2026
+
+- [x] Founder reports that an existing Lebanese company, **M.E.M. SARL**, is registered in Lebanon.
+- [x] Founder reports that M.E.M. SARL is officially registered for import/export activities.
+- [x] Founder reports that the company is owned by the founder's sister, who is also the founder's business partner.
+- [x] Founder reports that the company already has a bank account.
+- [x] ZEEMARK's working plan is updated to assess M.E.M. SARL as the candidate legal operating/importing foundation for ZEEMARK-LB, rather than assuming a new company must be incorporated immediately.
+- [ ] Documentary verification remains outstanding: current Commercial Register extract, articles/business objects, tax/VAT/customs status, import/export evidence, manager/signatory authority and bank account holder/permissions have not been reviewed in this project.
+- [ ] Confirm whether the founder is a registered partner/shareholder, manager, authorized signatory or holds a written company mandate; personal partnership does not itself establish legal signing authority.
+- [ ] Lebanese counsel/accountant must confirm whether M.E.M. SARL's existing objects and registrations cover ZEEMARK's exact marketplace/e-commerce, customer invoicing, import, resale and contracting activities.
+- [ ] Existing bank must confirm in writing whether its account supports ZEEMARK's intended e-commerce activity, incoming licensed-PSP settlements and international supplier transfers.
+- [ ] PSP underwriting, import/customs requirements and product-specific permits remain separate launch gates.
+- [ ] No new incorporation filing, bank/PSP commitment, supplier purchase, customer collection or paid service has been initiated by this update.
+- [x] Detailed assessment and evidence checklist recorded in `docs/legal/existing-company-integration.md`.
