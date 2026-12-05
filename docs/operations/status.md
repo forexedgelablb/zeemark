@@ -207,15 +207,26 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] Detailed assessment and evidence checklist recorded in `docs/legal/existing-company-integration.md`.
 
 
-## Hot Deals implementation — 5 December 2026
+## Lebanon payment provider onboarding — 5 December 2026
 
-- [x] Added the promotions table with country scoping, supplier/product relationships, scheduled offer windows, supplier and delivery costs, regular/offer prices, platform fee and minimum-profit controls.
-- [x] Added staff approval RPC checks for supplier approval/verification, Lebanon delivery, published in-stock product, current regular price, schedule and minimum profit after platform fee.
-- [x] Applied Supabase migrations `hot_deals_promotions` and `hot_deals_column_privileges` to ZEEMARK-LB.
-- [x] Verified both public and authenticated roles have no table-level SELECT privilege on promotions; supplier offer cost and source URL columns are not readable by either role; storefront-safe offer fields remain readable.
-- [x] Confirmed the promotions table currently contains zero records; no offers or products have been fabricated.
-- [x] Added a public-safe promotion reader and a homepage Hot Deals section directly below the hero, plus a dedicated `/hot-deals/` route with a real empty state.
-- [x] Opened draft PR #2: https://github.com/forexedgelablb/zeemark/pull/2.
-- [ ] Latest CI run for the final PR head must complete successfully.
-- [ ] Merge and Render deployment remain pending; the live storefront has not yet been changed.
-- [ ] Staff promotion intake/review UI, actual approved supplier offers, customer product/cart/checkout flows remain outstanding.
+- [x] Whish Money / Whish Pay added as a priority local merchant-provider candidate for ZEEMARK-LB.
+- [x] Founder reports having a personal Whish account and believes a Whish Business account can be opened using M.E.M. SARL documents.
+- [x] Decision recorded: do not use the founder's personal wallet for ZEEMARK business collections; apply for a merchant/business facility in M.E.M. SARL's legal name after company/signatory verification.
+- [x] Written due-diligence checklist added at `docs/finance/lebanon-payment-provider-onboarding.md`, including Visa acceptance, API/sandbox, marketplace approval, settlement-to-bank route, withdrawal limits, fees, refunds and chargebacks.
+- [x] MontyPay, NetCommerce, areeba, COD and bank transfer retained as comparison candidates; none is represented as approved or integrated.
+- [ ] Whish Business onboarding requirements and merchant application not yet received/submitted.
+- [ ] Whish wallet and Visa merchant acceptance scope, marketplace permissions, settlement destination, limits and merchant fees not yet confirmed in writing.
+- [ ] No Whish Pay API credentials or sandbox tests; no customer payments are active.
+
+
+## ZEEMARK Media Agency — product direction, 5 December 2026
+
+- [x] Founder approved an integrated ZEEMARK Media Agency, with ZEEMARK as its first client and external-client servicing as a later revenue stream.
+- [x] Product specification committed at `docs/architecture/media-agency.md`.
+- [x] Defined specialist agent roles for research, strategy, art direction, image creative, video creative, copy/localization, social publishing, ads, partnerships, SEO, analytics and compliance.
+- [x] Defined visual outputs: product creatives, homepage/Hot Deals banners, social posts/stories/carousels, ad variants and short-video creative packs.
+- [x] Defined human approval gates for public publishing, outreach, paid campaigns, spend and factual product/offer claims.
+- [x] Defined country/client isolation, private asset handling, rights tracking and provider-secret security requirements.
+- [ ] Dashboard module, database schema, asset library, agent orchestration and template renderer are not implemented yet.
+- [ ] Generative image/video provider and social publishing integrations are not connected; no API credentials or paid usage authorized.
+- [ ] External-client workspaces, agency billing and reporting are later-phase work.
