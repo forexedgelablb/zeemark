@@ -153,3 +153,8 @@ The previously reviewed agency and client-portal repositories may inform design 
 - Unit tests cover the rules.
 - No live storefront, payment, supplier or order behavior is changed by this foundation.
 - No real provider is represented as connected or active until configured and verified.
+
+
+## Migration sequencing and status integrity
+
+The Media Agency migrations are numbered `0017` and `0018` so they do not collide with the already-applied Hot Deals migrations `0015` and `0016`. Campaign status changes are guarded by a database trigger and must pass through the audited staff transition RPC. Authenticated clients do not receive unrestricted table-level UPDATE privileges on campaign records.

@@ -141,6 +141,8 @@ begin
     raise exception 'Action is not allowed from the current campaign status' using errcode = '22023';
   end if;
 
+  perform set_config('zeemark.media_campaign_transition', 'allowed', true);
+
   update public.media_campaigns
      set status = v_next, updated_at = now()
    where id = v_campaign.id

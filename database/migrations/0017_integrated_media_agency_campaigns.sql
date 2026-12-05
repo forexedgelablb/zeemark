@@ -64,7 +64,33 @@ alter table public.media_campaign_events enable row level security;
 
 revoke all on public.media_campaigns, public.media_campaign_products,
   public.media_campaign_approvals, public.media_campaign_events from anon;
-grant select, insert, update on public.media_campaigns to authenticated;
+grant select, insert on public.media_campaigns to authenticated;
+grant update (status, updated_at) on public.media_campaigns to authenticated;
+
+-- Lifecycle status may only change inside the audited staff transition RPC.
+create or replace function private.guard_media_campaign_status_change()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public, private
+as $function$
+begin
+  if new.status is distinct from old.status
+     and current_setting('zeemark.media_campaign_transition', true) is distinct from 'allowed' then
+    raise exception 'Campaign status must be changed through the audited staff transition function'
+      using errcode = '42501';
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function private.guard_media_campaign_status_change() from public, anon, authenticated;
+
+drop trigger if exists media_campaign_status_transition_guard on public.media_campaigns;
+create trigger media_campaign_status_transition_guard
+before update of status on public.media_campaigns
+for each row execute function private.guard_media_campaign_status_change();
+
+
 grant select, insert, delete on public.media_campaign_products to authenticated;
 grant select, insert on public.media_campaign_approvals to authenticated;
 grant select, insert on public.media_campaign_events to authenticated;
@@ -216,6 +242,8 @@ begin
   if p_action in ('schedule', 'publish') then
     raise exception 'External scheduling and publishing integrations are not enabled yet' using errcode = '0A000';
   end if;
+
+  perform set_config('zeemark.media_campaign_transition', 'allowed', true);
 
   update public.media_campaigns
      set status = v_next, updated_at = now()
