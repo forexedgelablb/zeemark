@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createCampaignBrief,
   transitionCampaign,
+  type CampaignBriefInput,
   type CampaignStatus,
 } from "../src/index.js";
 
@@ -41,16 +42,16 @@ describe("ZEEMARK media campaign workflow", () => {
   });
 
   it("rejects duplicate channels and empty product selections", () => {
-    const base = {
+    const base: CampaignBriefInput = {
       id: "camp-003",
-      countryCode: "LB" as const,
+      countryCode: "LB",
       name: "Launch",
-      objective: "awareness" as const,
+      objective: "awareness",
       audience: "Lebanon shoppers",
       productIds: ["sku-1"],
-      channels: ["instagram", "instagram"] as const,
+      channels: ["instagram", "instagram"],
       locale: "en-LB",
-      tone: "premium_minimal" as const,
+      tone: "premium_minimal",
     };
 
     expect(() => createCampaignBrief(base)).toThrow("Campaign channels must be unique");
@@ -74,7 +75,7 @@ describe("ZEEMARK media campaign workflow", () => {
     );
   });
 
-  it("does not allow publishing a scheduled campaign without the publish action", () => {
+  it("does not allow publishing before human approval", () => {
     const statuses: CampaignStatus[] = ["draft", "in_production", "ready_for_review"];
     for (const status of statuses) {
       expect(() => transitionCampaign(status, "publish")).toThrow();
