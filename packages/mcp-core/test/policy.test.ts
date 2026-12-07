@@ -5,15 +5,19 @@ import {
   type McpToolDescriptor,
 } from "../src/index.js";
 
+const allowedHosts = ["mcp.example.com"];
+
 describe("ZEEMARK MCP integration policy", () => {
-  it("accepts only HTTPS remote Streamable HTTP endpoints", () => {
-    expect(validateMcpServerEndpoint("https://mcp.example.com/mcp")).toBe(
+  it("accepts only HTTPS remote Streamable HTTP endpoints on an explicit host allowlist", () => {
+    expect(validateMcpServerEndpoint("https://mcp.example.com/mcp", allowedHosts)).toBe(
       "https://mcp.example.com/mcp",
     );
-    expect(() => validateMcpServerEndpoint("http://mcp.example.com/mcp")).toThrow(
+    expect(() => validateMcpServerEndpoint("http://mcp.example.com/mcp", allowedHosts)).toThrow(
       "MCP server endpoints must use HTTPS",
     );
-    expect(() => validateMcpServerEndpoint("http://127.0.0.1:3000/mcp")).toThrow();
+    expect(() => validateMcpServerEndpoint("https://other.example.com/mcp", allowedHosts)).toThrow(
+      "MCP server host is not allowlisted",
+    );
   });
 
   it("rejects local, private-network and credential-bearing endpoints", () => {
@@ -24,7 +28,7 @@ describe("ZEEMARK MCP integration policy", () => {
       "https://192.168.1.5/mcp",
       "https://user:secret@mcp.example.com/mcp",
     ]) {
-      expect(() => validateMcpServerEndpoint(endpoint)).toThrow();
+      expect(() => validateMcpServerEndpoint(endpoint, allowedHosts)).toThrow();
     }
   });
 
