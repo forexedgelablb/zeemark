@@ -1,7 +1,7 @@
 const categories = [
   { name: "Fashion", slug: "fashion", detail: "Everyday style and new finds", symbol: "✳" },
-  { name: "Jewelry & Bijouterie", slug: "jewelry-bijouterie", detail: "Pieces that finish the look", symbol: "◇" },
-  { name: "Beauty & Personal Care", slug: "beauty-personal-care", detail: "Beauty and personal care", symbol: "✦" },
+  { name: "Jewelry & Bijouterie", slug: "jewelry", detail: "Pieces that finish the look", symbol: "◇" },
+  { name: "Beauty & Personal Care", slug: "beauty", detail: "Beauty and personal care", symbol: "✦" },
   { name: "Home & Living", slug: "home-living", detail: "Useful details for every space", symbol: "⌂" },
   { name: "Accessories", slug: "accessories", detail: "Small finds, big impact", symbol: "＋" },
   { name: "Tech & Gadgets", slug: "tech-gadgets", detail: "Practical everyday essentials", symbol: "⌁" },
