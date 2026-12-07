@@ -59,7 +59,7 @@ describe("ZEEMARK MCP integration policy", () => {
     });
   });
 
-  it("denies tools capable of publishing, spending, purchasing or moving money", () => {
+  it("denies snake-case and camel-case tools capable of high-impact actions", () => {
     for (const name of [
       "publish_post",
       "launch_ad_campaign",
@@ -67,6 +67,11 @@ describe("ZEEMARK MCP integration policy", () => {
       "refund_payment",
       "place_supplier_order",
       "transfer_funds",
+      "publishPost",
+      "launchAdCampaign",
+      "makePayment",
+      "createOrder",
+      "sendEmail",
     ]) {
       expect(classifyMcpTool({
         serverId: "supplier-research",
