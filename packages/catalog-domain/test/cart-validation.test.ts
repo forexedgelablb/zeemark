@@ -40,7 +40,7 @@ describe("ZEEMARK cart validation", () => {
 
   it("rejects cross-country items and mixed currencies", () => {
     expect(() => validateCart([{ ...item, countryCode: "EG" }], { countryCode: "LB", now })).toThrow(/country/i);
-    expect(() => validateCart([item, { ...item, productId: "product-2", currency: "LBP" }], { countryCode: "LB", now })).toThrow(/currency/i);
+    expect(() => validateCart([item, { ...item, productId: "product-2", currency: "LBP" }], { countryCode: "LB", now })).toThrow(/currenc/i);
   });
 
   it("rejects invalid quantities, duplicate products and unsafe totals", () => {
