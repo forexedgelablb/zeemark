@@ -38,7 +38,9 @@ export default function MediaStudioPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
-  const [campaigns, setCampaigns] = useState<Campaign[]>([]);\n  const [tasksByCampaign, setTasksByCampaign] = useState<Record<string, MediaTask[]>>({});\n  const [taskStorageReady, setTaskStorageReady] = useState(false);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [tasksByCampaign, setTasksByCampaign] = useState<Record<string, MediaTask[]>>({});
+  const [taskStorageReady, setTaskStorageReady] = useState(false);
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [selectedChannels, setSelectedChannels] = useState<Channel[]>(["instagram", "tiktok"]);
   const [name, setName] = useState("");
@@ -322,7 +324,8 @@ export default function MediaStudioPage() {
                   </div>
                 </article>;
               })}</div>}
-            {!taskStorageReady && <p className={styles.error}>AI task storage is not available yet. Apply database migration 0019 before activating the runtime.</p>}\n            <p className={styles.helper}>AI outputs are saved per campaign and must be reviewed by a human. Visual rendering, ad spend, scheduling and external publishing are not enabled by this runtime.</p>
+            {!taskStorageReady && <p className={styles.error}>AI task storage is not available yet. Apply database migration 0019 before activating the runtime.</p>}
+            <p className={styles.helper}>AI outputs are saved per campaign and must be reviewed by a human. Visual rendering, ad spend, scheduling and external publishing are not enabled by this runtime.</p>
           </section>
         </>}
       </section>
