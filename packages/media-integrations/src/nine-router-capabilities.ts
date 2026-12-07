@@ -116,9 +116,8 @@ export class NineRouterCapabilities {
   private async request(path: string, init: RequestInit, maxBytes = MAX_JSON_BYTES): Promise<{ response: Response; bytes: Uint8Array }> {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
-    let response: Response;
     try {
-      response = await this.fetchImpl(`${this.apiRoot}${path}`, {
+      const response = await this.fetchImpl(`${this.apiRoot}${path}`, {
         ...init,
         headers: {
           authorization: `Bearer ${this.apiKey}`,
@@ -128,15 +127,17 @@ export class NineRouterCapabilities {
         signal: controller.signal,
         redirect: "error",
       });
-    } catch {
+      if (!response.ok) throw new Error(`9Router returned HTTP ${response.status}`);
+      const bytes = await boundedBytes(response, maxBytes);
+      return { response, bytes };
+    } catch (error) {
       if (controller.signal.aborted) throw new Error("9Router request timed out");
+      if (error instanceof Error && (error.message.startsWith("9Router returned HTTP ") ||
+          error.message.startsWith("9Router response exceeds "))) throw error;
       throw new Error("Unable to reach the configured 9Router service");
     } finally {
       clearTimeout(timeout);
     }
-    if (!response.ok) throw new Error(`9Router returned HTTP ${response.status}`);
-    const bytes = await boundedBytes(response, maxBytes);
-    return { response, bytes };
   }
 
   private async json(path: string, body?: unknown): Promise<Record<string, unknown>> {
