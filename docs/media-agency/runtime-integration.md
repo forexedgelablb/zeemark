@@ -49,6 +49,17 @@ License: MIT; retain upstream copyright and license notices if source code is co
 
 See [Agnes Video Engine integration and rollout controls](./agnes-video-engine.md). Real rendering remains disabled until the private runtime, staff-authenticated gateway, country-scoped asset storage and provider terms review are complete.
 
+
+## 9Router text adapter (implemented, not yet activated)
+
+A server-side OpenAI-compatible chat-completion adapter now exists in `@zeemarkt/media-integrations`. It calls `POST /v1/chat/completions`, uses a configured model ID, sends a bounded non-streaming request, applies a timeout, validates the response shape, and returns optional token-usage metadata. It does not retry completion POSTs, because a timeout or upstream error may still have incurred provider cost.
+
+Configuration is supplied explicitly to the adapter (`baseUrl`, `apiKey`, `model`); the caller must read these from private server environment variables such as `NINE_ROUTER_BASE_URL`, `NINE_ROUTER_API_KEY` and `NINE_ROUTER_MODEL`. Never place the key in browser code, a `NEXT_PUBLIC_*` variable, campaign records, logs or generated output. The adapter allows HTTPS remote endpoints and HTTP localhost for local development only.
+
+9Router documents an OpenAI-compatible `/v1/chat/completions` endpoint. The user's existing Windows 9Router at `localhost:20128` is suitable for local development, but it is not reachable from a hosted Render service. A private hosted 9Router endpoint or private network tunnel is still required before cloud execution can work.
+
+**Not yet activated:** the adapter is not called by the campaign task runner or admin UI. The authenticated server-side execution gateway, structured output schemas for each specialist role, per-country task persistence, quotas/cost ledger, and Render secrets are still required. The current static-export storefront cannot host that gateway.
+
 ## Agent execution sequence
 
 1. Media Orchestrator validates the country-scoped brief and creates the task graph.
