@@ -1,10 +1,10 @@
 const categories = [
-  { name: "Fashion", detail: "Everyday style and new finds", symbol: "✳" },
-  { name: "Jewelry", detail: "Pieces that finish the look", symbol: "◇" },
-  { name: "Beauty", detail: "Beauty and personal care", symbol: "✦" },
-  { name: "Home & Living", detail: "Useful details for every space", symbol: "⌂" },
-  { name: "Accessories", detail: "Small finds, big impact", symbol: "＋" },
-  { name: "Tech & Gadgets", detail: "Practical everyday essentials", symbol: "⌁" },
+  { name: "Fashion", slug: "fashion", detail: "Everyday style and new finds", symbol: "✳" },
+  { name: "Jewelry & Bijouterie", slug: "jewelry", detail: "Pieces that finish the look", symbol: "◇" },
+  { name: "Beauty & Personal Care", slug: "beauty", detail: "Beauty and personal care", symbol: "✦" },
+  { name: "Home & Living", slug: "home-living", detail: "Useful details for every space", symbol: "⌂" },
+  { name: "Accessories", slug: "accessories", detail: "Small finds, big impact", symbol: "＋" },
+  { name: "Tech & Gadgets", slug: "tech-gadgets", detail: "Practical everyday essentials", symbol: "⌁" },
 ];
 
 const steps = [
@@ -104,7 +104,7 @@ export default function HomePage() {
         </div>
         <div className="category-grid">
           {categories.map((category, index) => (
-            <a className="category-card" href="#how-it-works" key={category.name}>
+            <a className="category-card" href={`/catalogue/?category=${category.slug}`} key={category.name}>
               <div className={`category-art category-art-${index + 1}`}>
                 <span>{category.symbol}</span>
                 <small>0{index + 1}</small>

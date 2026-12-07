@@ -262,3 +262,6 @@ export async function reviewProduct(
 
   if (error) throw error;
 }
+
+export { filterCatalogProducts } from "./catalogue-browse";
+export type { BrowseCategory, BrowseProduct, CatalogueFilters } from "./catalogue-browse";

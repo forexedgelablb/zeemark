@@ -7,6 +7,7 @@ import {
   getPublicCatalog,
   formatMinorCurrency,
   type PublicCatalog,
+  filterCatalogProducts,
 } from "@zeemarkt/catalog-data";
 import styles from "./page.module.css";
 
@@ -22,6 +23,8 @@ export default function CataloguePage() {
     prices: [],
   });
   const [state, setState] = useState<LoadState>("loading");
+  const [query, setQuery] = useState("");
+  const [selectedCategorySlug, setSelectedCategorySlug] = useState("");
 
   const client = useMemo(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -51,6 +54,9 @@ export default function CataloguePage() {
         if (!active) return;
         setCatalog(result);
         setState(result.products.length > 0 ? "ready" : "empty");
+
+        const requestedCategory = new URLSearchParams(window.location.search).get("category");
+        if (requestedCategory) setSelectedCategorySlug(requestedCategory);
       })
       .catch(() => {
         if (active) setState("error");
@@ -68,6 +74,14 @@ export default function CataloguePage() {
     }
     return map;
   }, [catalog.prices]);
+
+  const filteredProducts = useMemo(
+    () => filterCatalogProducts(catalog.products, catalog.categories, {
+      query,
+      categorySlug: selectedCategorySlug,
+    }),
+    [catalog.products, catalog.categories, query, selectedCategorySlug],
+  );
 
   return (
     <main className={styles.page}>
@@ -99,11 +113,26 @@ export default function CataloguePage() {
 
         {catalog.categories.length > 0 ? (
           <div className={styles.categories}>
+            <button
+              type="button"
+              className={selectedCategorySlug === "" ? styles.categoryActive : styles.category}
+              onClick={() => setSelectedCategorySlug("")}
+              aria-pressed={selectedCategorySlug === ""}
+            >
+              <span>All categories</span>
+              <small>View all ↗</small>
+            </button>
             {catalog.categories.map((category) => (
-              <div className={styles.category} key={category.id}>
+              <button
+                type="button"
+                className={selectedCategorySlug === category.slug ? styles.categoryActive : styles.category}
+                key={category.id}
+                onClick={() => setSelectedCategorySlug(category.slug)}
+                aria-pressed={selectedCategorySlug === category.slug}
+              >
                 <span>{category.name}</span>
                 <small>Explore ↗</small>
-              </div>
+              </button>
             ))}
           </div>
         ) : (
@@ -117,7 +146,30 @@ export default function CataloguePage() {
             <p className={styles.eyebrow}>AVAILABLE FINDS</p>
             <h2>Products</h2>
           </div>
-          <span className={styles.count}>{catalog.products.length} published products</span>
+          <span className={styles.count}>
+            {state === "ready" ? `${filteredProducts.length} of ${catalog.products.length} products` : `${catalog.products.length} published products`}
+          </span>
+        </div>
+
+        <div className={styles.filters}>
+          <label className={styles.searchLabel} htmlFor="catalogue-search">Search the catalogue</label>
+          <input
+            id="catalogue-search"
+            className={styles.searchInput}
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search products, details or categories"
+          />
+          {(query || selectedCategorySlug) && (
+            <button
+              type="button"
+              className={styles.clearFilters}
+              onClick={() => { setQuery(""); setSelectedCategorySlug(""); }}
+            >
+              Clear filters
+            </button>
+          )}
         </div>
 
         {state === "loading" && <p className={styles.note}>Loading the latest catalogue…</p>}
@@ -141,9 +193,16 @@ export default function CataloguePage() {
             </p>
           </div>
         )}
-        {state === "ready" && (
+        {state === "ready" && filteredProducts.length === 0 && (
+          <div className={styles.empty}>
+            <span className={styles.emptyMark}>⌕</span>
+            <h3>No matching products yet.</h3>
+            <p>Try another search or clear your category filter to see all available finds.</p>
+          </div>
+        )}
+        {state === "ready" && filteredProducts.length > 0 && (
           <div className={styles.products}>
-            {catalog.products.map((product) => {
+            {filteredProducts.map((product) => {
               const price = latestPrices.get(product.id);
               return (
                 <article className={styles.product} key={product.id}>
