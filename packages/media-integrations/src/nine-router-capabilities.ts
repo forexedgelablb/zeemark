@@ -117,13 +117,12 @@ export class NineRouterCapabilities {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
     try {
+      const headers = new Headers(init.headers);
+      headers.set("authorization", `Bearer ${this.apiKey}`);
+      headers.set("accept", "application/json");
       const response = await this.fetchImpl(`${this.apiRoot}${path}`, {
         ...init,
-        headers: {
-          authorization: `Bearer ${this.apiKey}`,
-          accept: "application/json",
-          ...Object.fromEntries(new Headers(init.headers).entries()),
-        },
+        headers,
         signal: controller.signal,
         redirect: "error",
       });
@@ -194,11 +193,9 @@ export class NineRouterCapabilities {
     }
     return payload.data.map((value) => {
       const item = object(value);
-      const url = typeof item.url === "string" ? item.url : undefined;
-      const b64 = typeof item.b64_json === "string" ? item.b64_json : undefined;
-      if ((!url || !url.startsWith("https://")) && (!b64 || b64.length > 20_000_000)) {
-        throw new Error("9Router returned an invalid image response");
-      }
+      const url = typeof item.url === "string" && item.url.startsWith("https://") ? item.url : undefined;
+      const b64 = typeof item.b64_json === "string" && item.b64_json.length <= 20_000_000 ? item.b64_json : undefined;
+      if (!url && !b64) throw new Error("9Router returned an invalid image response");
       return { ...(url ? { url } : {}), ...(b64 ? { b64_json: b64 } : {}) };
     });
   }
@@ -342,15 +339,18 @@ export class NineRouterCapabilities {
     if (typeof payload.request_id !== "string" || !/^[\w-]{1,200}$/.test(payload.request_id)) {
       throw new Error("9Router returned an invalid video job response");
     }
-    const connectionId = response.headers.get("x-9router-connection-id") ?? undefined;
-    return { requestId: payload.request_id, ...(connectionId ? { connectionId } : {}) };
+    const connectionId = response.headers.get("x-9router-connection-id");
+    if (!connectionId || connectionId.length > 256) {
+      throw new Error("9Router video job response did not include a valid connection ID");
+    }
+    return { requestId: payload.request_id, connectionId };
   }
 
-  async getVideo(requestId: string, connectionId?: string): Promise<NineRouterVideoStatus> {
+  async getVideo(requestId: string, connectionId: string): Promise<NineRouterVideoStatus> {
     if (!/^[\w-]{1,200}$/.test(requestId)) throw new Error("Invalid 9Router video request ID");
     const { bytes } = await this.request(`/videos/${encodeURIComponent(requestId)}`, {
       method: "GET",
-      ...(connectionId ? { headers: { "x-connection-id": connectionId } } : {}),
+      headers: { "x-connection-id": connectionId },
     });
     const payload = object(JSON.parse(new TextDecoder().decode(bytes)));
     if (!["pending", "processing", "done", "failed"].includes(String(payload.status))) {
