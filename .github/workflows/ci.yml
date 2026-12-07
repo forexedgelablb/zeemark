@@ -35,7 +35,7 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
       - name: Typecheck Supabase Edge Function
-        run: deno check supabase/functions/media-agent-runner/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/media-agent-runner/index.ts
       - name: Run tests
         run: pnpm test
       - name: Build applications
