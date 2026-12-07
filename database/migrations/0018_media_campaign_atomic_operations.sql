@@ -75,6 +75,8 @@ begin
   select v_campaign.id, product_id, v_campaign.country_code
   from unnest(p_product_ids) as selected(product_id);
 
+  perform set_config('zeemark.media_campaign_audit_write', 'allowed', true);
+
   insert into public.media_campaign_events (
     campaign_id, country_code, actor_id, action, from_status, to_status, notes
   ) values (
@@ -147,6 +149,8 @@ begin
      set status = v_next, updated_at = now()
    where id = v_campaign.id
    returning * into v_campaign;
+
+  perform set_config('zeemark.media_campaign_audit_write', 'allowed', true);
 
   if p_action in ('approve', 'reject', 'request_revision') then
     insert into public.media_campaign_approvals (

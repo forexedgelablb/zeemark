@@ -50,6 +50,31 @@ create table if not exists public.media_campaign_events (
   created_at timestamptz not null default now()
 );
 
+-- Audit history may only be appended by the authenticated campaign RPCs.
+create or replace function private.guard_media_campaign_audit_insert()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public, private
+as $function$
+begin
+  if current_setting('zeemark.media_campaign_audit_write', true) is distinct from 'allowed' then
+    raise exception 'Campaign audit rows must be written through the audited campaign RPCs'
+      using errcode = '42501';
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function private.guard_media_campaign_audit_insert() from public, anon, authenticated;
+
+create trigger media_campaign_approvals_insert_guard
+before insert on public.media_campaign_approvals
+for each row execute function private.guard_media_campaign_audit_insert();
+
+create trigger media_campaign_events_insert_guard
+before insert on public.media_campaign_events
+for each row execute function private.guard_media_campaign_audit_insert();
+
 create index if not exists media_campaigns_country_created_idx
   on public.media_campaigns (country_code, created_at desc);
 create index if not exists media_campaign_products_product_idx
