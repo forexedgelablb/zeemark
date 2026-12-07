@@ -5,7 +5,7 @@ on:
     branches: [main]
   pull_request:
     types: [opened, synchronize, reopened]
-    branches: [main, feat/integrated-media-agency-foundation]
+    branches: [main, feat/integrated-media-agency-foundation, feat/zeemark-mcp-integration-layer]
   workflow_dispatch:
 
 permissions:
