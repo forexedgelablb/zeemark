@@ -121,8 +121,11 @@ export class NineRouterClient {
   }
 
   async complete(messages: NineRouterMessage[]): Promise<NineRouterCompletion> {
-    if (!Array.isArray(messages) || messages.length === 0 || messages.length > MAX_MESSAGES) {
-      throw new Error(`Message count must be between 1 and ${MAX_MESSAGES}`);
+    if (!Array.isArray(messages) || messages.length > MAX_MESSAGES) {
+      throw new Error(`Message count must not exceed ${MAX_MESSAGES}`);
+    }
+    if (messages.length === 0) {
+      throw new Error("At least one message is required");
     }
     for (const message of messages) {
       if (!message || !["system", "user", "assistant"].includes(message.role)) {
