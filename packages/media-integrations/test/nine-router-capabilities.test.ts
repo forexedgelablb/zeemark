@@ -46,7 +46,7 @@ describe("9Router multimodal capabilities", () => {
     const result = await client.synthesizeSpeech("openai/tts-1", "Hello ZEEMARK");
     expect(Array.from(result.bytes)).toEqual([1, 2, 3]);
     expect(result.contentType).toBe("audio/mpeg");
-    expect(fetchImpl.mock.calls[0][0]).toBe("https://router.example/v1/audio/speech");
+    expect(fetchImpl.mock.calls[0][0]).toBe("https://router.example/v1/audio/speech?response_format=mp3");
   });
 
   it("transcribes audio through multipart form data without manually setting its boundary", async () => {
