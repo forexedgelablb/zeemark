@@ -178,6 +178,7 @@ const handleRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
     return json({ error: "Unable to initialize the campaign production tasks. Apply migration 0019 first." }, 503);
   }
 
+  let retryTaskId: string | null = null;
   if (body.retryFailed === true) {
     const { data: failedTask, error: failedLookupError } = await admin
       .from("media_campaign_tasks")
@@ -206,6 +207,7 @@ const handleRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
         console.error("Failed task reset failed", resetError);
         return json({ error: "Unable to retry the failed task" }, 500);
       }
+      retryTaskId = failedTask.id;
     }
   }
 
@@ -222,7 +224,10 @@ const handleRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
   }
 
   const tasks = (taskRowsCurrent ?? []) as TaskRow[];
-  const nextTask = findNextReadyMediaTask(tasks);
+  const nextTask = retryTaskId
+    ? tasks.find((task) => task.id === retryTaskId && task.status === "pending"
+      && task.dependencies.every((dependency) => tasks.find((candidate) => candidate.task_key === dependency)?.status === "completed")) ?? null
+    : findNextReadyMediaTask(tasks);
   if (!nextTask) {
     const allCompleted = tasks.length > 0 && tasks.every((task) => task.status === "completed");
     const activeTask = tasks.some((task) => task.status === "running");
