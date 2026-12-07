@@ -75,13 +75,14 @@ export function validateCart(
   let subtotalMinor = 0;
 
   const lines = candidates.map((candidate) => {
-    if (!candidate.productId.trim()) {
+    const productId = candidate.productId.trim();
+    if (!productId) {
       throw new Error("Product id is required");
     }
-    if (seenProducts.has(candidate.productId)) {
+    if (seenProducts.has(productId)) {
       throw new Error("Duplicate product lines must be combined");
     }
-    seenProducts.add(candidate.productId);
+    seenProducts.add(productId);
 
     if (candidate.countryCode !== options.countryCode) {
       throw new Error("Product country does not match the marketplace");
@@ -131,12 +132,16 @@ export function validateCart(
       throw new Error("Cart total exceeds the safe integer range");
     }
 
-    return { ...candidate, lineTotalMinor };
+    return { ...candidate, productId, lineTotalMinor };
   });
+
+  if (!currency) {
+    throw new Error("Cart currency could not be determined");
+  }
 
   return {
     countryCode: options.countryCode,
-    currency: currency!,
+    currency,
     lines,
     subtotalMinor,
   };
