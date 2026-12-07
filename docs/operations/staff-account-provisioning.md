@@ -11,17 +11,18 @@ It intentionally ignores user-editable `user_metadata` for authorization. Public
 
 ## First staff account — controlled bootstrap
 
-The first staff identity must be selected by the company owners. Do not guess or create an account for an unconfirmed email.
+The founder has identified proposed primary and secondary Lebanon administrator work emails. The addresses are intentionally not recorded in this public repository. The authorized M.E.M. SARL representative must confirm the appointments and access scope before provisioning.
 
-1. The authorized M.E.M. SARL representative selects the work email for the first ZEEMARK-LB administrator.
-2. An authorized project administrator invites/creates that user in Supabase Authentication. The user completes the invitation and sets their own password.
-3. A trusted Supabase project administrator assigns the claims in **Auth app metadata**, not user metadata:
+1. Confirm the proposed primary administrator with the authorized M.E.M. SARL representative.
+2. Restore dashboard access to the existing Supabase project in the **charbel oneissy** organization. The connected database tools can access the project, but the currently signed-in dashboard identity reports that it does not have access to the project. An organization owner must grant the appropriate organization/project membership, or the administrator must sign in with an identity that already has access.
+3. An authorized project administrator invites/creates the confirmed user in Supabase Authentication. The user completes the invitation and sets their own password.
+4. A trusted Supabase project administrator assigns the claims in **Auth app metadata**, not user metadata:
    - `role = catalog_admin`
    - `country_code = LB`
-4. The user signs in at `https://zeemark-lb.onrender.com/admin`.
-5. Test the same account against `/admin/suppliers`, `/admin/products` and `/admin/review`, including the staff Edge Function and database RPCs.
-6. Test a normal authenticated user with no staff app_metadata and confirm that staff endpoints deny access.
-7. Record the authorized role, country, approval owner and provisioning date in the internal access register. Do not store passwords or access tokens.
+5. The user signs in at `https://zeemark-lb.onrender.com/admin`.
+6. Test the same account against `/admin/suppliers`, `/admin/products` and `/admin/review`, including the staff Edge Function and database RPCs.
+7. Test a normal authenticated user with no staff app_metadata and confirm that staff endpoints deny access.
+8. After the primary account is verified, confirm whether the secondary administrator should receive the same `catalog_admin` role. Record the authorized role, country, approval owner and provisioning date in the internal access register. Do not store passwords or access tokens.
 
 ## Trusted metadata update
 
@@ -49,4 +50,4 @@ The administrator must inspect the returned row and verify exactly one account w
 
 ## Current blocker
 
-No first trusted Lebanon staff account has been provisioned. The only missing identity input is the owner-approved work email for the initial administrator; do not request passwords or one-time codes in chat.
+The proposed administrator emails have been identified, but no Auth users have been created or invited; the project was verified to contain zero Auth users on 8 December 2026. Provisioning is blocked by dashboard organization/project access: the browser session currently in use cannot access the existing project under the **charbel oneissy** organization, even though the connected Supabase database tools can access it. The organization owner/project administrator must resolve that membership/access mismatch. No password or one-time code is needed in chat.
