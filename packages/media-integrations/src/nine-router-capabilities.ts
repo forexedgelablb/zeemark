@@ -30,7 +30,7 @@ export interface NineRouterWebSearchResult {
 
 export interface NineRouterVideoJob {
   requestId: string;
-  connectionId?: string;
+  connectionId: string;
 }
 
 export interface NineRouterVideoStatus {
