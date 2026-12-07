@@ -72,6 +72,37 @@ function parseUsage(value: unknown): NineRouterUsage | undefined {
   };
 }
 
+
+async function readBoundedResponseText(response: Response, maxBytes: number): Promise<string> {
+  const reader = response.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) {
+        totalBytes += value.byteLength;
+        if (totalBytes > maxBytes) {
+          await reader.cancel();
+          throw new NineRouterProviderError("9Router model catalogue response is too large");
+        }
+        chunks.push(value);
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const combined = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(combined);
+}
+
 export class NineRouterClient {
   private readonly endpoint: string;
   private readonly apiKey: string;
@@ -119,6 +150,59 @@ export class NineRouterClient {
     this.maxTokens = maxTokens;
     this.temperature = temperature;
   }
+
+
+  /**
+   * Lists the exact model IDs exposed to this server-side API key.
+   * Model discovery is read-only and never returns credentials or provider payloads.
+   */
+  async listModels(): Promise<string[]> {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), this.timeoutMs);
+    let response: Response;
+    try {
+      response = await this.fetchImpl(this.endpoint.replace(/\/chat\/completions$/, "/models"), {
+        method: "GET",
+        headers: { authorization: `Bearer ${this.apiKey}`, accept: "application/json" },
+        signal: controller.signal,
+      });
+    } catch {
+      if (controller.signal.aborted) {
+        throw new NineRouterProviderError("9Router model discovery timed out");
+      }
+      throw new NineRouterProviderError("Unable to reach the configured 9Router service");
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    if (!response.ok) {
+      throw new NineRouterProviderError(`9Router model discovery returned HTTP ${response.status}`, response.status);
+    }
+
+    let payload: Record<string, unknown>;
+    try {
+      const text = await readBoundedResponseText(response, 256_000);
+      payload = parseObject(JSON.parse(text));
+    } catch (error) {
+      if (error instanceof NineRouterProviderError) throw error;
+      throw new NineRouterProviderError("9Router returned an invalid model catalogue");
+    }
+
+    if (!Array.isArray(payload.data) || payload.data.length > 500) {
+      throw new NineRouterProviderError("9Router returned an invalid model catalogue");
+    }
+
+    const ids: string[] = [];
+    for (const entry of payload.data) {
+      const model = parseObject(entry);
+      if (typeof model.id !== "string" || !model.id.trim() || model.id.length > 200) {
+        throw new NineRouterProviderError("9Router returned an invalid model catalogue");
+      }
+      if (!ids.includes(model.id)) ids.push(model.id);
+    }
+    return ids;
+  }
+
 
   async complete(messages: NineRouterMessage[]): Promise<NineRouterCompletion> {
     if (!Array.isArray(messages) || messages.length > MAX_MESSAGES) {
