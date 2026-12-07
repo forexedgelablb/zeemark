@@ -1,2 +1,5 @@
 [functions.staff-product-costs]
 verify_jwt = true
+
+[functions.media-agent-runner]
+verify_jwt = true
