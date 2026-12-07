@@ -28,8 +28,14 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
       - name: Typecheck
         run: pnpm typecheck
+      - name: Typecheck Supabase Edge Function
+        run: deno check supabase/functions/media-agent-runner/index.ts
       - name: Run tests
         run: pnpm test
       - name: Build applications
