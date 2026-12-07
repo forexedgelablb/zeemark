@@ -38,7 +38,7 @@ export default function MediaStudioPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
-  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [campaigns, setCampaigns] = useState<Campaign[]>([]);\n  const [tasksByCampaign, setTasksByCampaign] = useState<Record<string, MediaTask[]>>({});\n  const [taskStorageReady, setTaskStorageReady] = useState(false);
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [selectedChannels, setSelectedChannels] = useState<Channel[]>(["instagram", "tiktok"]);
   const [name, setName] = useState("");
@@ -162,6 +162,28 @@ export default function MediaStudioPage() {
     setBusy(false);
   }
 
+  async function handleRunNextTask(campaign: Campaign, retryFailed = false) {
+    if (!client || !taskStorageReady) return;
+    setBusy(true);
+    setMessage("");
+    const { data, error } = await client.functions.invoke("media-agent-runner", {
+      body: { campaignId: campaign.id, retryFailed },
+    });
+    if (error || data?.error) {
+      await loadStudio(client);
+      setMessage(data?.error ?? "The AI runtime is not deployed or could not be reached. Check the ZEEMARK runtime configuration.");
+      setBusy(false);
+      return;
+    }
+    await loadStudio(client);
+    setMessage(data?.completedTask
+      ? `${data.completedTask.title} completed and saved. Run the next specialist task when ready.`
+      : data?.status === "all_tasks_completed"
+        ? "All specialist tasks are complete. The campaign can now be submitted for human review."
+        : "Production task state refreshed.");
+    setBusy(false);
+  }
+
   async function handleLogout() {
     if (!client) return;
     await client.auth.signOut();
@@ -247,7 +269,7 @@ export default function MediaStudioPage() {
                 </div>
                 {message && <p className={message.startsWith("Campaign brief saved") || message.includes("completed") ? styles.success : styles.error}>{message}</p>}
                 <button className={styles.primaryButton} type="submit" disabled={busy || products.length === 0}>{busy ? "Saving campaign…" : "Create campaign brief →"}</button>
-                <p className={styles.helper}>This creates a country-scoped campaign record. AI generation, image/video rendering and social publishing are not connected yet.</p>
+                <p className={styles.helper}>This creates a country-scoped campaign record. Start production to run the specialist AI team one task at a time. Visual rendering and social publishing remain separate, approval-gated integrations.</p>
               </form>
             </section>
 
@@ -263,18 +285,44 @@ export default function MediaStudioPage() {
                 ["06","Performance Analyst","Metrics & optimization"],
                 ["07","Media Orchestrator","Task routing & production flow"],
               ].map(([number, title, description]) => <div className={styles.agent} key={number}><span>{number}</span><div><strong>{title}</strong><small>{description}</small></div><i>DEFINED</i></div>)}
-              <div className={styles.teamFoot}><span className={styles.pulse} /> ROLE FRAMEWORK READY <small>Execution runtime is the next integration milestone.</small></div>
+              <div className={styles.teamFoot}><span className={styles.pulse} /> AI TASK RUNTIME <small>Server-side execution is implemented. Deployment and provider secrets are still required.</small></div>
             </aside>
           </div>
 
           <section className={styles.campaigns}>
             <div className={styles.sectionTop}><div><p className={styles.eyebrow}>03 / CAMPAIGN CONTROL</p><h2>Your campaigns</h2></div><span className={styles.draftTag}>{campaigns.length} TOTAL</span></div>
             {campaigns.length === 0 ? <div className={styles.empty}><strong>Your creative pipeline starts here.</strong><p>Create the first campaign brief to open its production workflow.</p></div> :
-              <div className={styles.campaignList}>{campaigns.map((campaign) => <article className={styles.campaign} key={campaign.id}>
-                <div className={styles.campaignInfo}><span className={styles.campaignObjective}>{campaign.objective.replaceAll("_", " ")}</span><h3>{campaign.name}</h3><p>{campaign.audience}</p><small>{campaign.channels.join(" · ")} · {campaign.locale} · {campaign.tone.replaceAll("_", " ")}</small><small>{campaign.created_at ? new Date(campaign.created_at).toLocaleDateString() : ""}</small></div>
-                <div className={styles.campaignActions}><span className={`${styles.status} ${styles[campaign.status] ?? ""}`}>{statusLabels[campaign.status]}</span>{nextActions[campaign.status] && <button disabled={busy} onClick={() => handleTransition(campaign)}>{nextActions[campaign.status]?.label} →</button>}</div>
-              </article>)}</div>}
-            <p className={styles.helper}>Approving a campaign approves its brief for production only. It does not approve a final visual, commit advertising spend or publish content. External publishing remains disabled.</p>
+              <div className={styles.campaignList}>{campaigns.map((campaign) => {
+                const campaignTasks = tasksByCampaign[campaign.id] ?? [];
+                const allTasksCompleted = campaignTasks.length > 0 && campaignTasks.every((task) => task.status === "completed");
+                const failedTask = campaignTasks.some((task) => task.status === "failed");
+                const runningTask = campaignTasks.some((task) => task.status === "running");
+                const canSubmitForReview = campaign.status !== "in_production" || allTasksCompleted;
+                return <article className={styles.campaign} key={campaign.id}>
+                  <div className={styles.campaignInfo}>
+                    <span className={styles.campaignObjective}>{campaign.objective.replaceAll("_", " ")}</span><h3>{campaign.name}</h3><p>{campaign.audience}</p>
+                    <small>{campaign.channels.join(" · ")} · {campaign.locale} · {campaign.tone.replaceAll("_", " ")}</small>
+                    <small>{campaign.created_at ? new Date(campaign.created_at).toLocaleDateString() : ""}</small>
+                    {campaign.status === "in_production" && !taskStorageReady && <p className={styles.error}>Apply migration 0019 and deploy the media-agent-runner function to activate AI execution.</p>}
+                    {campaignTasks.length > 0 && <div className={styles.taskList}>
+                      {campaignTasks.map((task) => <details className={styles.taskItem} key={task.id}>
+                        <summary><span>{task.title}</span><small>{task.status.replaceAll("_", " ")}</small></summary>
+                        {task.output_text && <pre>{task.output_text}</pre>}
+                        {task.error_code && <p className={styles.error}>Task error: {task.error_code}. Use Retry failed task after checking the provider connection.</p>}
+                        {task.provider_model && <small>Generated with {task.provider_model}</small>}
+                      </details>)}
+                    </div>}
+                  </div>
+                  <div className={styles.campaignActions}>
+                    <span className={`${styles.status} ${styles[campaign.status] ?? ""}`}>{statusLabels[campaign.status]}</span>
+                    {campaign.status === "in_production" && taskStorageReady && !allTasksCompleted && !runningTask &&
+                      <button disabled={busy} onClick={() => handleRunNextTask(campaign, failedTask)}>{busy ? "Working…" : failedTask ? "Retry failed task →" : "Run next AI task →"}</button>}
+                    {runningTask && <small>AI task running…</small>}
+                    {nextActions[campaign.status] && canSubmitForReview && <button disabled={busy} onClick={() => handleTransition(campaign)}>{nextActions[campaign.status]?.label} →</button>}
+                  </div>
+                </article>;
+              })}</div>}
+            {!taskStorageReady && <p className={styles.error}>AI task storage is not available yet. Apply database migration 0019 before activating the runtime.</p>}\n            <p className={styles.helper}>AI outputs are saved per campaign and must be reviewed by a human. Visual rendering, ad spend, scheduling and external publishing are not enabled by this runtime.</p>
           </section>
         </>}
       </section>
