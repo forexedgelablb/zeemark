@@ -71,6 +71,10 @@ export function getMcpServerDefinition(serverId: string): McpServerDefinition | 
   return MCP_SERVER_CATALOG.find((server) => server.id === serverId);
 }
 
+function normalizeToolName(name: string): string {
+  return name.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
+}
+
 /**
  * Tool metadata is untrusted. Only exact tool names in the static catalogue,
  * with a read-only annotation and no destructive annotation, are auto-allowed.
@@ -90,7 +94,7 @@ export function classifyMcpTool(tool: McpToolDescriptor): McpPolicyDecision {
     return { decision: "deny", reason: "destructive_operation" };
   }
 
-  if (highImpactToolName.test(tool.name)) {
+  if (highImpactToolName.test(normalizeToolName(tool.name))) {
     return { decision: "deny", reason: "high_impact_operation" };
   }
 
