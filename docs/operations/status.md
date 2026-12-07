@@ -1,6 +1,6 @@
 # ZEEMARK Project Status
 
-Last verified: 2026-12-05
+Last verified: 2026-12-07
 
 ## Confirmed decisions
 
@@ -230,3 +230,18 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [ ] Dashboard module, database schema, asset library, agent orchestration and template renderer are not implemented yet.
 - [ ] Generative image/video provider and social publishing integrations are not connected; no API credentials or paid usage authorized.
 - [ ] External-client workspaces, agency billing and reporting are later-phase work.
+
+
+## Operational verification — 7 December 2026
+
+- [x] GitHub repository access restored for `forexedgelablb/zeemark`; current default branch is `main`.
+- [x] Latest GitHub Actions CI run for commit `1de643c2585773b6084db066c144e4cf50ca5cea` completed successfully (run 152; typecheck, tests and build workflow).
+- [x] Supabase project `oyplifwgdduxzlqzharj` is `ACTIVE_HEALTHY`; migration history contains 19 applied migrations.
+- [x] Live database check confirms six category rows and zero supplier rows and zero product rows.
+- [x] Auth check confirms zero Auth users; no trusted Lebanon staff account or app_metadata claims exist yet.
+- [x] Core order, payment, supplier-order, supplier-settlement, ledger and treasury tables are present with RLS enabled.
+- [ ] Public Render routes returned HTTP 503 during repeated checks on 7 December 2026, despite Render reporting the 5 December deployment as `live` and the service as not suspended. Root cause is not yet established; do not describe the storefront as currently healthy until HTTP 200 is reverified.
+- [ ] Render logs after the latest check show the start command being invoked, but no subsequent successful request or application-ready log was observed.
+- [ ] Supabase advisor currently reports three performance warnings on the `promotions` RLS policies and one warning for authenticated execution of `public.staff_review_promotion(uuid,text)`, a SECURITY DEFINER function. The function contains explicit staff-role, country and input checks; review its intended privilege boundary and document or remediate the advisor finding before production.
+- [ ] The first trusted Lebanon administrator must be provisioned using an owner-approved company work email; no email has been supplied or account created.
+- [ ] No suppliers, products, customer orders, customer payments, refunds or supplier settlements are live.
