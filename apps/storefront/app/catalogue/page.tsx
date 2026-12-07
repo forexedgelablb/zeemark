@@ -7,8 +7,8 @@ import {
   getPublicCatalog,
   formatMinorCurrency,
   type PublicCatalog,
+  filterCatalogProducts,
 } from "@zeemarkt/catalog-data";
-import { filterCatalogProducts } from "@zeemarkt/catalog-data/catalogue-browse";
 import styles from "./page.module.css";
 
 type LoadState = "loading" | "ready" | "empty" | "configuration" | "error";
