@@ -230,3 +230,24 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [ ] Dashboard module, database schema, asset library, agent orchestration and template renderer are not implemented yet.
 - [ ] Generative image/video provider and social publishing integrations are not connected; no API credentials or paid usage authorized.
 - [ ] External-client workspaces, agency billing and reporting are later-phase work.
+
+## ZEEMARK AI Media Runtime implementation — 7 December 2026
+
+- [x] Added a private Supabase Edge Function at supabase/functions/media-agent-runner, configured with gateway JWT verification.
+- [x] Runtime checks trusted app_metadata staff role and country claims, and locks each deployment to its configured country.
+- [x] Runtime reloads campaign and approved product facts from the database; supplier costs and private supplier records are not sent to the model.
+- [x] Added a dependency-aware specialist task graph for Media Orchestrator, Growth Strategist, Creative Director, Copywriter & Localization, Visual Art Director, Video Producer and Brand Guardian.
+- [x] Runtime claims one pending task per request, calls the server-side 9Router adapter, persists generated output/model/token usage and exposes saved results in /admin/media.
+- [x] Added manual retry for failed tasks with a three-attempt ceiling; no automatic retry or external action is enabled.
+- [x] Added migration 0019_media_campaign_tasks.sql with country-scoped task persistence, staff read-only access and a database guard that blocks submission for human review until all specialist tasks complete.
+- [x] Shared the 9Router client between the TypeScript package and Supabase Edge Function.
+- [x] Added task-graph tests and Deno typechecking for the Edge Function.
+- [x] GitHub Actions run 47804444783 passed workspace typecheck, Deno Edge Function typecheck, unit tests and application build for commit a4981d3b31c49505b9bce6a1ec8c46fd0cdd6258.
+- [ ] PR #4 remains draft and unmerged; no database migration or Edge Function deployment has been performed.
+- [ ] Supabase Edge Function secrets ZEEMARKT_COUNTRY, NINE_ROUTER_BASE_URL, NINE_ROUTER_API_KEY and NINE_ROUTER_MODEL have not been configured.
+- [ ] The user's local Windows 9Router endpoint is not reachable from Supabase's hosted runtime; a private HTTPS router endpoint or secure tunnel is required.
+- [ ] The existing development database still needs reviewed migrations 0017, 0018 and 0019 before the task runtime can run.
+- [ ] First trusted Lebanon staff account and claims remain unprovisioned, so an authenticated end-to-end execution test is still outstanding.
+- [ ] Image/video file rendering, Agnes task execution, asset storage, social account connections, scheduling, publishing, analytics ingestion and provider cost ledger remain future integrations.
+- [ ] No live production deployment, external publication, ad spend, supplier purchase, customer payment or refund was triggered.
+
