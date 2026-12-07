@@ -1,81 +1,88 @@
-# ZEEMARK Media Agency — Runtime Integration Plan
+# ZEEMARK Media Agency — Runtime Integration
 
-## Current implementation status
+## Implemented in this branch
 
-The integrated campaign foundation currently provides:
-- validated country-aware campaign briefs;
-- deterministic campaign state transitions;
-- a deterministic specialist production task graph in `@zeemarkt/media-core`;
-- role instructions for the specialist team, including copywriting/localization;
-- a staff-facing campaign workspace and database migrations on the open foundation PR.
+The media foundation now has an authenticated server-side text execution path:
 
-The production task graph is not an autonomous agent runtime. It defines who should do what, in what order, and which deliverable is expected. It does not call a model, generate a file, or publish anything.
+- supabase/functions/media-agent-runner/index.ts is a Supabase Edge Function with gateway JWT verification and signed-in user auth.
+- It authorizes only trusted app_metadata claims for catalog_admin or supplier_manager, and requires the claim country to match the function deployment country.
+- It loads a campaign and rechecks that every selected product is still approved, published and in stock in that country.
+- It initializes a dependency-aware specialist task graph and atomically claims one pending task at a time.
+- It calls the shared 9Router adapter using server-only secrets, saves the generated output/model/token usage to media_campaign_tasks, and returns task state to the staff workspace.
+- The staff workspace can run the next task, inspect saved outputs and manually retry a failed task. Each task is limited to three attempts.
+- Migration 0019_media_campaign_tasks.sql creates country-scoped task persistence, read-only staff access and a database guard that prevents a campaign entering human review until every specialist task is complete.
 
-## Important hosting constraint
+The 9Router adapter is shared between @zeemarkt/media-integrations and the Edge Function. The current implementation runs one specialist task per request to keep execution bounded and avoid long-running chained calls.
 
-The current storefront's `next.config.ts` sets `output: "export"`, and the Render service serves the generated static export. Static export does not run Next.js route handlers or server-side API code.
+## Specialist sequence
 
-Therefore the 9Router API key must never be placed in the browser or in a `NEXT_PUBLIC_*` variable. The production runtime needs a trusted server-side execution boundary.
+1. Media Orchestrator — production plan and missing information.
+2. Growth Strategist — audience positioning, channel strategy, hooks and measurable hypotheses.
+3. Creative Director — campaign concept and narrative.
+4. Copywriter & Localization — channel-ready copy and locale variants.
+5. Visual Art Director — detailed image-generation prompts and visual specifications.
+6. Video Producer — scripts, storyboards, shot lists and edit notes for video-capable channels.
+7. Brand Guardian — factual, brand, localization and rights review before a human reviewer.
 
-Two viable deployment paths remain:
+Copywriting and visual/video production can become ready after the Creative Director completes; the Brand Guardian waits for every applicable creative task. Static-only channels omit the Video Producer task.
 
-1. **Same Next.js service, server-rendered mode:** remove static export, run Next.js as a Node service and verify that the existing Render deployment and routes still work. This is a larger deployment change and must be tested in a preview before replacing the live storefront.
-2. **Same repository, internal API service:** add a small private API workspace in this monorepo, deploy it as a separate internal Render service, and have the existing storefront call it over an authenticated server-to-server boundary. This keeps the public storefront static but adds another service to operate.
+## Required deployment configuration
 
-No option is selected or deployed by this document. Preserve the current live storefront until the route and deployment decision is tested.
+Target development project: zeemarkt-lb-dev (oyplifwgdduxzlqzharj).
 
-## 9Router adapter contract
+Set these as **Supabase Edge Function secrets**, not browser or NEXT_PUBLIC_* variables:
 
-The server-side model gateway adapter must:
-- read `NINE_ROUTER_BASE_URL` and `NINE_ROUTER_API_KEY` only from server environment variables;
-- use an allowlisted model identifier and a bounded timeout/token budget;
-- send only the minimum approved campaign/product facts needed for the requested task;
-- treat model output as untrusted and validate it against a strict structured schema;
-- record provider/model, usage metadata, task ID, campaign version and failure state without logging secrets;
-- implement bounded retries and idempotency at the task boundary;
-- support a disabled state when credentials are absent.
+- ZEEMARKT_COUNTRY=LB — must match the dedicated Lebanon database.
+- NINE_ROUTER_BASE_URL=https://<private-router-host>/v1 — hosted Edge Functions require a reachable HTTPS endpoint.
+- NINE_ROUTER_API_KEY=<server-secret>.
+- NINE_ROUTER_MODEL=<model-id-enabled-in-your-9router>.
 
-The exact request/response compatibility with the user's installed 9Router version must be verified before implementing a real adapter. Do not assume that the local Windows dashboard at `localhost:20128` is reachable from Render. A localhost endpoint on the founder's PC is not a production endpoint.
+The user's local Windows 9Router at http://localhost:20128 is not reachable from Supabase's hosted runtime. Use a private hosted endpoint or secure network tunnel; do not expose a router dashboard or unauthenticated router port publicly.
+
+The function is configured with verify_jwt = true. Its handler additionally checks the signed-in user's trusted app_metadata role and country. The admin database client is used only after those checks; the function never accepts country, product facts, provider URLs or prompts from the browser.
+
+## Activation sequence — not performed from this code change
+
+1. Review migration database/migrations/0019_media_campaign_tasks.sql against the existing development database.
+2. Apply migration 0019 to zeemarkt-lb-dev after reviewing the resulting schema and trigger behavior.
+3. Set the four server-side Edge Function secrets above, using the actual private 9Router endpoint and enabled model.
+4. Deploy media-agent-runner to the development project.
+5. Test with an authenticated Lebanon staff account on a draft campaign whose products remain approved, published and in stock.
+6. Verify that each invocation completes one task, the output is visible in /admin/media, country isolation holds, failed tasks can be manually retried (maximum three attempts), and review submission is blocked until all tasks complete.
+7. Only after those checks should the change be considered for the live Lebanon service. Egypt requires its own project, country secret, database and provider configuration.
+
+No database migration has been applied and no Edge Function has been deployed by this code change. The branch is not live.
+
+## What this runtime does not do yet
+
+- It creates text deliverables, creative concepts, image prompts and video scripts/storyboards. It does **not** render image or video files.
+- The Agnes video adapter remains a provider library, not a connected rendering workflow.
+- It does not connect Instagram, Facebook, TikTok, YouTube or Pinterest accounts.
+- It does not schedule or publish posts, run ads, spend budget, contact customers/suppliers, place orders, make payments or issue refunds.
+- It does not yet provide a per-campaign monetary cost ledger or enforce a platform-wide provider quota. The request is bounded by token and time limits, and failed completions are not automatically retried.
+
+## Security boundaries
+
+- Provider credentials stay in Supabase Edge Function secrets.
+- The browser sends only a campaign ID and optional explicit retry flag; the function obtains campaign and product facts from the country database.
+- Only approved, published and in-stock products are sent to the model; supplier costs and private supplier records are excluded.
+- The model output is untrusted draft content and must be reviewed by a human.
+- No AI role can approve its own work or execute external actions.
+- Tasks are country-scoped and browser staff have read-only access; only the server-side function writes execution state.
+
+## Hosting rationale
+
+The current storefront uses Next.js static export and Render serves the generated files. Static export cannot host a secure Next.js route handler. Supabase Edge Functions therefore provide the server-side execution boundary without changing the existing storefront hosting mode or adding another public API server.
 
 ## Agnes video engine adapter
 
-A provider adapter has been added in `@zeemarkt/media-integrations`. It maps ZEEMARK's prompt, duration and aspect ratio to Agnes's documented `POST /api/tasks/simple` contract, polls `GET /api/tasks/{task_id}`, and resolves the MP4 endpoint. It validates the upstream duration set and supports the first 10-second 9:16 and 16:9 tests.
+The Agnes adapter in @zeemarkt/media-integrations maps prompts, duration and aspect ratio to the upstream task API and polls for generated MP4 output. It is not called by the current task runner.
 
 Upstream source: https://github.com/lcy362/agnes-video-generator  
-Reviewed revision: `043b6d1e54085fd610ec5a946ee879d2e6028470`  
+Reviewed revision: 043b6d1e54085fd610ec5a946ee879d2e6028470  
 License: MIT; retain upstream copyright and license notices if source code is copied or redistributed.
 
-**Critical security finding:** the upstream application exposes configuration and task-management routes and its documented API does not provide an application-user authentication layer. It must run only on a private network, with its `AGNES_API_KEY` stored as a server-side secret. Never expose the Agnes service directly to the public internet or call it from browser code. The current adapter is a server-side integration library, not a deployed generation runtime.
-
-See [Agnes Video Engine integration and rollout controls](./agnes-video-engine.md). Real rendering remains disabled until the private runtime, staff-authenticated gateway, country-scoped asset storage and provider terms review are complete.
-
-
-## 9Router text adapter (implemented, not yet activated)
-
-A server-side OpenAI-compatible chat-completion adapter now exists in `@zeemarkt/media-integrations`. It calls `POST /v1/chat/completions`, uses a configured model ID, sends a bounded non-streaming request, applies a timeout, validates the response shape, and returns optional token-usage metadata. It does not retry completion POSTs, because a timeout or upstream error may still have incurred provider cost.
-
-Configuration is supplied explicitly to the adapter (`baseUrl`, `apiKey`, `model`); the caller must read these from private server environment variables such as `NINE_ROUTER_BASE_URL`, `NINE_ROUTER_API_KEY` and `NINE_ROUTER_MODEL`. Never place the key in browser code, a `NEXT_PUBLIC_*` variable, campaign records, logs or generated output. The adapter allows HTTPS remote endpoints and HTTP localhost for local development only.
-
-9Router documents an OpenAI-compatible `/v1/chat/completions` endpoint. The user's existing Windows 9Router at `localhost:20128` is suitable for local development, but it is not reachable from a hosted Render service. A private hosted 9Router endpoint or private network tunnel is still required before cloud execution can work.
-
-**Not yet activated:** the adapter is not called by the campaign task runner or admin UI. The authenticated server-side execution gateway, structured output schemas for each specialist role, per-country task persistence, quotas/cost ledger, and Render secrets are still required. The current static-export storefront cannot host that gateway.
-
-## Agent execution sequence
-
-1. Media Orchestrator validates the country-scoped brief and creates the task graph.
-2. Growth Strategist creates the audience/channel strategy.
-3. Creative Director creates the concept and visual narrative.
-4. Copywriter & Localization Specialist creates channel copy variants.
-5. Visual Art Director creates visual directions and image prompts.
-6. Video Producer creates scripts/storyboards for video-capable channels.
-7. Brand Guardian checks product truth, local suitability, claims and rights.
-8. The system assembles a versioned review package for a named human reviewer.
-
-Tasks may run in parallel only when their dependencies are complete. Any revision to approved copy or assets creates a new version and requires fresh human review.
-
-## Creative provider stages
-
-Image and video generation are separate adapters from text orchestration. Each provider must be evaluated for commercial usage rights, pricing, quality, regional access, file limits, and data handling before activation. Until then, the system may create prompts, scripts, storyboards and design specifications but must label them as briefs—not rendered media.
+The upstream application exposes configuration and task-management routes and does not provide an application-user authentication layer. It must run only on a private network, with its API key stored as a server-side secret. Real rendering requires a separate provider security review, private deployment, country-scoped asset storage, file validation and explicit human approval.
 
 ## Hard boundaries
 
