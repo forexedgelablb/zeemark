@@ -76,7 +76,7 @@ const handleRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
   try {
     const rawBody = await req.text();
     if (rawBody.length > 4_096) return json({ error: "Request is too large" }, 413);
-    body = JSON.parse(rawBody);
+    const parsed: unknown = JSON.parse(rawBody);\n    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {\n      return json({ error: "A JSON object is required" }, 400);\n    }\n    body = parsed as { campaignId?: unknown; retryFailed?: unknown };
   } catch {
     return json({ error: "A valid JSON request is required" }, 400);
   }
