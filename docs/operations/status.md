@@ -238,11 +238,11 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] Runtime reloads campaign and approved product facts from the database; supplier costs and private supplier records are not sent to the model.
 - [x] Added a dependency-aware specialist task graph for Media Orchestrator, Growth Strategist, Creative Director, Copywriter & Localization, Visual Art Director, Video Producer and Brand Guardian.
 - [x] Runtime claims one pending task per request, calls the server-side 9Router adapter, persists generated output/model/token usage and exposes saved results in /admin/media.
-- [x] Added manual retry for failed tasks with a three-attempt ceiling; no automatic retry or external action is enabled.
+- [x] Added manual retry for failed tasks with a three-attempt ceiling; explicit retries prioritize the failed task; no automatic retry or external action is enabled.
 - [x] Added migration 0019_media_campaign_tasks.sql with country-scoped task persistence, staff read-only access and a database guard that blocks submission for human review until all specialist tasks complete.
 - [x] Shared the 9Router client between the TypeScript package and Supabase Edge Function.
 - [x] Added task-graph tests and Deno typechecking for the Edge Function.
-- [x] GitHub Actions run 47804444783 passed workspace typecheck, Deno Edge Function typecheck, unit tests and application build for commit a4981d3b31c49505b9bce6a1ec8c46fd0cdd6258.
+- [x] GitHub Actions run 47804709266 passed workspace typecheck, Deno Edge Function typecheck, unit tests and application build for commit 0fd4b378dad7fed0204d51c26ba3be74d9e27a66.
 - [ ] PR #4 remains draft and unmerged; no database migration or Edge Function deployment has been performed.
 - [ ] Supabase Edge Function secrets ZEEMARKT_COUNTRY, NINE_ROUTER_BASE_URL, NINE_ROUTER_API_KEY and NINE_ROUTER_MODEL have not been configured.
 - [ ] The user's local Windows 9Router endpoint is not reachable from Supabase's hosted runtime; a private HTTPS router endpoint or secure tunnel is required.
