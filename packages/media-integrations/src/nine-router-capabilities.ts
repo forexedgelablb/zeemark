@@ -119,7 +119,7 @@ export class NineRouterCapabilities {
     try {
       const headers = new Headers(init.headers);
       headers.set("authorization", `Bearer ${this.apiKey}`);
-      headers.set("accept", "application/json");
+      if (!headers.has("accept")) headers.set("accept", "application/json");
       const response = await this.fetchImpl(`${this.apiRoot}${path}`, {
         ...init,
         headers,
@@ -139,14 +139,14 @@ export class NineRouterCapabilities {
     }
   }
 
-  private async json(path: string, body?: unknown): Promise<Record<string, unknown>> {
+  private async json(path: string, body?: unknown, maxBytes = MAX_JSON_BYTES): Promise<Record<string, unknown>> {
     const { bytes } = await this.request(path, {
       method: body === undefined ? "GET" : "POST",
       ...(body === undefined ? {} : {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
       }),
-    });
+    }, maxBytes);
     try {
       return object(JSON.parse(new TextDecoder().decode(bytes)));
     } catch {
@@ -187,7 +187,7 @@ export class NineRouterCapabilities {
       ...(input.size ? { size: input.size } : {}),
       ...(input.quality ? { quality: input.quality } : {}),
       response_format: input.responseFormat ?? "url",
-    });
+    }, MAX_MEDIA_BYTES);
     if (!Array.isArray(payload.data) || payload.data.length < 1 || payload.data.length > 4) {
       throw new Error("9Router returned an invalid image response");
     }
@@ -233,7 +233,7 @@ export class NineRouterCapabilities {
     }
     const { response, bytes } = await this.request("/audio/speech?response_format=mp3", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", accept: "audio/*" },
       body: JSON.stringify({ model, input }),
     }, MAX_MEDIA_BYTES);
     const contentType = response.headers.get("content-type") ?? "audio/mpeg";
