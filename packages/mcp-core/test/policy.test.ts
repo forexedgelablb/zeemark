@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import {
+  classifyMcpTool,
+  validateMcpServerEndpoint,
+  type McpToolDescriptor,
+} from "../src/index.js";
+
+describe("ZEEMARK MCP integration policy", () => {
+  it("accepts only HTTPS remote Streamable HTTP endpoints", () => {
+    expect(validateMcpServerEndpoint("https://mcp.example.com/mcp")).toBe(
+      "https://mcp.example.com/mcp",
+    );
+    expect(() => validateMcpServerEndpoint("http://mcp.example.com/mcp")).toThrow(
+      "MCP server endpoints must use HTTPS",
+    );
+    expect(() => validateMcpServerEndpoint("http://127.0.0.1:3000/mcp")).toThrow();
+  });
+
+  it("rejects local, private-network and credential-bearing endpoints", () => {
+    for (const endpoint of [
+      "https://localhost:8443/mcp",
+      "https://127.0.0.1/mcp",
+      "https://10.0.0.5/mcp",
+      "https://192.168.1.5/mcp",
+      "https://user:secret@mcp.example.com/mcp",
+    ]) {
+      expect(() => validateMcpServerEndpoint(endpoint)).toThrow();
+    }
+  });
+
+  it("permits explicitly classified read-only research tools", () => {
+    const tool: McpToolDescriptor = {
+      serverId: "supplier-research",
+      name: "search_catalog",
+      description: "Search supplier product listings",
+      annotations: { readOnlyHint: true, destructiveHint: false },
+    };
+    expect(classifyMcpTool(tool)).toEqual({ decision: "allow", reason: "read_only" });
+  });
+
+  it("requires human approval for non-destructive write tools", () => {
+    const tool: McpToolDescriptor = {
+      serverId: "creative-assets",
+      name: "save_asset",
+      description: "Save a generated draft asset",
+      annotations: { readOnlyHint: false, destructiveHint: false },
+    };
+    expect(classifyMcpTool(tool)).toEqual({
+      decision: "approval_required",
+      reason: "write_operation",
+    });
+  });
+
+  it("denies tools capable of publishing, spending, purchasing or moving money", () => {
+    for (const name of [
+      "publish_post",
+      "launch_ad_campaign",
+      "charge_customer",
+      "refund_payment",
+      "place_supplier_order",
+      "transfer_funds",
+    ]) {
+      expect(classifyMcpTool({
+        serverId: "untrusted-server",
+        name,
+        description: "External side effect",
+      }).decision).toBe("deny");
+    }
+  });
+
+  it("fails closed when tool annotations are missing or contradictory", () => {
+    expect(classifyMcpTool({
+      serverId: "unknown",
+      name: "do_work",
+      description: "Unknown operation",
+    })).toEqual({ decision: "approval_required", reason: "unclassified_operation" });
+
+    expect(classifyMcpTool({
+      serverId: "unknown",
+      name: "read_data",
+      description: "Read",
+      annotations: { readOnlyHint: true, destructiveHint: true },
+    })).toEqual({ decision: "deny", reason: "destructive_operation" });
+  });
+});
