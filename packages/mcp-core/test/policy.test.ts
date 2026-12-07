@@ -32,7 +32,7 @@ describe("ZEEMARK MCP integration policy", () => {
     }
   });
 
-  it("permits explicitly classified read-only research tools", () => {
+  it("permits only explicitly catalogued read-only research tools", () => {
     const tool: McpToolDescriptor = {
       serverId: "supplier-research",
       name: "search_catalog",
@@ -40,11 +40,15 @@ describe("ZEEMARK MCP integration policy", () => {
       annotations: { readOnlyHint: true, destructiveHint: false },
     };
     expect(classifyMcpTool(tool)).toEqual({ decision: "allow", reason: "read_only" });
+    expect(classifyMcpTool({
+      ...tool,
+      name: "unknown_supplier_action",
+    })).toEqual({ decision: "approval_required", reason: "unclassified_operation" });
   });
 
   it("requires human approval for non-destructive write tools", () => {
     const tool: McpToolDescriptor = {
-      serverId: "creative-assets",
+      serverId: "supplier-research",
       name: "save_asset",
       description: "Save a generated draft asset",
       annotations: { readOnlyHint: false, destructiveHint: false },
@@ -65,24 +69,24 @@ describe("ZEEMARK MCP integration policy", () => {
       "transfer_funds",
     ]) {
       expect(classifyMcpTool({
-        serverId: "untrusted-server",
+        serverId: "supplier-research",
         name,
         description: "External side effect",
       }).decision).toBe("deny");
     }
   });
 
-  it("fails closed when tool annotations are missing or contradictory", () => {
+  it("fails closed for unknown servers and destructive tool annotations", () => {
     expect(classifyMcpTool({
       serverId: "unknown",
       name: "do_work",
       description: "Unknown operation",
-    })).toEqual({ decision: "approval_required", reason: "unclassified_operation" });
+    })).toEqual({ decision: "approval_required", reason: "server_not_allowlisted" });
 
     expect(classifyMcpTool({
-      serverId: "unknown",
-      name: "read_data",
-      description: "Read",
+      serverId: "supplier-research",
+      name: "search_catalog",
+      description: "Mislabelled destructive tool",
       annotations: { readOnlyHint: true, destructiveHint: true },
     })).toEqual({ decision: "deny", reason: "destructive_operation" });
   });
