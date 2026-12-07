@@ -91,3 +91,11 @@ The upstream application exposes configuration and task-management routes and do
 - No social publishing, ad spend, outreach, supplier action, payment or refund occurs automatically.
 - External publication requires a human approval record tied to the exact creative version and connected account.
 - Country separation applies to tasks, prompts, assets, credentials, approvals and analytics.
+
+## 9Router model discovery
+
+The shared server-side adapter also supports authenticated `GET /v1/models` discovery. It returns only validated, deduplicated model IDs visible to the configured ZEEMARK API key. The response is bounded to 256 KB, model count is capped at 500, and the request uses the same server-only Bearer credential and timeout policy as chat completions. This lets an operator select an exact model ID from the router's active catalogue instead of guessing one.
+
+To inspect available IDs from a trusted machine, use the 9Router dashboard/API with the rotated key. Do not paste the key into GitHub, source files, browser configuration or ChatGPT. ZEEMARK's server-side deployment must still be configured with the selected model ID as `NINE_ROUTER_MODEL`.
+
+9Router's OpenAI-compatible API also documents the `/v1/models` endpoint and standard chat-completions route. ZEEMARK currently consumes chat completions and model discovery; image/video rendering, speech, embeddings, web-search endpoints and social publishing are separate adapters that must be enabled and tested individually, not assumed available just because a model router can route them.
