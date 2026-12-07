@@ -46,6 +46,7 @@ describe("ZEEMARK cart validation", () => {
   it("rejects invalid quantities, duplicate products and unsafe totals", () => {
     expect(() => validateCart([{ ...item, quantity: 0 }], { countryCode: "LB", now })).toThrow(/quantity/i);
     expect(() => validateCart([item, item], { countryCode: "LB", now })).toThrow(/duplicate/i);
+    expect(() => validateCart([item, { ...item, productId: " product-1" }], { countryCode: "LB", now })).toThrow(/duplicate/i);
     expect(() => validateCart([{ ...item, unitPriceMinor: Number.MAX_SAFE_INTEGER }], { countryCode: "LB", now })).toThrow(/total/i);
   });
 
