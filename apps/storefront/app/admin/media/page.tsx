@@ -16,6 +16,11 @@ type Campaign = {
   tone: Tone; key_message: string; offer: string; channels: Channel[];
   status: Status; created_at: string;
 };
+type MediaTask = {
+  id: string; campaign_id: string; task_key: string; role: string; title: string;
+  objective: string; status: "pending" | "running" | "completed" | "failed";
+  output_text: string | null; provider_model: string | null; error_code: string | null; attempt_count: number;
+};
 
 const countryCode = process.env.NEXT_PUBLIC_ZEEMARKT_COUNTRY === "EG" ? "EG" : "LB";
 const channelOptions: Channel[] = ["instagram", "facebook", "tiktok", "youtube", "pinterest"];
