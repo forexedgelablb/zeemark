@@ -230,3 +230,16 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [ ] Dashboard module, database schema, asset library, agent orchestration and template renderer are not implemented yet.
 - [ ] Generative image/video provider and social publishing integrations are not connected; no API credentials or paid usage authorized.
 - [ ] External-client workspaces, agency billing and reporting are later-phase work.
+
+
+## Database maintenance — 8 December 2026
+
+- [x] Confirmed direct Supabase connector access to the existing project `zeemarkt-lb-dev` (`oyplifwgdduxzlqzharj`), status `ACTIVE_HEALTHY`; no replacement project was created.
+- [x] Confirmed Auth currently contains zero users. No staff accounts have been created or invited.
+- [x] Optimized the three `promotions` staff RLS policies by wrapping stable Auth helper calls in scalar SELECTs; verified the resulting policy definitions.
+- [x] Merged the public and staff promotion SELECT rules into one policy with equivalent public visibility and country-scoped staff visibility.
+- [x] Re-ran Supabase issue checks: the three RLS initialization-plan warnings and duplicate permissive SELECT-policy warning are cleared.
+- [x] Ran rollback-only authorization checks confirming that non-staff app_metadata and wrong-country staff claims are rejected by `staff_review_promotion`.
+- [ ] One Supabase security advisory remains for the exposed `SECURITY DEFINER` promotion-review RPC. Its body checks authenticated identity, trusted app_metadata role and country before any operation; its grants exclude anon. Do not change its execution mode until it can be safely tested with a real trusted staff account.
+- [ ] Dashboard browser login currently resolves to an organization without this project; the connected Supabase database tools can still access the correct project.
+- [ ] Staff provisioning, real staff-console testing, supplier/product onboarding, customer checkout and payment activation remain outstanding.
