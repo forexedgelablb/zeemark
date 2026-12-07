@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main, feat/integrated-media-agency-foundation]
+  workflow_dispatch:
 
 permissions:
   contents: read
