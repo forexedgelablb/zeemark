@@ -91,3 +91,37 @@ The upstream application exposes configuration and task-management routes and do
 - No social publishing, ad spend, outreach, supplier action, payment or refund occurs automatically.
 - External publication requires a human approval record tied to the exact creative version and connected account.
 - Country separation applies to tasks, prompts, assets, credentials, approvals and analytics.
+
+## 9Router model discovery
+
+The shared server-side adapter also supports authenticated `GET /v1/models` discovery. It returns only validated, deduplicated model IDs visible to the configured ZEEMARK API key. The response is bounded to 256 KB, model count is capped at 500, and the request uses the same server-only Bearer credential and timeout policy as chat completions. This lets an operator select an exact model ID from the router's active catalogue instead of guessing one.
+
+To inspect available IDs from a trusted machine, use the 9Router dashboard/API with the rotated key. Do not paste the key into GitHub, source files, browser configuration or ChatGPT. ZEEMARK's server-side deployment must still be configured with the selected model ID as `NINE_ROUTER_MODEL`.
+
+9Router's OpenAI-compatible API also documents the `/v1/models` endpoint and standard chat-completions route. ZEEMARK currently consumes chat completions and model discovery; image/video rendering, speech, embeddings, web-search endpoints and social publishing are separate adapters that must be enabled and tested individually, not assumed available just because a model router can route them.
+
+## Expanded 9Router capability adapters (code foundation)
+
+The reusable `@zeemarkt/media-integrations` package now includes typed server-side adapters for the 9Router capability routes documented by the upstream project:
+
+- Chat completions — existing Media Agency task runner.
+- Model discovery — chat catalogue plus image, TTS, embedding, web, STT and image-to-text catalogues.
+- Image generation — prompt-to-image requests with validated URL/base64 response shapes.
+- Video generation — asynchronous job creation and polling while carrying the returned `x-9router-connection-id` into the poll request. Creation is never automatically retried.
+- Text-to-speech — bounded binary audio response.
+- Speech-to-text — multipart upload with a 25 MB input cap and validated transcription response.
+- Embeddings — bounded batch size and vector validation.
+- Web search — bounded result count and a fixed request shape; arbitrary provider options and custom fetch URLs are not accepted.
+
+These are adapter capabilities, not proof that every upstream provider is configured or that the capabilities are active in the ZEEMARK UI. Each route still requires an enabled provider/model in 9Router. Generated images/audio/video are not yet persisted into ZEEMARK campaign assets, and the Media Agency task runner still produces its existing text deliverables until asset storage, task orchestration and approval UI are connected.
+
+The adapter rejects redirects, applies timeouts while reading response bodies, bounds media and JSON sizes, and keeps the 9Router key server-side. Do not pass untrusted user-supplied router URLs, API keys or provider-specific endpoint overrides. Web fetch is intentionally not exposed through this generic adapter yet; it needs a stricter SSRF-reviewed workflow and source provenance before agents can fetch arbitrary URLs.
+
+### Capability activation checklist
+
+1. Rotate any key exposed in chat and store the replacement only in Supabase Edge Function secrets.
+2. Set a reachable private HTTPS router URL; local `localhost:20128` is not reachable from hosted Supabase.
+3. Select models from the relevant `/v1/models/{kind}` catalogue and verify the connected provider account/quota.
+4. Add campaign asset storage and a server-side task workflow for image/audio/video generation.
+5. Record provider, model, request ID, connection ID, usage/cost where available, and asset provenance.
+6. Require staff review before campaign assets can be approved or published.

@@ -104,4 +104,52 @@ describe("ZEEMARK 9Router text integration", () => {
 
     await expect(client.complete(messages)).rejects.toThrow("invalid completion response");
   });
+  it("discovers the models enabled for this ZEEMARK server key", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({
+        object: "list",
+        data: [{ id: "cc/claude-sonnet" }, { id: "glm/glm-4.7" }, { id: "cc/claude-sonnet" }],
+      }), { status: 200, headers: { "content-type": "application/json" } }),
+    );
+    const client = new NineRouterClient({
+      baseUrl: "https://router.example/v1",
+      apiKey: "server-secret",
+      model: "cc/claude-sonnet",
+      fetchImpl,
+    });
+
+    await expect(client.listModels()).resolves.toEqual([
+      "cc/claude-sonnet",
+      "glm/glm-4.7",
+    ]);
+    const [url, init] = fetchImpl.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://router.example/v1/models");
+    expect(init.method).toBe("GET");
+    expect(new Headers(init.headers).get("authorization")).toBe("Bearer server-secret");
+  });
+
+  it("rejects malformed or excessive model catalogues without exposing provider payloads", async () => {
+    const malformedFetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ data: [{ name: "missing-id" }] }), { status: 200 }),
+    );
+    const client = new NineRouterClient({
+      baseUrl: "https://router.example/v1",
+      apiKey: "server-secret",
+      model: "cc/claude-sonnet",
+      fetchImpl: malformedFetch,
+    });
+    await expect(client.listModels()).rejects.toThrow("invalid model catalogue");
+
+    const oversizedFetch = vi.fn().mockResolvedValue(
+      new Response("x".repeat(300_000), { status: 200 }),
+    );
+    const boundedClient = new NineRouterClient({
+      baseUrl: "https://router.example/v1",
+      apiKey: "server-secret",
+      model: "cc/claude-sonnet",
+      fetchImpl: oversizedFetch,
+    });
+    await expect(boundedClient.listModels()).rejects.toThrow("response is too large");
+  });
+
 });
