@@ -7,8 +7,9 @@ Last checked: 9 December 2026
 - The existing specialist role instructions in `agents/zeemark/` remain the source of truth for agent responsibilities.
 - PR #22 merged the new `@zeemarkt/agent-core` package.
 - The package enforces an allowlist of read-only scopes: `supplier.research.read`, `catalog.public.read`, and `country.config.read`.
+- PR #24 merged typed task/result/source/finding/audit-event contracts and validators. Results cannot claim `verified` evidence without linking a supplied source ID; source links must use HTTP or HTTPS.
 - Tests cover country mismatch, actor mismatch, unsupported scopes, ungranted scopes, and malformed/forged session context.
-- GitHub Actions typecheck, unit tests, and application build passed for PR #22 and the merge commit.
+- GitHub Actions typecheck, unit tests, and application build passed for PR #22, PR #23, PR #24, and their verified merge commits.
 - No new runtime dependency, model API key, database migration, production write, paid service, or Render change was introduced.
 
 ## Not yet running
