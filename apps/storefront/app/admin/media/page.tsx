@@ -18,7 +18,6 @@ type SavedDraft = {
 };
 
 const countryCode = process.env.NEXT_PUBLIC_ZEEMARKT_COUNTRY === "EG" ? "EG" : "LB";
-const storageKey = `zeemark-media-agency-drafts-${countryCode}`;
 
 const initialBrief: CampaignBriefInput = {
   productName: "",
@@ -44,6 +43,7 @@ export default function MediaAgencyPage() {
   const [brief, setBrief] = useState<CampaignBriefInput>(initialBrief);
   const [draft, setDraft] = useState<CampaignDraft | null>(null);
   const [savedDrafts, setSavedDrafts] = useState<SavedDraft[]>([]);
+  const [storageKey, setStorageKey] = useState("");
 
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -62,8 +62,10 @@ export default function MediaAgencyPage() {
         setState("login");
         return;
       }
+      const userStorageKey = `zeemark-media-agency-drafts-${countryCode}-${data.session.user.id}`;
+      setStorageKey(userStorageKey);
       try {
-        const stored = window.localStorage.getItem(storageKey);
+        const stored = window.localStorage.getItem(userStorageKey);
         setSavedDrafts(stored ? JSON.parse(stored) as SavedDraft[] : []);
       } catch {
         setMessage("Local drafts could not be read in this browser. You can still create and copy a new brief.");
@@ -90,7 +92,7 @@ export default function MediaAgencyPage() {
   }
 
   function handleSaveDraft() {
-    if (!draft) return;
+    if (!draft || !storageKey) return;
     const record: SavedDraft = {
       id: `draft-${Date.now()}`,
       createdAt: new Date().toISOString(),
@@ -98,6 +100,7 @@ export default function MediaAgencyPage() {
       draft,
     };
     const next = [record, ...savedDrafts].slice(0, 30);
+    if (!storageKey) return;
     try {
       window.localStorage.setItem(storageKey, JSON.stringify(next));
       setSavedDrafts(next);
@@ -133,15 +136,17 @@ export default function MediaAgencyPage() {
     if (!client) return;
     setBusy(true);
     setMessage("");
-    const { error } = await client.auth.signInWithPassword({ email: email.trim(), password });
-    if (error) {
+    const { data, error } = await client.auth.signInWithPassword({ email: email.trim(), password });
+    if (error || !data.user) {
       setMessage("We could not sign you in. Check your credentials and try again.");
       setState("login");
       setBusy(false);
       return;
     }
+    const userStorageKey = `zeemark-media-agency-drafts-${countryCode}-${data.user.id}`;
+    setStorageKey(userStorageKey);
     try {
-      const stored = window.localStorage.getItem(storageKey);
+      const stored = window.localStorage.getItem(userStorageKey);
       setSavedDrafts(stored ? JSON.parse(stored) as SavedDraft[] : []);
     } catch {
       setSavedDrafts([]);
@@ -154,6 +159,8 @@ export default function MediaAgencyPage() {
     if (!client) return;
     await client.auth.signOut();
     setDraft(null);
+    setSavedDrafts([]);
+    setStorageKey("");
     setPassword("");
     setState("login");
   }
