@@ -68,7 +68,7 @@ export default function MediaAgencyPage() {
         setState("login");
         return;
       }
-      const { error: staffError } = await supabase.functions.invoke("staff-product-costs", { method: "POST" });
+      const { error: staffError } = await supabase.functions.invoke("staff-media-access", { method: "POST" });
       if (!active) return;
       if (staffError) {
         setMessage("Your session does not have ZEEMARK staff access, or the staff service is temporarily unavailable.");
@@ -147,7 +147,7 @@ export default function MediaAgencyPage() {
       setBusy(false);
       return;
     }
-    const { error: staffError } = await client.functions.invoke("staff-product-costs", { method: "POST" });
+    const { error: staffError } = await client.functions.invoke("staff-media-access", { method: "POST" });
     if (staffError) {
       setMessage("Your session does not have ZEEMARK staff access, or the staff service is temporarily unavailable.");
       setState("error");
