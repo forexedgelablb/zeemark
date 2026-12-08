@@ -294,3 +294,12 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] Explicitly avoided copying entire upstream skill collections or installing overlapping frameworks; existing eight ZEEMARK role files and current engineering toolchain remain authoritative.
 - [ ] No upstream skill bundle, hooks, self-modifying agent, new package or executable workflow has been installed by this documentation change.
 - [ ] Apply the playbook to the next code change and verify its tests/CI; security scanning and additional skill modules remain subject to separate evaluation.
+
+
+## Supplier qualification scoring — 8 December 2026
+
+- [x] Added a tested shared supplier score in `@zeemarkt/catalog-domain`, using the existing Lebanon standard weights (15/20/15/15/15/10/10).
+- [x] Mandatory evidence gates override the score; missing gates return `pending_review`.
+- [x] Score bands are encoded as controlled-pilot eligible (85–100 with every hard gate passed), conditional (70–84), and hold (below 70).
+- [x] Supplier sourcing role instructions now require traceable, timestamped evidence and use of the shared scorer; scores do not authorize supplier approval, outreach, purchases or payments.
+- [ ] No supplier has been contacted, verified, approved, sampled or added to production by this code change.
