@@ -270,3 +270,16 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [ ] Drafts are not yet stored in Supabase; no shared asset library, asset provenance database, image-generation API, approval queue, social connection, publishing or analytics is active.
 - [ ] No external service credentials, paid credits, subscriptions, or advertising spend have been added.
 
+
+
+## AI agent toolkit decision — 8 December 2026
+
+- [x] Reviewed the 20-repository AI-agent article and checked current official documentation for the TypeScript Agents SDK, LangGraph, and n8n.
+- [x] Added the architecture decision at `docs/architecture/ai-agent-toolkit.md`.
+- [x] Selected the OpenAI Agents SDK for TypeScript as the proposed first agent runtime; MCP as the connector standard; n8n Community Edition as an optional internal automation layer.
+- [x] Reuse the existing ZEEMARK specialist role files and Media Agency domain package; do not duplicate role instructions or validation logic.
+- [x] Defined country isolation, least-privilege tools, audit logging, and human approval gates for supplier approvals, publishing, orders, payments, refunds, and payouts.
+- [x] Deferred overlapping frameworks and separate memory/vector systems to avoid unnecessary dependencies and costs.
+- [ ] No agent framework packages have been installed and no executable agent runtime has been deployed.
+- [ ] 9Router/provider compatibility, model/tool-call behavior, evaluation results, and operating costs must be tested before activation.
+- [ ] First implementation should be a read-only Supplier Research Assistant in a non-production/test context.
