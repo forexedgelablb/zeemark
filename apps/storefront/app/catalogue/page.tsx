@@ -8,6 +8,7 @@ import {
   formatMinorCurrency,
   type PublicCatalog,
   filterCatalogProducts,
+  selectEffectiveProductPrices,
 } from "@zeemarkt/catalog-data";
 import styles from "./page.module.css";
 
@@ -67,13 +68,10 @@ export default function CataloguePage() {
     };
   }, [client]);
 
-  const latestPrices = useMemo(() => {
-    const map = new Map<string, (typeof catalog.prices)[number]>();
-    for (const price of catalog.prices) {
-      if (!map.has(price.product_id)) map.set(price.product_id, price);
-    }
-    return map;
-  }, [catalog.prices]);
+  const latestPrices = useMemo(
+    () => selectEffectiveProductPrices(catalog.prices),
+    [catalog.prices],
+  );
 
   const filteredProducts = useMemo(
     () => filterCatalogProducts(catalog.products, catalog.categories, {
