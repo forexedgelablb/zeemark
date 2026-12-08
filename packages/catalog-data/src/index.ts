@@ -268,3 +268,12 @@ export type { BrowseCategory, BrowseProduct, CatalogueFilters } from "./catalogu
 
 export { selectEffectiveProductPrices } from "./effective-prices";
 export type { EffectivePriceCandidate } from "./effective-prices";
+
+export {
+  addCartSelection,
+  removeCartSelection,
+  sanitizeCartSelections,
+  setCartSelectionQuantity,
+  MAX_CART_QUANTITY_PER_PRODUCT,
+} from "./cart-selection";
+export type { CartSelection } from "./cart-selection";
