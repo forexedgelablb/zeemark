@@ -124,7 +124,7 @@ Agents may research, draft, generate previews, schedule proposals and analyze re
 
 ## Current implementation snapshot — 8 December 2026
 
-The first internal creative workflow is now available at `/admin/media/`:
+The first internal creative workflow is now available at `/admin/media.html` on the static storefront:
 
 - Staff-only access uses the existing ZEEMARK Supabase authentication flow.
 - Staff can enter a product name, category, verified product facts, objective, channel, format, tone, language, approved price/offer and call to action.
