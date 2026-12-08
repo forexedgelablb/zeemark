@@ -6,6 +6,9 @@ import {
   buildCampaignDraft,
   type CampaignBriefInput,
   type CampaignDraft,
+  toMediaCampaignRow,
+  fromMediaCampaignRow,
+  type SavedMediaCampaignRow,
 } from "@zeemarkt/media-agency";
 import styles from "./page.module.css";
 
@@ -16,6 +19,17 @@ type SavedDraft = {
   input: CampaignBriefInput;
   draft: CampaignDraft;
 };
+
+async function fetchSavedDrafts(supabase: ReturnType<typeof createZeemarktCatalogClient>) {
+  const { data, error } = await supabase
+    .from("media_campaigns")
+    .select("id,created_at,name,product_reference,objective,audience,offer,channels,creative_direction")
+    .eq("country_code", countryCode)
+    .order("created_at", { ascending: false })
+    .limit(30);
+  if (error) throw error;
+  return ((data ?? []) as SavedMediaCampaignRow[]).map(fromMediaCampaignRow);
+}
 
 const countryCode = process.env.NEXT_PUBLIC_ZEEMARKT_COUNTRY === "EG" ? "EG" : "LB";
 
@@ -70,13 +84,10 @@ export default function MediaAgencyPage() {
         setState("error");
         return;
       }
-      const userStorageKey = `zeemark-media-agency-drafts-${countryCode}-${sessionUserId}`;
-      setStorageKey(userStorageKey);
       try {
-        const stored = window.localStorage.getItem(userStorageKey);
-        setSavedDrafts(stored ? JSON.parse(stored) as SavedDraft[] : []);
+        setSavedDrafts(await fetchSavedDrafts(supabase));
       } catch {
-        setMessage("Local drafts could not be read in this browser. You can still create and copy a new brief.");
+        setMessage("Your staff session is valid, but saved campaigns could not be loaded. Refresh to retry.");
       }
       setState("ready");
     });
@@ -99,23 +110,23 @@ export default function MediaAgencyPage() {
     }
   }
 
-  function handleSaveDraft() {
-    if (!draft || !storageKey) return;
-    const record: SavedDraft = {
-      id: `draft-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-      input: brief,
-      draft,
-    };
-    const next = [record, ...savedDrafts].slice(0, 30);
-    if (!storageKey) return;
-    try {
-      window.localStorage.setItem(storageKey, JSON.stringify(next));
-      setSavedDrafts(next);
-      setMessage("Draft saved in this browser only. It has not been uploaded to ZEEMARK.");
-    } catch {
-      setMessage("This browser could not save the draft. Copy the brief before leaving this page.");
+  async function handleSaveDraft() {
+    if (!draft || !client) return;
+    setBusy(true);
+    setMessage("");
+    const { error } = await client.from("media_campaigns").insert(toMediaCampaignRow(brief, draft, countryCode));
+    if (error) {
+      setMessage("The campaign could not be saved to ZEEMARK. Check staff access and try again.");
+      setBusy(false);
+      return;
     }
+    try {
+      setSavedDrafts(await fetchSavedDrafts(client));
+      setMessage("Campaign draft saved to the ZEEMARK database.");
+    } catch {
+      setMessage("Campaign saved to ZEEMARK, but the saved list could not refresh. Reload the page.");
+    }
+    setBusy(false);
   }
 
   async function handleCopy(value: string, label: string) {
@@ -131,12 +142,6 @@ export default function MediaAgencyPage() {
     setBrief(record.input);
     setDraft(record.draft);
     setMessage("Saved browser draft loaded.");
-  }
-
-  function deleteDraft(id: string) {
-    const next = savedDrafts.filter((item) => item.id !== id);
-    setSavedDrafts(next);
-    window.localStorage.setItem(storageKey, JSON.stringify(next));
   }
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
@@ -159,13 +164,10 @@ export default function MediaAgencyPage() {
       setBusy(false);
       return;
     }
-    const userStorageKey = `zeemark-media-agency-drafts-${countryCode}-${signedInUserId}`;
-    setStorageKey(userStorageKey);
     try {
-      const stored = window.localStorage.getItem(userStorageKey);
-      setSavedDrafts(stored ? JSON.parse(stored) as SavedDraft[] : []);
+      setSavedDrafts(await fetchSavedDrafts(client));
     } catch {
-      setSavedDrafts([]);
+      setMessage("Signed in, but saved campaigns could not be loaded. Refresh to retry.");
     }
     setState("ready");
     setBusy(false);
@@ -176,7 +178,6 @@ export default function MediaAgencyPage() {
     await client.auth.signOut();
     setDraft(null);
     setSavedDrafts([]);
-    setStorageKey("");
     setPassword("");
     setState("login");
   }
@@ -214,7 +215,7 @@ export default function MediaAgencyPage() {
 
         {state === "ready" && (
           <>
-            <div className={styles.disclaimer}><strong>Draft-only mode</strong><span>Use only product facts already checked by ZEEMARK staff. Drafts are stored in this browser, not in the shared ZEEMARK database.</span></div>
+            <div className={styles.disclaimer}><strong>Draft-only mode</strong><span>Use only product facts already checked by ZEEMARK staff. Campaign drafts are saved in the ZEEMARK database and restricted by staff role and country.</span></div>
             <div className={styles.workspace}>
               <form className={styles.formCard} onSubmit={handleGenerate}>
                 <div className={styles.sectionHead}><div><p className={styles.eyebrow}>STEP 01</p><h2>Campaign brief</h2></div><span>Product-led creative</span></div>
@@ -250,18 +251,18 @@ export default function MediaAgencyPage() {
                     <label>AI visual prompt</label><pre>{draft.creativePrompt}</pre>
                     <button className={styles.secondaryButton} onClick={() => handleCopy(draft.creativePrompt, "Visual prompt")}>Copy visual prompt</button>
                     <div className={styles.checklist}><h4>Before approval</h4>{draft.reviewChecklist.map((item) => <p key={item}>□ {item}</p>)}</div>
-                    <button className={styles.primaryButton} onClick={handleSaveDraft}>Save draft in this browser</button>
+                    <button className={styles.primaryButton} onClick={handleSaveDraft} disabled={busy}>{busy ? "Saving…" : "Save draft to ZEEMARK"}</button>
                   </>
                 )}
               </section>
             </div>
 
             <section className={styles.savedCard}>
-              <div className={styles.sectionHead}><div><p className={styles.eyebrow}>LOCAL WORKSPACE</p><h2>Saved drafts</h2></div><span>{savedDrafts.length} / 30</span></div>
-              {savedDrafts.length === 0 ? <p className={styles.empty}>No local drafts saved yet.</p> : savedDrafts.map((record) => (
+              <div className={styles.sectionHead}><div><p className={styles.eyebrow}>ZEEMARK DATABASE</p><h2>Saved drafts</h2></div><span>{savedDrafts.length} latest</span></div>
+              {savedDrafts.length === 0 ? <p className={styles.empty}>No saved campaign drafts yet.</p> : savedDrafts.map((record) => (
                 <div className={styles.savedRow} key={record.id}>
                   <div><strong>{record.draft.title}</strong><small>{new Date(record.createdAt).toLocaleString()} · {record.input.channel} · {record.input.format}</small></div>
-                  <div><button className={styles.secondaryButton} onClick={() => loadDraft(record)}>Open</button><button className={styles.deleteButton} onClick={() => deleteDraft(record.id)}>Delete</button></div>
+                  <div><button className={styles.secondaryButton} onClick={() => loadDraft(record)}>Open</button></div>
                 </div>
               ))}
             </section>
