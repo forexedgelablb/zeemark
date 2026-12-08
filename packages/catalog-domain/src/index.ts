@@ -163,22 +163,22 @@ export function createCatalogProduct(input: CatalogProductInput): CatalogProduct
     throw new Error("Invalid product review status");
   }
 
-  const availabilities: SupplierAvailability[] = ["in_stock", "out_of_stock", "unknown"];
-  if (!availabilities.includes(input.availability)) {
+  const availability: SupplierAvailability[] = ["in_stock", "out_of_stock", "unknown"];
+  if (!availability.includes(input.availability)) {
     throw new Error("Invalid supplier availability");
   }
 
   return {
     ...input,
+    id: input.id.trim(),
+    supplierId: input.supplierId.trim(),
+    supplierProductId: input.supplierProductId.trim(),
     title: input.title.trim(),
     description: input.description?.trim() ?? "",
     categoryPath: input.categoryPath.map((part) => part.trim()),
   };
 }
 
-/**
- * Returns only products approved for publication and confirmed in stock.
- */
-export function isPublishableProduct(product: CatalogProduct): boolean {
+export function canPublishProduct(product: CatalogProduct): boolean {
   return product.reviewStatus === "approved" && product.availability === "in_stock";
 }
