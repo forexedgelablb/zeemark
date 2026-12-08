@@ -68,10 +68,10 @@ const toneLabels: Record<CampaignTone, string> = {
   direct: "clear and direct",
 };
 
-const discountClaimPattern = /\\b(discount|off|save|sale|خفض|خصم|تخفيض|وفر)\\b|%/i;
+const discountClaimPattern = /\b(discount|off|save|sale|خفض|خصم|تخفيض|وفر)\b|%/i;
 
 function clean(value: string): string {
-  return value.trim().replace(/\\s+/g, " ");
+  return value.trim().replace(/\s+/g, " ");
 }
 
 export function buildCampaignDraft(input: CampaignBriefInput): CampaignDraft {
@@ -93,36 +93,36 @@ export function buildCampaignDraft(input: CampaignBriefInput): CampaignDraft {
     throw new Error("A Hot Deal requires a verified price or discount");
   }
 
-  const title = `${productName} — ${objectiveLabels[input.objective]}`;
+  const title = \`\${productName} — \${objectiveLabels[input.objective]}\`;
   const productLine = input.language === "ar"
-    ? `اكتشف ${productName}. ${verifiedFacts}.`
-    : `Discover ${productName}. ${verifiedFacts}.`;
+    ? \`اكتشف \${productName}. \${verifiedFacts}.\`
+    : \`Discover \${productName}. \${verifiedFacts}.\`;
   const priceLine = price
-    ? input.language === "ar" ? `السعر: ${price}.` : `Price: ${price}.`
+    ? input.language === "ar" ? \`السعر: \${price}.\` : \`Price: \${price}.\`
     : "";
   const discountLine = discount
-    ? input.language === "ar" ? `العرض المؤكد: ${discount}.` : `Verified offer: ${discount}.`
+    ? input.language === "ar" ? \`العرض المؤكد: \${discount}.\` : \`Verified offer: \${discount}.\`
     : "";
-  const ctaLine = input.language === "ar" ? `تسوق الآن: ${callToAction}` : callToAction;
-  const caption = [productLine, priceLine, discountLine, ctaLine].filter(Boolean).join("\\n\\n");
+  const ctaLine = input.language === "ar" ? \`تسوق الآن: \${callToAction}\` : callToAction;
+  const caption = [productLine, priceLine, discountLine, ctaLine].filter(Boolean).join("\n\n");
 
   const creativePrompt = [
-    `Create a ${formatLabels[input.format]} for ${channelLabels[input.channel]}.`,
-    `Campaign objective: ${objectiveLabels[input.objective]}.`,
-    `Product: ${productName}.`,
-    `Category: ${category}.`,
-    `Verified product facts (use exactly; do not add claims): ${verifiedFacts}.`,
-    `Visual tone: ${toneLabels[input.tone]}.`,
-    `Canvas ratio: ${aspectRatios[input.format]}.`,
-    price ? `Verified price to display exactly: ${price}.` : "Do not add a price.",
-    discount ? `Verified offer to display exactly: ${discount}.` : "Do not add a discount, sale badge, crossed-out price, or urgency claim.",
+    \`Create a \${formatLabels[input.format]} for \${channelLabels[input.channel]}.\`,
+    \`Campaign objective: \${objectiveLabels[input.objective]}.\`,
+    \`Product: \${productName}.\`,
+    \`Category: \${category}.\`,
+    \`Verified product facts (use exactly; do not add claims): \${verifiedFacts}.\`,
+    \`Visual tone: \${toneLabels[input.tone]}.\`,
+    \`Canvas ratio: \${aspectRatios[input.format]}.\`,
+    price ? \`Verified price to display exactly: \${price}.\` : "Do not add a price.",
+    discount ? \`Verified offer to display exactly: \${discount}.\` : "Do not add a discount, sale badge, crossed-out price, or urgency claim.",
     "Use only approved ZEEMARK product imagery as the product reference.",
     "Do not alter the product shape, material, color, dimensions, logo, packaging, or included accessories.",
     "Do not invent stock levels, delivery promises, certifications, reviews, guarantees, or product benefits.",
     "Keep all generated decorative elements separate from the actual product.",
     "Leave clear safe areas for the approved ZEEMARK logo and reviewed text overlays.",
     "Create a preview only. Do not publish, schedule, or spend advertising budget."
-  ].join("\\n");
+  ].join("\n");
 
   return {
     title,
