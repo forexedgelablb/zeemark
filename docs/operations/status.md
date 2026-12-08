@@ -315,3 +315,13 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] GitHub Actions passed typecheck, tests and application build for merge commit `127b562f4c4567cc87e7d6f82471ca5111600764`.
 - [x] Render deployment for the cart commit reached `live`; TinyFish browser verification confirmed `/cart` loads its empty-cart state without errors and `/catalogue` shows a working `Cart (0)` link. No products are published yet, so add-to-cart could not be exercised with a real product.
 - [ ] No server-side order request is enabled; the cart does not reserve stock, collect personal/payment details, create orders or initiate payment.
+
+
+## Jewelry supplier desk screening — 9 December 2026
+
+- [x] Rechecked official NihaoJewelry FAQ, business model, after-sales and IP policy pages.
+- [x] Rechecked JewelryBund dropship membership, shipping and returns pages.
+- [x] Screened two Alibaba seller profiles/catalogues: Yiwu Gaovo Jewelry Co., Ltd. and Dongguan Cherry Stainless Steel Jewelry Co., Ltd.
+- [x] Recorded current MOQ, published price examples, dropship fee/payment model, return windows, shipping claims and missing evidence in `docs/suppliers/china-marketplace-shortlist.md`.
+- [ ] No candidate is approved; no seller was contacted and no sample, membership or order was purchased.
+- [ ] Lebanon delivery quotes, beneficiary/payment terms, independent identity verification, product testing, content rights and post-COD supplier settlement remain unconfirmed.
