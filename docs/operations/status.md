@@ -256,3 +256,16 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [ ] Customer cart, checkout, customer accounts, order lifecycle, payment collection, refunds and supplier settlement are not live.
 - [ ] Staff provisioning and authenticated staff workflow testing remain blocked; no trusted Lebanon staff account has been created or invited in this work session.
 - [ ] No supplier has been contacted, sampled, independently verified or approved; no customer funds or supplier payments are active.
+
+## Media Agency first creative workflow — 8 December 2026
+
+- [x] Added the `@zeemarkt/media-agency` domain package with campaign brief generation and Vitest acceptance tests.
+- [x] Added staff-only route `/admin/media/` and linked it from the operations console.
+- [x] Added English/Arabic caption drafts, platform format/aspect-ratio presets, product-faithful visual prompts and pre-approval checklist.
+- [x] Draft validation requires verified product facts and prevents unsupported discount language; Hot Deal drafts require a supplied verified price or discount.
+- [x] Browser-local drafts are scoped by country and authenticated staff user.
+- [x] Added `docs/architecture/media-agency-toolbox.md` assessing EGYMOD3 creative references and the Pippit AI free tier; no third-party service was integrated or purchased.
+- [ ] Run CI for the Media Agency implementation and verify the deployed route in a browser.
+- [ ] Drafts are not yet stored in Supabase; no shared asset library, asset provenance database, image-generation API, approval queue, social connection, publishing or analytics is active.
+- [ ] No external service credentials, paid credits, subscriptions, or advertising spend have been added.
+
