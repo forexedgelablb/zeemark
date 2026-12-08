@@ -19,7 +19,7 @@ Official references:
 - OpenAI Agents SDK guide: https://developers.openai.com/api/docs/guides/agents/sdk
 - MCP reference servers: https://github.com/modelcontextprotocol/servers
 - n8n: https://github.com/n8n-io/n8n
-- n8n self-hosting and licensing: https://docs.n8n.io/sustainable-use-license/
+- n8n self-hosting and licensing: https://support.n8n.io/article/can-i-use-your-license-for-my-use-case
 
 ## Why this stack
 
