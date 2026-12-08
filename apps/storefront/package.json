@@ -13,7 +13,8 @@
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "serve": "14.2.4"
+    "serve": "14.2.4",
+    "@zeemarkt/media-agency": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
