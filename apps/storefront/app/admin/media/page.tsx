@@ -62,6 +62,7 @@ export default function MediaAgencyPage() {
         setState("login");
         return;
       }
+      const sessionUserId = data.session.user.id;
       const { error: staffError } = await supabase.functions.invoke("staff-product-costs", { method: "POST" });
       if (!active) return;
       if (staffError) {
@@ -69,7 +70,7 @@ export default function MediaAgencyPage() {
         setState("error");
         return;
       }
-      const userStorageKey = `zeemark-media-agency-drafts-${countryCode}-${data.session.user.id}`;
+      const userStorageKey = `zeemark-media-agency-drafts-${countryCode}-${sessionUserId}`;
       setStorageKey(userStorageKey);
       try {
         const stored = window.localStorage.getItem(userStorageKey);
@@ -150,6 +151,7 @@ export default function MediaAgencyPage() {
       setBusy(false);
       return;
     }
+    const signedInUserId = data.user.id;
     const { error: staffError } = await client.functions.invoke("staff-product-costs", { method: "POST" });
     if (staffError) {
       setMessage("Your session does not have ZEEMARK staff access, or the staff service is temporarily unavailable.");
@@ -157,7 +159,7 @@ export default function MediaAgencyPage() {
       setBusy(false);
       return;
     }
-    const userStorageKey = `zeemark-media-agency-drafts-${countryCode}-${data.user.id}`;
+    const userStorageKey = `zeemark-media-agency-drafts-${countryCode}-${signedInUserId}`;
     setStorageKey(userStorageKey);
     try {
       const stored = window.localStorage.getItem(userStorageKey);
