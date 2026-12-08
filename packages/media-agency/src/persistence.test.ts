@@ -24,7 +24,7 @@ describe("media campaign persistence", () => {
     expect(row.product_reference).toBe(input.productName);
     expect(row.channels).toEqual(["instagram"]);
     expect(row.creative_direction).toContain('"verifiedFacts":"316L stainless steel; 45 cm chain"');
-    expect(row.creative_direction).toContain(draft.creativePrompt);
+    expect(JSON.parse(row.creative_direction).draft.creativePrompt).toBe(draft.creativePrompt);
   });
 
   it("restores the saved brief and generated output from a database record", () => {
