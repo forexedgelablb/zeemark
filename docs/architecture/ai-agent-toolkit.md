@@ -1,6 +1,6 @@
 # ZEEMARK AI Agent Toolkit — Integration Decision
 
-Last reviewed: 8 December 2026
+Last reviewed: 9 December 2026
 
 ## Decision
 
@@ -28,6 +28,28 @@ Official references:
 - n8n is useful for predictable triggers and integrations, but sensitive decisions remain in ZEEMARK application services.
 - Supabase already stores marketplace records. Adding Mem0, Graphiti, Cognee, or a second vector database now would add cost, privacy obligations, and operational complexity before a demonstrated need.
 - LangGraph is a credible alternative for durable graph workflows, but it overlaps with the orchestration role selected for the first implementation. Re-evaluate only if durable resumable workflows become a proven requirement that the chosen runtime cannot meet cleanly.
+
+## 9Router and hosting compatibility
+
+The 9Router documentation describes an OpenAI-compatible Chat Completions endpoint at `/v1/chat/completions`. The TypeScript Agents SDK supports both Responses and Chat Completions transports; Chat Completions can be selected explicitly for compatible gateways.
+
+This establishes a plausible protocol path, **not a verified ZEEMARK integration**. Tool/function calling and structured output vary by upstream provider and model. The pilot evaluation must test the exact configured 9Router version and model with:
+- one non-streaming text request;
+- one function-tool call with a valid JSON argument payload;
+- one complete tool-call/result/final-answer cycle;
+- malformed tool arguments, provider timeout, quota exhaustion and fallback behavior;
+- actual cost/quota reporting and confirmation that no unexpected paid fallback is selected.
+
+Use a pinned model ID during evaluation. Do not use automatic combos or model fallback until every member has passed the same tests. Start with non-streaming calls to reduce transport complexity. Disable Agents SDK trace export unless a separately approved tracing destination is configured.
+
+**Network topology is a separate release gate.** The documented local 9Router URL (`http://localhost:20128/v1`) is reachable only from the machine running 9Router. A Supabase Edge Function or Render service cannot use that URL to reach an operator's PC. Do not expose the local router through an unauthenticated port forward. The hosted pilot needs either a private, authenticated HTTPS route to a managed gateway or a local agent worker that runs beside 9Router and uses a narrowly scoped authenticated Supabase session. No new Render service, paid gateway, tunnel, or public exposure is approved by this decision.
+
+The storefront currently uses Next.js static export (`output: "export"`), so the agent API must not be added as a Next.js route handler in that app. Use a separately reviewed server-side adapter (the existing Supabase Edge Function pattern is a candidate) or a local worker. Keep Render as the storefront host.
+
+References:
+- 9Router OpenAI-compatible integration: https://github.com/decolua/9router/blob/master/gitbook/content/en/integration/other-tools.md
+- Agents SDK model/provider configuration: https://openai.github.io/openai-agents-js/guides/models/
+- Example of model-specific tool-call compatibility issues in 9Router: https://github.com/decolua/9router/issues/4031
 
 ## ZEEMARK specialist agents
 
@@ -65,7 +87,7 @@ Agents must never receive Supabase service-role credentials, payment-provider se
 
 ## Country isolation
 
-Every task, tool call, record, log, and output must include an explicit `country_code` (`LB` or `EGY`). The tool server must bind the country to the authenticated staff session and reject a model-supplied country that conflicts with that session. Use separate country deployments, databases, credentials, and provider configurations as already specified in the architecture overview. Never let an agent select another country's credentials.
+Every task, tool call, record, log, and output must include an explicit `country_code` (`LB` or `EG`). The tool server must bind the country to the authenticated staff session and reject a model-supplied country that conflicts with that session. Use separate country deployments, databases, credentials, and provider configurations as already specified in the architecture overview. Never let an agent select another country's credentials.
 
 ## Proposed implementation sequence
 
