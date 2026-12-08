@@ -241,3 +241,11 @@
 }
 .categoryActive span { font-size: 13px; font-weight: 600; }
 .categoryActive small { color: #c6e5a4; letter-spacing: .02em; }
+
+
+.headerActions { display: flex; align-items: center; gap: 20px; }
+.cartLink { color: #142d3a; font-size: 10px; font-weight: 700; letter-spacing: .04em; }
+.addToCart { margin-top: 14px; min-height: 38px; padding: 0 15px; border: 0; background: #142d3a; color: #fff; font: inherit; font-size: 10px; cursor: pointer; }
+.addToCart:hover { background: #294b55; }
+.addToCart:focus-visible, .cartLink:focus-visible { outline: 2px solid #78915f; outline-offset: 3px; }
+@media (max-width: 700px) { .headerActions { gap: 12px; } }

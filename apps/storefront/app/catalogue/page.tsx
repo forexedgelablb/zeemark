@@ -9,6 +9,9 @@ import {
   type PublicCatalog,
   filterCatalogProducts,
   selectEffectiveProductPrices,
+  addCartSelection,
+  sanitizeCartSelections,
+  type CartSelection,
 } from "@zeemarkt/catalog-data";
 import styles from "./page.module.css";
 
@@ -26,6 +29,8 @@ export default function CataloguePage() {
   const [state, setState] = useState<LoadState>("loading");
   const [query, setQuery] = useState("");
   const [selectedCategorySlug, setSelectedCategorySlug] = useState("");
+  const [cartSelections, setCartSelections] = useState<CartSelection[]>([]);
+  const [cartReady, setCartReady] = useState(false);
 
   const client = useMemo(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -73,6 +78,34 @@ export default function CataloguePage() {
     [catalog.prices],
   );
 
+  const cartStorageKey = `zeemark-cart-${countryCode}`;
+
+  useEffect(() => {
+    if (state === "loading" || state === "error" || state === "configuration") return;
+    try {
+      const stored = window.localStorage.getItem(cartStorageKey);
+      const parsed: unknown = stored ? JSON.parse(stored) : [];
+      setCartSelections(sanitizeCartSelections(
+        parsed,
+        catalog.products.map((product) => product.id),
+      ));
+    } catch {
+      setCartSelections([]);
+    }
+    setCartReady(true);
+  }, [catalog.products, cartStorageKey, state]);
+
+  useEffect(() => {
+    if (!cartReady) return;
+    try {
+      window.localStorage.setItem(cartStorageKey, JSON.stringify(cartSelections));
+    } catch {
+      // The cart remains available in memory when browser storage is unavailable.
+    }
+  }, [cartReady, cartSelections, cartStorageKey]);
+
+  const cartCount = cartSelections.reduce((total, item) => total + item.quantity, 0);
+
   const filteredProducts = useMemo(
     () => filterCatalogProducts(catalog.products, catalog.categories, {
       query,
@@ -89,7 +122,10 @@ export default function CataloguePage() {
           <span>ZEEMARK</span>
         </Link>
         <span className={styles.market}>LEBANON MARKETPLACE</span>
-        <Link href="/" className={styles.back}>Back to home ↗</Link>
+        <nav className={styles.headerActions} aria-label="Store navigation">
+          <Link href="/cart" className={styles.cartLink}>Cart ({cartCount})</Link>
+          <Link href="/" className={styles.back}>Back to home ↗</Link>
+        </nav>
       </header>
 
       <section className={styles.intro}>
@@ -212,6 +248,15 @@ export default function CataloguePage() {
                       <strong>
                         {formatMinorCurrency(price.customer_price_minor, price.currency, "en-LB")}
                       </strong>
+                    )}
+                    {price && (
+                      <button
+                        type="button"
+                        className={styles.addToCart}
+                        onClick={() => setCartSelections((current) => addCartSelection(current, product.id))}
+                      >
+                        Add to cart
+                      </button>
                     )}
                   </div>
                 </article>
