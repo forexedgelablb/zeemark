@@ -38,17 +38,25 @@ describe("read-only agent tool authorization", () => {
     ).toEqual({ allowed: false, reason: "actor_mismatch" });
   });
 
-  it("rejects scopes that are not granted to the authenticated session", () => {
+  it("rejects unsupported scopes and supported scopes that were not granted", () => {
     expect(
       authorizeAgentToolCall(lebanonSession, {
         actorId: "staff-operator-1",
         countryCode: "LB",
         scope: "catalog.private.costs.read",
       }),
+    ).toEqual({ allowed: false, reason: "scope_not_supported" });
+
+    expect(
+      authorizeAgentToolCall(lebanonSession, {
+        actorId: "staff-operator-1",
+        countryCode: "LB",
+        scope: "country.config.read",
+      }),
     ).toEqual({ allowed: false, reason: "scope_not_granted" });
   });
 
-  it("rejects unknown and mutation scopes even if a caller forges the session at runtime", () => {
+  it("rejects a forged session containing mutation scopes", () => {
     const forgedSession = {
       ...lebanonSession,
       allowedScopes: ["supplier.approve", "payment.refund", "supplier.research.read"],
@@ -60,7 +68,7 @@ describe("read-only agent tool authorization", () => {
         countryCode: "LB",
         scope: "supplier.approve",
       }),
-    ).toEqual({ allowed: false, reason: "scope_not_supported" });
+    ).toEqual({ allowed: false, reason: "invalid_session" });
 
     expect(
       authorizeAgentToolCall(forgedSession, {
@@ -68,7 +76,7 @@ describe("read-only agent tool authorization", () => {
         countryCode: "LB",
         scope: "supplier.research.read",
       }),
-    ).toEqual({ allowed: true });
+    ).toEqual({ allowed: false, reason: "invalid_session" });
   });
 
   it("rejects malformed country and actor context", () => {
