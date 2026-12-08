@@ -13,13 +13,6 @@ import {
 import styles from "./page.module.css";
 
 type PageState = "loading" | "configuration" | "login" | "ready" | "error";
-type SavedDraft = {
-  id: string;
-  createdAt: string;
-  input: CampaignBriefInput;
-  draft: CampaignDraft;
-};
-
 async function fetchSavedDrafts(supabase: ReturnType<typeof createZeemarktCatalogClient>) {
   const { data, error } = await supabase
     .from("media_campaigns")
@@ -56,8 +49,7 @@ export default function MediaAgencyPage() {
   const [message, setMessage] = useState("");
   const [brief, setBrief] = useState<CampaignBriefInput>(initialBrief);
   const [draft, setDraft] = useState<CampaignDraft | null>(null);
-  const [savedDrafts, setSavedDrafts] = useState<SavedDraft[]>([]);
-  const [storageKey, setStorageKey] = useState("");
+  const [savedDrafts, setSavedDrafts] = useState<Awaited<ReturnType<typeof fetchSavedDrafts>>>([]);
 
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -76,7 +68,6 @@ export default function MediaAgencyPage() {
         setState("login");
         return;
       }
-      const sessionUserId = data.session.user.id;
       const { error: staffError } = await supabase.functions.invoke("staff-product-costs", { method: "POST" });
       if (!active) return;
       if (staffError) {
@@ -138,10 +129,10 @@ export default function MediaAgencyPage() {
     }
   }
 
-  function loadDraft(record: SavedDraft) {
+  function loadDraft(record: Awaited<ReturnType<typeof fetchSavedDrafts>>[number]) {
     setBrief(record.input);
     setDraft(record.draft);
-    setMessage("Saved browser draft loaded.");
+    setMessage("Saved ZEEMARK campaign draft loaded.");
   }
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
@@ -156,7 +147,6 @@ export default function MediaAgencyPage() {
       setBusy(false);
       return;
     }
-    const signedInUserId = data.user.id;
     const { error: staffError } = await client.functions.invoke("staff-product-costs", { method: "POST" });
     if (staffError) {
       setMessage("Your session does not have ZEEMARK staff access, or the staff service is temporarily unavailable.");
