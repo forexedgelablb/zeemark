@@ -137,10 +137,12 @@ using approved ZEEMARK templates.
 - [x] Inspect the existing ZEEMARK repository, technology stack, specialist role specifications, and Media Agency specification.
 - [x] Add root-level Claude Code project instructions in `CLAUDE.md`.
 - [x] Document the three-resource integration and their boundaries.
-- [ ] Run repository CI after the documentation changes are committed.
+- [x] Run repository CI after the initial toolchain documentation commit; typecheck, tests and application build passed.
+- [x] Add the EGYMOD3 free-tools article and AI marketing workflow as research references; evaluate Pippit AI as a manual free-tier candidate only.
 - [ ] Install/configure Claude Code on the owner's development machine, only after confirming the target machine and account.
 - [ ] Evaluate individual community mods against a ZEEMARK-specific need; install none by default.
-- [ ] Extend Media Agency with prompt templates, asset provenance, rights review, and human approval workflow.
+- [x] Deliver the first staff-only Media Agency brief/prompt builder with product-fidelity and no-unapproved-publish/spend guardrails.
+- [ ] Add database-backed campaign records, asset provenance, rights review, and a shared human approval workflow.
 - [ ] Select and approve a real image-generation provider before implementing a server-side adapter.
 - [ ] Keep 9Router-backed production agent orchestration as a separate implementation track from the developer-side Claude Code tool.
 
