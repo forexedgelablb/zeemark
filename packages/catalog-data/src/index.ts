@@ -265,3 +265,6 @@ export async function reviewProduct(
 
 export { filterCatalogProducts } from "./catalogue-browse";
 export type { BrowseCategory, BrowseProduct, CatalogueFilters } from "./catalogue-browse";
+
+export { selectEffectiveProductPrices } from "./effective-prices";
+export type { EffectivePriceCandidate } from "./effective-prices";
