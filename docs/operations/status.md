@@ -313,5 +313,5 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] Cart displays per-currency subtotals and explains that it is non-binding.
 - [x] Added unit tests for add, increment, quantity caps, remove, malformed/stale selections and immutability.
 - [x] GitHub Actions passed typecheck, tests and application build for merge commit `127b562f4c4567cc87e7d6f82471ca5111600764`.
-- [ ] Render deployment and live browser verification of `/cart` remain to be checked.
+- [x] Render deployment for the cart commit reached `live`; TinyFish browser verification confirmed `/cart` loads its empty-cart state without errors and `/catalogue` shows a working `Cart (0)` link. No products are published yet, so add-to-cart could not be exercised with a real product.
 - [ ] No server-side order request is enabled; the cart does not reserve stock, collect personal/payment details, create orders or initiate payment.
