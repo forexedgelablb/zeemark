@@ -171,3 +171,64 @@ None of these channels is currently verified to let ZEEMARK receive a customer o
 - [SHEIN U.S. Terms](https://us.shein.com/Terms-and-Conditions-a-399.html), [SHEIN Marketplace seller requirements](https://seller-us.shein.com/get-started-shein-marketplace) — restrictions on commercial use and distinct seller marketplace model.
 
 **Status:** desk research shortlist completed; no supplier has been contacted, sampled, independently verified, approved, or added to the live ZEEMARK supplier table. Next step is seller-level screening and comparable written quotes for Lebanon.
+
+
+## Seller-level jewelry desk screen update — 9 December 2026
+
+This update checks supplier/platform pages and selected Alibaba seller listings. It is desk research only: no seller was contacted, no account was created, no sample was ordered, and no supplier was approved.
+
+### NihaoJewelry — keep as a small-lot discovery candidate; not zero-upfront qualified
+
+Primary sources: [FAQ](https://www.nihaojewelry.com/faqs), [About](https://www.nihaojewelry.com/about-us), [After-sales](https://www.nihaojewelry.com/after-sales), [IP policy](https://www.nihaojewelry.com/intellectual-property-rights).
+
+- Current FAQ says one-piece ordering is available on eligible listings, mixed styles can be combined, and custom orders may have separate requirements.
+- About page says it supports e-commerce sellers and dropshippers, offers consolidated shipping and custom sourcing/packaging. This is not written confirmation of a specific ZEEMARK direct-to-customer route.
+- Payment methods are displayed at checkout based on destination and order. The destination-specific estimate must be checked before payment; duties-included coverage applies only where the chosen service is explicitly labeled as such.
+- Cancellation terms are restrictive: pending-payment orders can be cancelled with an advisor; confirmed/processing orders have a six-hour no-fee window, a 15% service charge for cancellations from 6–72 hours, and no refund after 72 hours.
+- After-sales claims must be filed through the account ticket system within three working days; the page states a response within 48 working hours and closure if the customer does not reply within seven days.
+- The IP policy explains how rights holders report infringement; it does not by itself grant ZEEMARK permission to reuse product images. Obtain written product-image/resale permission for each SKU or use independently created assets.
+- **Unverified:** Lebanon-specific landed shipping quote, customs/importer responsibility, neutral packaging for a ZEEMARK customer address, supplier credit/post-COD settlement, exact SKU stock, and product-image licence.
+
+**ZEEMARK decision:** retain for further investigation only. One-piece and mixed-order terms are promising, but customer payment is required at checkout and neither supplier credit nor Lebanon delivery terms are established. The short after-sales reporting window is an operational risk.
+
+### JewelryBund — explicit dropship workflow, but fails the current zero-spend rule
+
+Primary sources: [Dropship membership](https://www.jewelrybund.com/21626-jewelrybund-dropship-membership.html), [Shipping](https://www.jewelrybund.com/content/4-shipping), [Returns](https://www.jewelrybund.com/content/7-return-policy).
+
+- Dropshipping requires a **one-time USD 99.99 membership**, described as lifetime access with no renewal; the membership is non-refundable once initiated.
+- After membership, ZEEMARK would still place and pay each wholesale order. JewelryBund says it ships directly to the customer without its branding, invoice or price information.
+- Paid members are expressly permitted to use JewelryBund product photos on their own stores. This is clearer than an ordinary marketplace listing, but the permission is conditional on purchasing the membership.
+- Published shipping terms say 200+ countries, with typical charges of USD 10–15 for the first 0.5 kg and roughly USD 6–10 for each additional 0.5 kg. The site does not provide a confirmed Lebanon quote in the checked page. It says the recipient bears local customs/tax, requires a physical address and adult signature, and gives 3–8 days for major destinations.
+- Returns are described as available within 31 days, but defective/damaged items must be reported with photo evidence within three business days. Non-defective return shipping is paid by the buyer. Cancellation within 10 hours is allowed; later cancellation incurs a 30% handling deduction.
+- **Unverified:** Lebanon-specific checkout availability/price, local customs and courier handling, supplier credit or post-COD payment, and product-level material/testing evidence.
+
+**ZEEMARK decision:** reject for the initial zero-spend pilot unless the membership is waived and per-order payment is deferred in writing. It is a paid no-inventory dropship service, not a no-cash or post-COD supplier arrangement.
+
+### Alibaba seller candidate — Yiwu Gaovo Jewelry Co., Ltd. — conditional research lead only
+
+Primary sources: [Alibaba seller profile](https://gaovo.en.alibaba.com/), [seller catalogue](https://gaovo.en.alibaba.com/productlist.html), [sample one-piece ring listing](https://www.alibaba.com/product-detail/Gaovo-Fashion-New-Style-Stainless-Steel_1601952119762.html).
+
+- The checked listing shows a stainless-steel, 18K-gold-plated zircon adjustable ring at USD 1.84 for 1–198 pieces, USD 1.75 for 199–998, and USD 1.58 at 999+; the listing identifies a one-piece selling unit and a seven-day lead time for 1–500 pieces.
+- The listing also displays an Alibaba dropship option and Alibaba order-protection language. Protection is conditional on placing and paying for an eligible order through Alibaba; it does not establish supplier credit or pay-after-COD terms.
+- The listing's key attributes state certificate type: none. Do not repeat claims such as “tarnish free” or “hypoallergenic” without independent material/plating and skin-contact evidence.
+- The seller profile shows one year on Alibaba, USD 20K–50K online revenue, response time under two hours and a displayed 100% on-time dispatch rate. The selected listing has no reviews. These are platform-displayed claims, not independent verification.
+- **Unverified:** actual manufacturer identity and factory audit, Lebanon shipping, final landed cost, product test reports, image/resale permission, return handling and any deferred payment terms.
+
+**ZEEMARK decision:** retain as a conditional one-piece sample candidate only. It is closer to the desired low-MOQ model than the larger manufacturers, but the short platform history, no reviews, absent certificate and missing Lebanon/payment terms prevent qualification.
+
+### Alibaba seller candidate — Dongguan Cherry Stainless Steel Jewelry Co., Ltd. — later-stage wholesale lead
+
+Primary sources: [Alibaba seller profile](https://cherry97.en.alibaba.com/), [seller catalogue](https://cherry97.en.alibaba.com/productlist.html).
+
+- Alibaba labels the seller a custom manufacturer and displays about ten years in industry, a 4.7 rating, USD 500K–1M online revenue and nine years exporting. Its profile shows one production line and one QA/QC inspector.
+- The checked catalogue examples commonly show MOQs of 50–100 pieces, including 50-pair and 100-piece listings. This is not aligned with a one-piece pilot.
+- **Unverified:** current single-piece stock SKUs, direct-to-customer dropshipping, Lebanon shipping, landed cost, material test evidence, content rights, returns and post-COD payment.
+
+**ZEEMARK decision:** hold for later negotiated wholesale/OEM work. Do not treat the seller's platform rating or profile metrics as proof of product quality, delivery to Lebanon or supplier credit.
+
+### Cross-candidate launch decision
+
+- No candidate above is approved. No one has confirmed a supplier-funded or post-COD settlement arrangement.
+- Do not copy supplier photos or material/quality claims into ZEEMARK listings until the relevant licence and SKU-level evidence are documented.
+- Before any sample or paid order, obtain the exact contracting legal entity, beneficiary bank name, SKU/specification, written Lebanon delivery quote, tracking method, customs responsibility, returns/defect terms, payment timing and content rights.
+- The current zero-spend rule remains decisive: paid memberships, supplier prepayment, sample purchases and other spend require explicit founder approval.
