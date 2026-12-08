@@ -122,6 +122,18 @@ Agents may research, draft, generate previews, schedule proposals and analyze re
 - Provider failure does not lose briefs or approved assets; manual/template fallback remains available.
 - Typecheck, unit tests, security checks and live route verification pass before release.
 
+## Current implementation snapshot — 8 December 2026
+
+The first internal creative workflow is now available at `/admin/media/`:
+
+- Staff-only access uses the existing ZEEMARK Supabase authentication flow.
+- Staff can enter a product name, category, verified product facts, objective, channel, format, tone, language, approved price/offer and call to action.
+- A tested domain helper produces a channel-sized campaign draft, caption and product-faithful AI visual prompt.
+- The prompt prohibits invented product claims, unsupported prices/discounts, altered product attributes and unapproved publishing/spend.
+- Drafts can be copied and saved in the current staff member's browser, scoped by country and authenticated user.
+
+This is a first vertical slice, not the full Media Agency. Drafts are browser-local and are not synchronized to Supabase; catalogue product auto-selection, image upload/storage, generated asset tracking, approval records, AI provider adapters, social publishing and analytics are not yet implemented. See `docs/architecture/media-agency-toolbox.md` for the external creative-tool assessment.
+
 ## Explicit non-claims
 
 This specification does not mean AI agents, image/video generation APIs, social integrations, or automatic publishing are currently active. No paid provider, API key, advertising budget or external client commitment is authorized by this document.
