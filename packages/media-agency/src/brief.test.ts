@@ -20,7 +20,7 @@ describe("buildCampaignDraft", () => {
     const draft = buildCampaignDraft(validInput);
     expect(draft.title).toContain("Stainless steel necklace");
     expect(draft.creativePrompt).toContain("316L stainless steel; 45 cm chain");
-    expect(draft.creativePrompt).toContain("Instagram Story");
+    expect(draft.creativePrompt).toContain("Story for Instagram");
     expect(draft.creativePrompt).toContain("Do not alter the product");
     expect(draft.caption).toContain("15 USD");
   });
