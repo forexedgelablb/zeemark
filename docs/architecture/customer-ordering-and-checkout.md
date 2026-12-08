@@ -98,6 +98,7 @@ ZEEMARK PAY is not a licence to act as a payment service provider. It is the bra
 
 - The public catalogue is live, but no products or suppliers are approved/published.
 - Private order/payment/settlement/ledger database foundations exist.
-- Cart, customer checkout, customer order management, PSP integration and live payments are not implemented.
+- A country-scoped browser cart is implemented: it stores product IDs and quantities, reconciles against currently published products, and re-reads current effective prices. It is non-binding and does not reserve stock or create an order.
+- Customer details capture, server-side order creation, customer order management, PSP integration and live payments are not implemented.
 - No bank account is open, no PSP is selected/approved, and no supplier payment terms or delivery contract are confirmed.
 - No customer money is being accepted and no supplier payout is active.
