@@ -1,0 +1,47 @@
+.page { min-height: 100vh; background: #f5f6f1; color: #142d3a; }
+.header { height: 72px; padding: 0 6%; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e1e7df; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: #142d3a; font-size: 13px; font-weight: 800; letter-spacing: .15em; }
+.mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #142d3a; color: #c6e5a4; font: italic 20px Georgia,serif; }
+.headerLabel, .eyebrow { color: #78915f; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+.logout, .secondaryButton, .deleteButton { border: 1px solid #d4ddd0; background: transparent; padding: 9px 14px; color: #52646b; font-size: 11px; cursor: pointer; }
+.shell { width: min(1180px, 90%); margin: 0 auto; padding: 42px 0 100px; }
+.backLink { color: #657e50; font-size: 11px; font-weight: 700; text-decoration: none; }
+.heading { max-width: 760px; margin: 30px 0 34px; }
+.heading h1 { margin: 12px 0; font-size: clamp(38px, 5vw, 58px); letter-spacing: -.06em; line-height: 1.05; }
+.heading h1 em { font-family: Georgia,serif; font-weight: 500; }
+.heading > p:last-child { max-width: 680px; color: #718087; font-size: 12px; line-height: 1.8; }
+.disclaimer { display: flex; gap: 14px; align-items: baseline; padding: 14px 18px; margin-bottom: 20px; border: 1px solid #e0e7dd; background: #fff; color: #718087; font-size: 11px; line-height: 1.7; }
+.disclaimer strong { color: #657e50; white-space: nowrap; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.formCard, .outputCard, .savedCard, .loginCard, .notice { border: 1px solid #e0e7dd; background: #fff; padding: 24px; }
+.sectionHead { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 22px; }
+.sectionHead h2 { margin: 8px 0 0; font-size: 21px; letter-spacing: -.04em; }
+.sectionHead > span { color: #89958f; font-size: 10px; }
+.formCard label, .outputCard label, .loginCard label { display: block; margin: 15px 0 7px; color: #53656b; font-size: 10px; font-weight: 700; }
+.formCard input, .formCard select, .formCard textarea, .loginCard input { width: 100%; min-height: 40px; padding: 10px 11px; border: 1px solid #dce4d9; border-radius: 0; background: #fbfcf9; color: #142d3a; font: inherit; font-size: 11px; outline-color: #8ca578; }
+.formCard textarea { resize: vertical; line-height: 1.6; }
+.twoCol { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+.primaryButton { width: 100%; min-height: 42px; margin-top: 18px; padding: 10px 14px; border: 0; background: #142d3a; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; }
+.primaryButton:disabled { opacity: .55; cursor: wait; }
+.outputCard h3 { margin: 10px 0 18px; font-size: 17px; line-height: 1.4; }
+.outputCard pre { overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 14px; border: 1px solid #edf0ea; background: #f8faf6; color: #45585d; font: 11px/1.8 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.outputCard .secondaryButton { margin-top: 4px; }
+.empty { padding: 22px; border: 1px dashed #dce4d9; color: #89958f; font-size: 11px; line-height: 1.8; }
+.checklist { margin-top: 22px; padding: 14px; background: #f5f7f2; }
+.checklist h4 { margin: 0 0 10px; color: #52646b; font-size: 11px; }
+.checklist p { margin: 7px 0; color: #728078; font-size: 10px; line-height: 1.6; }
+.savedCard { margin-top: 18px; }
+.savedRow { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 13px 0; border-top: 1px solid #edf0ea; }
+.savedRow strong, .savedRow small { display: block; }
+.savedRow strong { color: #142d3a; font-size: 11px; }
+.savedRow small { margin-top: 5px; color: #89958f; font-size: 9px; }
+.savedRow > div:last-child { display: flex; gap: 7px; }
+.deleteButton { color: #9a5b4c; }
+.message, .error { color: #9a5b4c; font-size: 10px; line-height: 1.6; }
+.loginCard { width: min(430px, 100%); }
+.loginCard h2 { margin: 8px 0 18px; font-size: 22px; }
+.loginCard .primaryButton { width: 100%; }
+.helper { color: #89958f; font-size: 10px; line-height: 1.7; }
+.notice { color: #65767a; font-size: 12px; line-height: 1.8; }
+@media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .header { padding: 0 5%; } .headerLabel { display: none; } .shell { width: 92%; padding-top: 30px; } .formCard, .outputCard, .savedCard, .loginCard { padding: 18px; } .twoCol { grid-template-columns: 1fr; } .savedRow { align-items: flex-start; flex-direction: column; } .disclaimer { flex-direction: column; gap: 4px; } }
