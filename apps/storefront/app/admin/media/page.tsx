@@ -56,10 +56,17 @@ export default function MediaAgencyPage() {
     const supabase = createZeemarktCatalogClient({ supabaseUrl: url, supabaseAnonKey: anonKey, countryCode });
     setClient(supabase);
     let active = true;
-    supabase.auth.getSession().then(({ data, error }) => {
+    supabase.auth.getSession().then(async ({ data, error }) => {
       if (!active) return;
       if (error || !data.session) {
         setState("login");
+        return;
+      }
+      const { error: staffError } = await supabase.functions.invoke("staff-product-costs", { method: "POST" });
+      if (!active) return;
+      if (staffError) {
+        setMessage("Your session does not have ZEEMARK staff access, or the staff service is temporarily unavailable.");
+        setState("error");
         return;
       }
       const userStorageKey = `zeemark-media-agency-drafts-${countryCode}-${data.session.user.id}`;
@@ -143,6 +150,13 @@ export default function MediaAgencyPage() {
       setBusy(false);
       return;
     }
+    const { error: staffError } = await client.functions.invoke("staff-product-costs", { method: "POST" });
+    if (staffError) {
+      setMessage("Your session does not have ZEEMARK staff access, or the staff service is temporarily unavailable.");
+      setState("error");
+      setBusy(false);
+      return;
+    }
     const userStorageKey = `zeemark-media-agency-drafts-${countryCode}-${data.user.id}`;
     setStorageKey(userStorageKey);
     try {
@@ -170,7 +184,7 @@ export default function MediaAgencyPage() {
       <header className={styles.header}>
         <a href="/" className={styles.brand}><span className={styles.mark}>Z</span> ZEEMARK</a>
         <span className={styles.headerLabel}>MEDIA AGENCY · {countryCode}</span>
-        {state === "ready" && <button className={styles.logout} onClick={handleLogout}>Sign out</button>}
+        {state !== "login" && state !== "configuration" && <button className={styles.logout} onClick={handleLogout}>Sign out</button>}
       </header>
 
       <section className={styles.shell}>
@@ -183,6 +197,7 @@ export default function MediaAgencyPage() {
 
         {state === "configuration" && <div className={styles.notice}><strong>Connection not configured</strong><p>Supabase public connection settings are missing from this deployment.</p></div>}
         {state === "loading" && <div className={styles.notice}>Verifying ZEEMARK staff access…</div>}
+        {state === "error" && <div className={styles.notice}><strong>Staff access could not be confirmed</strong><p>{message}</p><button className={styles.secondaryButton} onClick={handleLogout}>Return to sign in</button></div>}
         {state === "login" && (
           <form className={styles.loginCard} onSubmit={handleLogin}>
             <p className={styles.eyebrow}>STAFF ACCESS ONLY</p><h2>Sign in to continue</h2>
