@@ -260,12 +260,13 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 ## Media Agency first creative workflow — 8 December 2026
 
 - [x] Added the `@zeemarkt/media-agency` domain package with campaign brief generation and Vitest acceptance tests.
-- [x] Added staff-only route `/admin/media/` and linked it from the operations console.
+- [x] Added staff-only route `/admin/media.html` and linked it from the operations console.
 - [x] Added English/Arabic caption drafts, platform format/aspect-ratio presets, product-faithful visual prompts and pre-approval checklist.
 - [x] Draft validation requires verified product facts and prevents unsupported discount language; Hot Deal drafts require a supplied verified price or discount.
 - [x] Browser-local drafts are scoped by country and authenticated staff user.
 - [x] Added `docs/architecture/media-agency-toolbox.md` assessing EGYMOD3 creative references and the Pippit AI free tier; no third-party service was integrated or purchased.
-- [ ] Run CI for the Media Agency implementation and verify the deployed route in a browser.
+- [x] GitHub Actions CI passed for the implementation (typecheck, tests and application build).
+- [x] Render deployment for commit `d7d8646b686fe641d5d1e3a62264ed714cb968b9` reached the live service; the operations page links to `/admin/media.html`, and the live route was fetched successfully.
 - [ ] Drafts are not yet stored in Supabase; no shared asset library, asset provenance database, image-generation API, approval queue, social connection, publishing or analytics is active.
 - [ ] No external service credentials, paid credits, subscriptions, or advertising spend have been added.
 
