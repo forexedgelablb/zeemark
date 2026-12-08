@@ -283,3 +283,14 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [ ] No agent framework packages have been installed and no executable agent runtime has been deployed.
 - [ ] 9Router/provider compatibility, model/tool-call behavior, evaluation results, and operating costs must be tested before activation.
 - [ ] First implementation should be a read-only Supplier Research Assistant in a non-production/test context.
+
+
+## AI agent skills engineering workflow — 8 December 2026
+
+- [x] Reviewed the five agent-skill collections from the KDnuggets article and confirmed the five upstream GitHub repositories.
+- [x] Added root `AGENTS.md` with ZEEMARK-wide coding-agent instructions, test-first delivery, verification, security and country-isolation rules.
+- [x] Added `docs/engineering/agent-skills-playbook.md` mapping selected practices from Superpowers, Matt Pocock Skills, ECC, Awesome LLM Apps and Addy Osmani Agent Skills to ZEEMARK.
+- [x] Adopted one shared delivery workflow: understand, specify, plan, test, implement, verify, review, ship and record evidence.
+- [x] Explicitly avoided copying entire upstream skill collections or installing overlapping frameworks; existing eight ZEEMARK role files and current engineering toolchain remain authoritative.
+- [ ] No upstream skill bundle, hooks, self-modifying agent, new package or executable workflow has been installed by this documentation change.
+- [ ] Apply the playbook to the next code change and verify its tests/CI; security scanning and additional skill modules remain subject to separate evaluation.
