@@ -97,7 +97,11 @@ export default function CataloguePage() {
 
   useEffect(() => {
     if (!cartReady) return;
-    window.localStorage.setItem(cartStorageKey, JSON.stringify(cartSelections));
+    try {
+      window.localStorage.setItem(cartStorageKey, JSON.stringify(cartSelections));
+    } catch {
+      // The cart remains available in memory when browser storage is unavailable.
+    }
   }, [cartReady, cartSelections, cartStorageKey]);
 
   const cartCount = cartSelections.reduce((total, item) => total + item.quantity, 0);
