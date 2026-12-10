@@ -67,7 +67,8 @@ Security and data:
 - [x] Catalogue page reads categories, approved/in-stock products, and customer-safe price rules from Supabase
 - [x] Six live Lebanon categories were observed in the public catalogue
 - [ ] No approved products exist yet, so there are no live product listings
-- [ ] Customer accounts, cart, checkout, and order lifecycle are not implemented end-to-end
+- [x] Country-scoped browser cart with add/change/remove and current-price reconciliation is implemented; it is non-binding and does not reserve stock or create an order
+- [ ] Customer accounts, checkout, payment, and persisted customer order lifecycle are not implemented end-to-end
 
 ## Next implementation sequence
 
@@ -372,3 +373,17 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] Latest job's route-check step completed successfully for `/`, `/catalogue/` and `/cart/` on `https://zeemark-lb.onrender.com`.
 - [ ] Continue monitoring; two successful runs do not prove every six-hour interval is always delivered on time.
 - [ ] The check verifies HTTP 200 and non-empty response bodies only; it does not test checkout, authentication, orders, payments or supplier fulfilment.
+
+
+## Verified continuation — 10 December 2026
+
+- [x] Free GitHub Actions storefront monitor has two verified scheduled successes (9 and 10 December); the latest run passed checks for the Render homepage, catalogue and cart routes. This is an HTTP smoke check, not checkout or fulfilment testing.
+- [x] PR #26 merged: operations status and checkout architecture notes updated with the current verification boundaries.
+- [x] PR #27 merged: pure non-binding customer order-request lifecycle added to `@zeemarkt/catalog-domain`. It validates LB/EG caller-country match, allowed transitions, timestamps and expiry. It does not persist requests, collect customer data, reserve stock, create orders or trigger supplier/payment actions.
+- [x] PR #6 merged: `@zeemarkt/mcp-core` policy-only package added. Automatic MCP tool use is limited to exact allowlisted read-only tools with read-only annotations; unknown/write tools require approval and destructive/high-impact tools are denied.
+- [x] CI passed for PR #27 after correcting the export-line ending and invalid-state test typing.
+- [ ] MCP server/client runtime is not connected; endpoint DNS/IP validation and network egress controls remain activation gates.
+- [ ] The specialist files under `agents/zeemark/` remain role definitions, not autonomous workers.
+- [ ] First trusted LB staff account remains unprovisioned; authenticated staff workflows have not been end-to-end tested.
+- [ ] No approved suppliers/products, customer checkout, payment provider, live supplier ordering, refunds or fulfilment.
+- [ ] Draft PRs #2 (Hot Deals), #3/#4 (Media Agency), #7 (9Router capabilities) and #15 (campaign persistence) require dependency/security review before merge or activation. In particular, no 9Router runtime may be enabled until the local endpoint/model/tool-call compatibility is tested and an approved secure network path exists.
