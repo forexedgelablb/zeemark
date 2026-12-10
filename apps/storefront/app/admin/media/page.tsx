@@ -105,7 +105,7 @@ export default function MediaAgencyPage() {
     if (!draft || !client) return;
     setBusy(true);
     setMessage("");
-    const { error } = await client.from("media_campaigns").insert(toMediaCampaignRow(brief, draft, countryCode));
+    const { error } = await client.from("media_campaigns").insert(toMediaCampaignRow(brief, countryCode));
     if (error) {
       setMessage("The campaign could not be saved to ZEEMARK. Check staff access and try again.");
       setBusy(false);
