@@ -53,17 +53,10 @@ begin
   if not found then raise exception 'Order not found'; end if;
 
   v_allowed := case v_previous
-    when 'awaiting_payment' then p_new_status in ('payment_pending','cancelled')
-    when 'payment_pending' then p_new_status in ('paid','cancelled')
-    when 'paid' then p_new_status in ('awaiting_supplier_confirmation','refund_required')
     when 'awaiting_supplier_confirmation' then p_new_status in ('partially_accepted','accepted','cancelled')
-    when 'partially_accepted' then p_new_status in ('accepted','cancelled','refund_required')
+    when 'partially_accepted' then p_new_status in ('accepted','cancelled')
     when 'accepted' then p_new_status in ('fulfilling','cancelled')
-    when 'fulfilling' then p_new_status in ('fulfilled','refund_required')
-    when 'fulfilled' then p_new_status in ('refund_required','partially_refunded')
-    when 'cancelled' then p_new_status in ('refund_required','refunded')
-    when 'refund_required' then p_new_status in ('partially_refunded','refunded')
-    when 'partially_refunded' then p_new_status = 'refunded'
+    when 'fulfilling' then p_new_status = 'fulfilled'
     else false
   end;
 
