@@ -12,6 +12,7 @@ import {
   addCartSelection,
   sanitizeCartSelections,
   type CartSelection,
+  safeProductImageUrl,
 } from "@zeemarkt/catalog-data";
 import styles from "./page.module.css";
 
@@ -238,9 +239,16 @@ export default function CataloguePage() {
           <div className={styles.products}>
             {filteredProducts.map((product) => {
               const price = latestPrices.get(product.id);
+              const imageUrl = safeProductImageUrl(product.image_url);
               return (
                 <article className={styles.product} key={product.id}>
-                  <div className={styles.productVisual}>Z</div>
+                  <div className={styles.productVisual}>
+                    {imageUrl ? (
+                      <img src={imageUrl} alt={product.title} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+                    ) : (
+                      <span aria-hidden="true">Z</span>
+                    )}
+                  </div>
                   <div className={styles.productInfo}>
                     <h3>{product.title}</h3>
                     <p>{product.description || "Selected for the ZEEMARK catalogue"}</p>

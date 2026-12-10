@@ -59,6 +59,7 @@ export interface PublicProduct {
   description: string;
   currency: string;
   availability: "in_stock";
+  image_url: string | null;
   published_at: string;
 }
 
@@ -118,7 +119,7 @@ export async function getPublicCatalog(
       .order("sort_order", { ascending: true }),
     client
       .from("products")
-      .select("id,country_code,category_id,title,description,currency,availability,published_at")
+      .select("id,country_code,category_id,title,description,currency,availability,image_url,published_at")
       .eq("country_code", countryCode)
       .eq("review_status", "approved")
       .eq("availability", "in_stock")
@@ -262,6 +263,8 @@ export async function reviewProduct(
 
   if (error) throw error;
 }
+
+export { safeProductImageUrl } from "./product-image";
 
 export { filterCatalogProducts } from "./catalogue-browse";
 export type { BrowseCategory, BrowseProduct, CatalogueFilters } from "./catalogue-browse";
