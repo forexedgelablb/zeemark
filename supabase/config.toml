@@ -1,2 +1,5 @@
 [functions.staff-product-costs]
 verify_jwt = true
+
+[functions.staff-media-access]
+verify_jwt = true
