@@ -277,3 +277,42 @@ export {
   MAX_CART_QUANTITY_PER_PRODUCT,
 } from "./cart-selection";
 export type { CartSelection } from "./cart-selection";
+
+
+export interface PublicPromotion {
+  id: string;
+  country_code: MarketplaceCountry;
+  product_id: string;
+  title: string;
+  description: string;
+  image_url: string;
+  offer_price_minor: number | string;
+  original_price_minor: number | string;
+  currency: string;
+  badge_text: string;
+  starts_at: string;
+  ends_at: string;
+}
+
+/**
+ * Reads only storefront-safe promotion columns. RLS additionally limits
+ * results to approved offers whose schedule is currently active and whose
+ * linked product remains approved, published and in stock.
+ */
+export async function getPublicPromotions(
+  client: SupabaseClient,
+  countryCode: MarketplaceCountry,
+): Promise<PublicPromotion[]> {
+  const { data, error } = await client
+    .from("promotions")
+    .select(
+      "id,country_code,product_id,title,description,image_url,offer_price_minor,original_price_minor,currency,badge_text,starts_at,ends_at",
+    )
+    .eq("country_code", countryCode)
+    .lte("starts_at", new Date().toISOString())
+    .gt("ends_at", new Date().toISOString())
+    .order("ends_at", { ascending: true });
+
+  if (error) throw error;
+  return (data ?? []) as PublicPromotion[];
+}
