@@ -1,16 +1,16 @@
 create table public.media_campaigns (
   id uuid primary key default gen_random_uuid(),
   country_code char(2) not null check (country_code in ('LB', 'EG')),
-  name text not null check (char_length(btrim(name)) between 2 and 180),
+  name text not null check (char_length(btrim(name)) between 2 and 100),
   product_reference text not null check (char_length(btrim(product_reference)) between 1 and 160),
-  objective text not null check (objective in ('product_launch', 'traffic', 'engagement', 'hot_deal', 'brand_awareness')),
+  objective text not null check (objective in ('Awareness', 'Engagement', 'Traffic', 'Conversion')),
   audience text not null check (char_length(btrim(audience)) between 1 and 160),
   offer text null check (offer is null or char_length(btrim(offer)) <= 160),
   channels text[] not null check (
-    cardinality(channels) between 1 and 4
-    and channels <@ array['instagram', 'facebook', 'tiktok', 'homepage']::text[]
+    cardinality(channels) between 1 and 5
+    and channels <@ array['Instagram', 'Facebook', 'TikTok', 'ZEEMARK homepage', 'Hot Deals']::text[]
   ),
-  creative_direction text not null check (char_length(btrim(creative_direction)) between 1 and 20000),
+  creative_direction text not null check (char_length(btrim(creative_direction)) between 1 and 2000),
   status text not null default 'draft' check (status in ('draft', 'in_review', 'approved', 'rejected', 'archived')),
   created_by uuid not null default auth.uid() references auth.users(id) on delete restrict,
   created_at timestamptz not null default now(),
