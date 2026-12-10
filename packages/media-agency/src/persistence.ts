@@ -4,10 +4,10 @@ export type MediaCampaignRow = {
   country_code: "LB" | "EG";
   name: string;
   product_reference: string;
-  objective: "awareness" | "engagement" | "traffic" | "sales";
+  objective: "Awareness" | "Engagement" | "Traffic" | "Conversion";
   audience: string;
   offer: string | null;
-  channels: Array<"instagram" | "facebook" | "tiktok" | "homepage">;
+  channels: Array<"Instagram" | "Facebook" | "TikTok" | "ZEEMARK homepage" | "Hot Deals">;
   creative_direction: string;
   status: "draft";
 };
@@ -37,18 +37,18 @@ export type RestoredMediaCampaign = {
 };
 
 const objectiveMap: Record<CampaignBriefInput["objective"], MediaCampaignRow["objective"]> = {
-  product_launch: "awareness",
-  traffic: "traffic",
-  engagement: "engagement",
-  hot_deal: "sales",
-  brand_awareness: "awareness",
+  product_launch: "Awareness",
+  traffic: "Traffic",
+  engagement: "Engagement",
+  hot_deal: "Conversion",
+  brand_awareness: "Awareness",
 };
 
 const channelMap: Record<CampaignBriefInput["channel"], MediaCampaignRow["channels"][number]> = {
-  instagram: "instagram",
-  tiktok: "tiktok",
-  facebook: "facebook",
-  homepage: "homepage",
+  instagram: "Instagram",
+  tiktok: "TikTok",
+  facebook: "Facebook",
+  homepage: "ZEEMARK homepage",
 };
 
 function assertBriefFitsSchema(input: CampaignBriefInput): void {
