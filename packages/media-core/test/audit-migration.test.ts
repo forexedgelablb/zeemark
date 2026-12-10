@@ -2,15 +2,15 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const migration = readFileSync(
-  new URL("../../../supabase/migrations/20261210140000_integrated_media_agency_campaigns.sql", import.meta.url),
+  new URL("../../../supabase/migrations/20261210123422_integrated_media_agency_campaigns.sql", import.meta.url),
   "utf8",
 );
 const atomicOperations = readFileSync(
-  new URL("../../../supabase/migrations/20261210140100_media_campaign_atomic_operations.sql", import.meta.url),
+  new URL("../../../supabase/migrations/20261210123426_media_campaign_atomic_operations.sql", import.meta.url),
   "utf8",
 );
 const draftGuard = readFileSync(
-  new URL("../../../supabase/migrations/20261210140300_media_campaign_insert_draft_guard.sql", import.meta.url),
+  new URL("../../../supabase/migrations/20261210123543_media_campaign_insert_draft_guard.sql", import.meta.url),
   "utf8",
 );
 
