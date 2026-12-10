@@ -1,6 +1,6 @@
 # ZEEMARK Project Status
 
-Last verified: 2026-12-08
+Last verified: 2026-12-10
 
 ## Confirmed decisions
 
@@ -331,7 +331,7 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 
 - [x] Confirmed the repository default branch is `main` at commit `86c3454ec26a5eb968199a90c9f3248c29cec220`.
 - [x] Confirmed the latest main-branch CI run (#48183167636) completed successfully on 8 December 2026.
-- [x] Confirmed the latest scheduled free storefront health check (#48289647220) completed successfully on 9 December 2026.
+- [x] Confirmed scheduled free storefront health checks #48289647220 (9 December) and #48460829381 (10 December) completed successfully; the latest run passed the homepage, catalogue and cart smoke-check step.
 - [x] Reviewed current open pull requests #2, #3, #4, #6, #7 and #15; none was merged during this verification. Existing PR descriptions identify migration review, latest-head CI, provider credentials, or authenticated staff-account verification as outstanding gates on their respective work.
 - [x] Reconfirmed the public Lebanon storefront and six-category catalogue as the documented live pilot baseline; this verification did not access production credentials, change database data, deploy, or alter payment settings.
 - [ ] First trusted Lebanon staff account and role claims remain unprovisioned; authenticated staff workflows and campaign draft persistence cannot yet be end-to-end verified.
@@ -363,3 +363,12 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 2. Review the promotion-review RPC security warning and private-table grants without weakening the current server-only boundary.
 3. Verify the existing Edge Function and its secret configuration without exposing secret values.
 4. Only then run authenticated end-to-end staff and catalogue workflows; do not create demo products or supplier records in production.
+
+
+## Free storefront health automation — verified 10 December 2026
+
+- [x] GitHub Actions workflow `ZEEMARK Free Storefront Health Check` is active on `main` (workflow ID `446191117`).
+- [x] Two scheduled runs verified: #48289647220 and #48460829381; both completed successfully.
+- [x] Latest job's route-check step completed successfully for `/`, `/catalogue/` and `/cart/` on `https://zeemark-lb.onrender.com`.
+- [ ] Continue monitoring; two successful runs do not prove every six-hour interval is always delivered on time.
+- [ ] The check verifies HTTP 200 and non-empty response bodies only; it does not test checkout, authentication, orders, payments or supplier fulfilment.
