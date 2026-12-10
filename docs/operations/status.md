@@ -400,3 +400,29 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [ ] No approved products exist yet, so campaign production cannot be executed against a real catalogue item.
 - [ ] The first trusted Lebanon staff Auth account still needs secure provisioning and a real login test.
 - [ ] Image/video rendering, social publishing, scheduling and analytics remain disabled; no external actions or advertising spend are triggered.
+
+
+## Launch-readiness refresh — 10 December 2026
+
+Verified against the current mainline after PR #36:
+
+- [x] PR #36 merged: reviewed product image URLs are included in public catalogue data and rendered only when they pass HTTPS URL validation.
+- [x] GitHub Actions CI passed for the PR #36 merge commit.
+- [x] Render deployment for merge commit `ac601cdea831c89aaae84313703c4c711baa8a5f` reached `live`.
+- [x] No open GitHub issues were returned by the repository issue search.
+- [ ] Supabase production-pilot tables remain empty for suppliers, products, orders, payments, supplier orders, supplier settlements and promotions (verified 10 December 2026).
+- [ ] The cart remains a saved, non-binding selection; the customer-facing order-request submission flow is not yet enabled.
+- [ ] The first trusted Lebanon staff Auth user is still not provisioned. The founder's primary administrator email has already been supplied in project discussions; do not ask the founder to reconfirm it. Provisioning still requires an authorized Supabase project administrator to invite the account and assign trusted `app_metadata` claims.
+- [ ] The Media Agent Runner source is in GitHub but is not deployed. The 9Router provider endpoint and server-side secrets are not configured for the hosted runtime.
+- [ ] No payment processor approval, customer payment capture, refunds, supplier orders or settlements are active.
+
+### Next execution order
+
+1. Resolve secure first-staff account provisioning through an authorized Supabase project administrator; never create or promote an Auth user through an insecure public bootstrap.
+2. Sign in to the deployed admin console and exercise supplier intake, product intake, review and approval with the trusted Lebanon role.
+3. Add only independently verified supplier and SKU evidence, including written shipping, dropship, payment, returns and image-use terms.
+4. Build and test the non-binding customer order-request submission and staff review workflow without capturing funds or promising stock.
+5. Complete payment-provider onboarding and the legally approved marketplace funds flow before enabling paid checkout, refunds or supplier settlement.
+6. Configure the 9Router-backed agent runtime only through a secure hosted endpoint and server-side secrets; keep all supplier, publication and financial actions behind human approval.
+
+The Render Free deployment is a pilot environment, not a certification of public-launch readiness. No supplier, product, customer or financial records were seeded as part of this refresh.
