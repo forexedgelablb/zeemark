@@ -115,6 +115,11 @@ export function fromMediaCampaignRow(row: SavedMediaCampaignRow): RestoredMediaC
 
   const input = (payload as StoredPayload).input;
   const draft = buildCampaignDraft(input);
+  const expectedObjective = objectiveMap[input.objective];
+  const expectedChannel = channelMap[input.channel];
+  if (!expectedObjective || !expectedChannel || row.objective !== expectedObjective || !row.channels.includes(expectedChannel)) {
+    throw new Error("Saved campaign enum fields do not match the stored brief");
+  }
   if (draft.title !== row.name || input.productName.trim() !== row.product_reference) {
     throw new Error("Saved campaign fields do not match the stored brief");
   }
