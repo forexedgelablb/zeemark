@@ -20,6 +20,68 @@ create table if not exists public.media_campaigns (
   updated_at timestamptz not null default now()
 );
 
+-- Forward-compatible bridge: the live ZEEMARK Campaign Studio already owns
+-- media_campaigns. Extend that table instead of silently accepting its older
+-- shape through CREATE TABLE IF NOT EXISTS.
+alter table public.media_campaigns
+  add column if not exists locale text not null default 'en',
+  add column if not exists tone text not null default 'premium_minimal',
+  add column if not exists key_message text not null default '';
+
+-- Preserve old campaign briefs while the integrated studio moves to linked
+-- approved products and its structured campaign fields.
+alter table public.media_campaigns
+  alter column product_reference drop not null,
+  alter column creative_direction drop not null;
+
+alter table public.media_campaigns
+  drop constraint if exists media_campaigns_objective_check,
+  drop constraint if exists media_campaigns_audience_check,
+  drop constraint if exists media_campaigns_channels_check,
+  drop constraint if exists media_campaigns_status_check,
+  drop constraint if exists media_campaigns_name_check;
+
+update public.media_campaigns
+set objective = case objective
+  when 'Awareness' then 'awareness'
+  when 'Engagement' then 'engagement'
+  when 'Traffic' then 'traffic'
+  when 'Conversion' then 'sales'
+  else objective
+end;
+
+update public.media_campaigns
+set channels = array(
+  select case channel
+    when 'Instagram' then 'instagram'
+    when 'Facebook' then 'facebook'
+    when 'TikTok' then 'tiktok'
+    when 'ZEEMARK homepage' then 'homepage'
+    when 'Hot Deals' then 'homepage'
+    else lower(channel)
+  end
+  from unnest(channels) as selected(channel)
+);
+
+update public.media_campaigns
+set status = case status
+  when 'in_review' then 'ready_for_review'
+  else status
+end;
+
+alter table public.media_campaigns
+  add constraint media_campaigns_objective_check
+    check (objective in ('awareness', 'product_launch', 'traffic', 'sales', 'retention', 'engagement')),
+  add constraint media_campaigns_audience_check
+    check (length(btrim(audience)) between 3 and 500),
+  add constraint media_campaigns_channels_check
+    check (cardinality(channels) between 1 and 5
+      and channels <@ array['instagram', 'facebook', 'tiktok', 'youtube', 'pinterest', 'homepage']::text[]),
+  add constraint media_campaigns_status_check
+    check (status in ('draft', 'in_production', 'ready_for_review', 'in_review', 'approved', 'scheduled', 'published', 'rejected', 'archived')),
+  add constraint media_campaigns_name_check
+    check (length(btrim(name)) between 2 and 120);
+
 create table if not exists public.media_campaign_products (
   campaign_id uuid not null references public.media_campaigns(id) on delete cascade,
   product_id uuid not null references public.products(id),
