@@ -100,5 +100,5 @@ ZEEMARK PAY is not a licence to act as a payment service provider. It is the bra
 - Private order/payment/settlement/ledger database foundations exist.
 - A country-scoped browser cart is implemented: it stores product IDs and quantities, reconciles against currently published products, and re-reads current effective prices. It is non-binding and does not reserve stock or create an order.
 - Customer details capture, server-side order creation, customer order management, PSP integration and live payments are not implemented.
-- No bank account is open, no PSP is selected/approved, and no supplier payment terms or delivery contract are confirmed.
+- The founder reports that M.E.M. SARL has an existing company bank account; its holder, authority, currency and suitability for ZEEMARK marketplace settlement have not yet been independently verified. No ZEEMARK settlement account or PSP is approved, and no supplier payment terms or delivery contract are confirmed.
 - No customer money is being accepted and no supplier payout is active.

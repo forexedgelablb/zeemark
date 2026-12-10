@@ -1,6 +1,6 @@
 # ZEEMARK Project Status
 
-Last verified: 2026-12-08
+Last verified: 2026-12-10
 
 ## Confirmed decisions
 
@@ -325,3 +325,50 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [x] Recorded current MOQ, published price examples, dropship fee/payment model, return windows, shipping claims and missing evidence in `docs/suppliers/china-marketplace-shortlist.md`.
 - [ ] No candidate is approved; no seller was contacted and no sample, membership or order was purchased.
 - [ ] Lebanon delivery quotes, beneficiary/payment terms, independent identity verification, product testing, content rights and post-COD supplier settlement remain unconfirmed.
+
+
+## Repository verification — 10 December 2026
+
+- [x] Confirmed the repository default branch is `main` at commit `86c3454ec26a5eb968199a90c9f3248c29cec220`.
+- [x] Confirmed the latest main-branch CI run (#48183167636) completed successfully on 8 December 2026.
+- [x] Confirmed scheduled free storefront health checks #48289647220 (9 December) and #48460829381 (10 December) completed successfully; the latest run passed the homepage, catalogue and cart smoke-check step.
+- [x] Reviewed current open pull requests #2, #3, #4, #6, #7 and #15; none was merged during this verification. Existing PR descriptions identify migration review, latest-head CI, provider credentials, or authenticated staff-account verification as outstanding gates on their respective work.
+- [x] Reconfirmed the public Lebanon storefront and six-category catalogue as the documented live pilot baseline; this verification did not access production credentials, change database data, deploy, or alter payment settings.
+- [ ] First trusted Lebanon staff account and role claims remain unprovisioned; authenticated staff workflows and campaign draft persistence cannot yet be end-to-end verified.
+- [ ] Product and supplier tables remain empty; no customer product listings, checkout, payments, supplier orders, or settlements are active.
+- [ ] Legal/bank/PSP underwriting and supplier/courier commercial terms remain external launch gates; no commitments or outreach were made.
+
+### Next safe engineering priorities
+
+1. Obtain a trusted Lebanon staff account through the approved account-provisioning process, then verify staff/customer authorization boundaries without exposing service-role credentials.
+2. Review the latest heads and required CI for open PRs before any merge; keep draft PRs draft where their own acceptance notes require human approval or unresolved migration review.
+3. Continue implementing and testing customer order-request lifecycle only after its non-binding boundary is explicit; do not collect customer payment or create supplier commitments.
+4. Keep supplier/product publication, PSP activation, settlement, and production deployment behind their documented human/legal approval gates.
+
+
+## ZEEMARK Supabase verification — 10 December 2026
+
+- [x] Identified the correct ZEEMARK development project as `zeemarkt-lb-dev` (`oyplifwgdduxzlqzharj`), region `eu-central-1`, status `ACTIVE_HEALTHY`. The separate `imperial-elite-drago-db` project is unrelated and must not be used for ZEEMARK work.
+- [x] Confirmed the ZEEMARK project contains the existing country-scoped catalogue, supplier, order, payment, ledger, settlement and campaign tables; all inspected public tables have RLS enabled.
+- [x] Read-only aggregate query confirmed zero Auth users, products, suppliers, orders, payments and financial ledger entries.
+- [x] Confirmed one active Edge Function, `staff-product-costs`, with JWT verification enabled.
+- [ ] No trusted staff Auth user exists; authenticated staff workflows cannot yet be exercised end-to-end.
+- [ ] Supabase issue scan reports one warning for authenticated execution of `public.staff_review_promotion`, a SECURITY DEFINER function. Its authorization body and grants require careful review with a trusted staff test account before any change.
+- [ ] The issue scan reports no RLS policies on several finance/order tables. These tables appear intended for trusted server-side workflows only; confirm their intended access model and grants before adding policies or changing permissions.
+- [ ] No production data, schema, credentials, Edge Function code or deployment settings were changed during this verification.
+
+### Next safe Supabase steps
+
+1. Confirm the authorized project-owner session and provision the first trusted Lebanon staff identity through the approved process.
+2. Review the promotion-review RPC security warning and private-table grants without weakening the current server-only boundary.
+3. Verify the existing Edge Function and its secret configuration without exposing secret values.
+4. Only then run authenticated end-to-end staff and catalogue workflows; do not create demo products or supplier records in production.
+
+
+## Free storefront health automation — verified 10 December 2026
+
+- [x] GitHub Actions workflow `ZEEMARK Free Storefront Health Check` is active on `main` (workflow ID `446191117`).
+- [x] Two scheduled runs verified: #48289647220 and #48460829381; both completed successfully.
+- [x] Latest job's route-check step completed successfully for `/`, `/catalogue/` and `/cart/` on `https://zeemark-lb.onrender.com`.
+- [ ] Continue monitoring; two successful runs do not prove every six-hour interval is always delivered on time.
+- [ ] The check verifies HTTP 200 and non-empty response bodies only; it does not test checkout, authentication, orders, payments or supplier fulfilment.
