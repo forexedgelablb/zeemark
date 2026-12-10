@@ -20,10 +20,10 @@ describe("integrated media agency schema bridge", () => {
     expect(campaignSchema).toMatch(/add column if not exists tone text not null default 'premium_minimal'/i);
     expect(campaignSchema).toMatch(/alter column product_reference drop not null/i);
     expect(campaignSchema).toMatch(/alter column creative_direction drop not null/i);
-    expect(campaignSchema).toMatch(/objective in \\([^)]*'Awareness'[^)]*'awareness'/i);
-    expect(campaignSchema).toMatch(/channels <@ array\\[[^]]*'Instagram'[^]]*'instagram'/i);
+    expect(campaignSchema).toMatch(/objective in \([^)]*'Awareness'[^)]*'awareness'/i);
+    expect(campaignSchema).toMatch(/channels <@ array\[[^]]*'Instagram'[^]]*'instagram'/i);
     expect(campaignSchema).toMatch(/'in_review'[^)]*'archived'/i);
-    expect(campaignSchema).not.toMatch(/update public\\.media_campaigns\\s+set objective/i);
+    expect(campaignSchema).not.toMatch(/update public\.media_campaigns\s+set objective/i);
     expect(campaignSchema).toMatch(/drop policy if exists media_campaigns_staff_select on public\.media_campaigns/i);
     expect(campaignSchema).toMatch(/drop policy if exists media_campaigns_staff_insert on public\.media_campaigns/i);
     expect(campaignSchema).not.toMatch(/drop table public\.media_campaigns/i);
