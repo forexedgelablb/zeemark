@@ -387,3 +387,13 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [ ] First trusted LB staff account remains unprovisioned; authenticated staff workflows have not been end-to-end tested.
 - [ ] No approved suppliers/products, customer checkout, payment provider, live supplier ordering, refunds or fulfilment.
 - [ ] Draft PRs #2 (Hot Deals), #3/#4 (Media Agency), #7 (9Router capabilities) and #15 (campaign persistence) require dependency/security review before merge or activation. In particular, no 9Router runtime may be enabled until the local endpoint/model/tool-call compatibility is tested and an approved secure network path exists.
+
+
+## Supabase access-boundary verification — 10 December 2026
+
+- [x] Rechecked the live ZEEMARK development database through the connected Supabase integration; this is project `oyplifwgdduxzlqzharj` under the Supabase organisation `charbel oneissy`, not a project under the GitHub organisation `forexedgelablb`.
+- [x] Confirmed the order/payment/settlement/treasury tables have RLS enabled, no anon or authenticated SELECT grants, and service_role SELECT only; no browser access was opened.
+- [x] Confirmed `media_campaigns` has RLS enabled and authenticated INSERT/SELECT grants constrained by country lock, JWT app_metadata role allowlist, creator identity and draft status.
+- [x] Confirmed the campaign table policies currently allow `catalog_admin` or `media_manager` for the current marketplace country; no staff account is provisioned to exercise these paths end-to-end.
+- [ ] Supabase security scan still flags `public.staff_review_promotion(uuid,text)` because it is SECURITY DEFINER and executable by authenticated users. Its function body checks authenticated identity, `app_metadata.role` and `app_metadata.country_code`; do not revoke access or alter execution mode until an authorized staff test confirms intended behavior.
+- [ ] No schema, grants, policies, secrets, Auth users, production records or deployments were changed during this read-only verification.
