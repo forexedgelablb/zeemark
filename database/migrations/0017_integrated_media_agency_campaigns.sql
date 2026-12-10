@@ -173,6 +173,7 @@ with check (
   and country_code = ((select auth.jwt()) -> 'app_metadata' ->> 'country_code')
   and ((select auth.jwt()) -> 'app_metadata' ->> 'role') in ('catalog_admin', 'supplier_manager')
   and created_by = auth.uid()
+  and status = 'draft'
 );
 create policy media_campaigns_staff_update on public.media_campaigns
 for update to authenticated
