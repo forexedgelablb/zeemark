@@ -13,6 +13,7 @@ type OrderItem = {
   supplier_unit_cost_minor: number | string;
   delivery_cost_minor: number | string;
 };
+type OrderStatusEvent = { id: string; previous_status: string; new_status: string; note: string; created_at: string; actor_id: string };
 type OrderRecord = {
   id: string;
   order_reference: string;
@@ -27,6 +28,7 @@ type OrderRecord = {
   shipping_address: Record<string, string>;
   created_at: string;
   order_items: OrderItem[];
+  order_status_events?: OrderStatusEvent[];
 };
 type PageState = "loading" | "configuration" | "login" | "ready" | "error";
 const operationalTransitions: Record<string, string[]> = {
@@ -171,6 +173,12 @@ export default function OrderOperationsPage() {
                 <td>{money(item.delivery_cost_minor, item.currency)}</td>
               </tr>)}
             </tbody></table></div>
+            {(order.order_status_events ?? []).length > 0 && <div style={{ marginTop: 14, padding: 14, background: "#f7f8f4" }}>
+              <p className={styles.eyebrow}>AUDIT HISTORY</p>
+              {[...(order.order_status_events ?? [])].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).map(event => <p key={event.id} className={styles.helper}>
+                {new Date(event.created_at).toLocaleString("en-LB")} · {event.previous_status.replaceAll("_", " ")} → {event.new_status.replaceAll("_", " ")} — {event.note}
+              </p>)}
+            </div>}
             <div className={styles.orderTotals}>
               <span>Subtotal: <strong>{money(order.subtotal_minor, order.currency)}</strong></span>
               <span>Shipping: <strong>{money(order.shipping_minor, order.currency)}</strong></span>
