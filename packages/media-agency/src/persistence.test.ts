@@ -21,8 +21,8 @@ describe("media campaign persistence", () => {
     const row = toMediaCampaignRow(input, "LB");
     expect(row.country_code).toBe("LB");
     expect(row.product_reference).toBe(input.productName);
-    expect(row.objective).toBe("awareness");
-    expect(row.channels).toEqual(["instagram"]);
+    expect(row.objective).toBe("Awareness");
+    expect(row.channels).toEqual(["Instagram"]);
     expect(row.audience).toBe(input.category);
     expect(row.creative_direction.length).toBeLessThanOrEqual(2000);
     expect(JSON.parse(row.creative_direction)).toEqual({ version: 1, input });
@@ -55,7 +55,7 @@ describe("media campaign persistence", () => {
       objective: "launch",
       audience: "all",
       offer: null,
-      channels: ["instagram"],
+      channels: ["Instagram"],
       creative_direction: "free text",
     })).toThrow("Campaign record is missing its saved brief payload");
   });
