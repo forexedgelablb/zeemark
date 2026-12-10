@@ -1,0 +1,154 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { createZeemarktCatalogClient } from "@zeemarkt/catalog-data";
+import styles from "../suppliers/page.module.css";
+
+type SetupState = "loading" | "invite" | "password" | "complete" | "error";
+
+export default function FirstAdminSetupPage() {
+  const router = useRouter();
+  const [client, setClient] = useState<ReturnType<typeof createZeemarktCatalogClient> | null>(null);
+  const [state, setState] = useState<SetupState>("loading");
+  const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!url || !anonKey) {
+      setMessage("The secure account connection is not configured.");
+      setState("error");
+      return;
+    }
+    const supabase = createZeemarktCatalogClient({
+      supabaseUrl: url,
+      supabaseAnonKey: anonKey,
+      countryCode: "LB",
+    });
+    setClient(supabase);
+    let active = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) {
+        setMessage("We could not verify the invitation session. Open the latest invitation email again.");
+        setState("error");
+        return;
+      }
+      setState(data.session ? "password" : "invite");
+    });
+    return () => { active = false; };
+  }, []);
+
+  async function requestInvitation() {
+    if (!client || busy) return;
+    setBusy(true);
+    setMessage("");
+    const { data, error } = await client.functions.invoke("admin-bootstrap", {
+      body: { action: "invite" },
+    });
+    if (error || data?.error) {
+      setMessage(data?.error || "The invitation could not be sent. Please retry later.");
+      setState("error");
+    } else {
+      setMessage(data?.message || "Check the designated ZEEMARK email inbox for the secure invitation.");
+      setState("invite");
+    }
+    setBusy(false);
+  }
+
+  async function completeSetup(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!client || busy) return;
+    if (password.length < 12) {
+      setMessage("Use a password with at least 12 characters.");
+      return;
+    }
+    if (password !== confirmation) {
+      setMessage("The passwords do not match.");
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    const { error: passwordError } = await client.auth.updateUser({ password });
+    if (passwordError) {
+      setMessage("The password could not be saved. Check the invitation session and try again.");
+      setBusy(false);
+      return;
+    }
+    const { data, error } = await client.functions.invoke("admin-bootstrap", {
+      body: { action: "claim" },
+    });
+    if (error || data?.error) {
+      setMessage(data?.error || "Administrator access could not be activated. Please retry.");
+      setBusy(false);
+      return;
+    }
+    await client.auth.refreshSession();
+    setPassword("");
+    setConfirmation("");
+    setMessage(data?.message || "Administrator access is active.");
+    setState("complete");
+    setBusy(false);
+    router.replace("/admin");
+    router.refresh();
+  }
+
+  async function signOut() {
+    if (!client) return;
+    await client.auth.signOut();
+    setPassword("");
+    setConfirmation("");
+    setMessage("Signed out. Open the invitation link sent to the designated ZEEMARK email account.");
+    setState("invite");
+  }
+
+  return <main className={styles.page}>
+    <header className={styles.header}>
+      <a href="/" className={styles.brand}><span className={styles.mark}>Z</span> ZEEMARK</a>
+      <span className={styles.headerLabel}>SECURE ADMINISTRATOR SETUP · LB</span>
+    </header>
+    <section className={styles.shell}>
+      <a className={styles.backLink} href="/admin">← Operations console</a>
+      <div className={styles.heading}>
+        <p className={styles.eyebrow}>ONE-TIME ACCOUNT PROVISIONING</p>
+        <h1>First admin <em>setup.</em></h1>
+        <p>This invitation is restricted to the pre-authorized ZEEMARK account. No public staff registration is available.</p>
+      </div>
+
+      {state === "loading" && <div className={styles.notice}>Checking your secure invitation session…</div>}
+      {state === "invite" && <section className={styles.loginCard}>
+        <p className={styles.eyebrow}>STEP 1 · EMAIL INVITATION</p>
+        <h2>Request the administrator invitation</h2>
+        <p className={styles.helper}>ZEEMARK will send one invitation to the designated administrator email already configured for this project. Only the owner of that mailbox can accept it.</p>
+        {message && <p className={styles.success}>{message}</p>}
+        <button className={styles.primaryButton} type="button" disabled={busy || !client} onClick={requestInvitation}>
+          {busy ? "Sending invitation…" : "Send secure invitation"}
+        </button>
+        <p className={styles.helper}>After accepting the email invitation, return to this page to set your password and activate administrator access.</p>
+      </section>}
+      {state === "password" && <form className={styles.loginCard} onSubmit={completeSetup}>
+        <p className={styles.eyebrow}>STEP 2 · VERIFY AND ACTIVATE</p>
+        <h2>Set your administrator password</h2>
+        <label htmlFor="admin-password">New password</label>
+        <input id="admin-password" type="password" autoComplete="new-password" minLength={12} required value={password} onChange={event => setPassword(event.target.value)} />
+        <label htmlFor="admin-password-confirm">Confirm password</label>
+        <input id="admin-password-confirm" type="password" autoComplete="new-password" minLength={12} required value={confirmation} onChange={event => setConfirmation(event.target.value)} />
+        {message && <p className={styles.error}>{message}</p>}
+        <button className={styles.primaryButton} type="submit" disabled={busy || !client}>
+          {busy ? "Activating administrator…" : "Activate ZEEMARK administrator"}
+        </button>
+        <button className={styles.secondaryButton} type="button" onClick={signOut}>Use a different invitation session</button>
+      </form>}
+      {state === "error" && <div className={styles.notice}>
+        <strong>Setup needs attention</strong>
+        <p>{message}</p>
+        <button className={styles.secondaryButton} type="button" onClick={() => { setState("invite"); setMessage(""); }}>Try again</button>
+      </div>}
+      {state === "complete" && <div className={styles.notice}><strong>Administrator access activated.</strong><p>{message}</p><a href="/admin">Open the operations console →</a></div>}
+    </section>
+  </main>;
+}
