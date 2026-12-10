@@ -15,7 +15,7 @@ export function buildOrderRequestPayload(input: GuestOrderRequestInput): GuestOr
   const email = input.customer.email.trim().toLowerCase();
   const phone = input.customer.phone.trim();
   if (name.length < 2 || name.length > 120) throw new Error("Enter your full name");
-  if (email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+  if (email.length > 254 || !/^[^\s@]+@[^\\s@]+\.[^\\s@]+$/.test(email)) {
     throw new Error("Enter a valid email address");
   }
   if (phone.length < 6 || phone.length > 40) throw new Error("Enter a valid phone number");
