@@ -54,8 +54,8 @@ describe("ZEEMARK non-binding customer order requests", () => {
   });
 
   it("does not allow a request to become a paid or confirmed order", () => {
-    expect(canTransitionNonBindingOrderRequest("quote_ready", "paid")).toBe(false);
-    expect(canTransitionNonBindingOrderRequest("quote_ready", "confirmed")).toBe(false);
+    expect(canTransitionNonBindingOrderRequest("quote_ready", "paid" as never)).toBe(false);
+    expect(canTransitionNonBindingOrderRequest("quote_ready", "confirmed" as never)).toBe(false);
   });
 
   it("rejects invalid timestamps and terminal-state changes", () => {
