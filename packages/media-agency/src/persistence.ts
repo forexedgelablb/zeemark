@@ -67,11 +67,14 @@ export function toMediaCampaignRow(
   input: CampaignBriefInput,
   countryCode: "LB" | "EG",
 ): MediaCampaignRow {
+  if (countryCode !== "LB" && countryCode !== "EG") throw new Error("Unsupported ZEEMARK country");
   assertBriefFitsSchema(input);
   const title = buildCampaignDraft(input).title;
   if (title.trim().length < 2 || title.trim().length > 100) {
     throw new Error("Campaign title must be between 2 and 100 characters");
   }
+
+  if (offer.length > 160) throw new Error("Campaign offer must be 160 characters or fewer");
 
   const payload: StoredPayload = { version: 1, input };
   const creativeDirection = JSON.stringify(payload);
