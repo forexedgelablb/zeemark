@@ -21,8 +21,8 @@ describe("media campaign persistence", () => {
     const row = toMediaCampaignRow(input, "LB");
     expect(row.country_code).toBe("LB");
     expect(row.product_reference).toBe(input.productName);
-    expect(row.objective).toBe("Awareness");
-    expect(row.channels).toEqual(["Instagram"]);
+    expect(row.objective).toBe("awareness");
+    expect(row.channels).toEqual(["instagram"]);
     expect(row.audience).toBe(input.category);
     expect(row.creative_direction.length).toBeLessThanOrEqual(2000);
     expect(JSON.parse(row.creative_direction)).toEqual({ version: 1, input });
