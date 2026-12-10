@@ -9,6 +9,10 @@ const atomicOperations = readFileSync(
   new URL("../../../supabase/migrations/20261210140100_media_campaign_atomic_operations.sql", import.meta.url),
   "utf8",
 );
+const draftGuard = readFileSync(
+  new URL("../../../supabase/migrations/20261210140300_media_campaign_insert_draft_guard.sql", import.meta.url),
+  "utf8",
+);
 
 describe("ZEEMARK media campaign audit history database guards", () => {
   it("blocks direct inserts into approval and event history tables", () => {
