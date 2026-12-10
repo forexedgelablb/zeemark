@@ -1,3 +1,4 @@
+import { canClaimFirstAdmin } from "../_shared/admin-bootstrap.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -92,18 +93,20 @@ async function claimInvitation(req: Request) {
     return json({ error: "No administrator invitation is pending." }, 403);
   }
 
-  const normalizedEmail = user.email.trim().toLowerCase();
-  const allowedEmail = state.admin_email.trim().toLowerCase();
-  if (normalizedEmail !== allowedEmail) {
-    return json({ error: "This invitation is reserved for the designated ZEEMARK administrator." }, 403);
-  }
-  if (state.claimed_user_id && state.claimed_user_id !== user.id) {
-    return json({ error: "The first administrator invitation has already been claimed." }, 409);
-  }
-
   const existingAdmins = await listLebanonAdmins();
   const otherAdmin = existingAdmins.find((existing) => existing.id !== user.id);
-  if (otherAdmin) return json({ error: "A different ZEEMARK Lebanon administrator is already configured." }, 409);
+  const eligible = canClaimFirstAdmin({
+    email: user.email,
+    allowedEmail: state.admin_email,
+    emailConfirmed: Boolean(user.email_confirmed_at),
+    invitationRequested: Boolean(state.invite_requested_at),
+    userId: user.id,
+    alreadyClaimedBy: state.claimed_user_id,
+    existingAdminUserId: otherAdmin?.id ?? null,
+  });
+  if (!eligible) {
+    return json({ error: "This invitation is not eligible for administrator activation. Check the invited email and invitation status." }, 403);
+  }
 
   const appMetadata = {
     ...(user.app_metadata ?? {}),
