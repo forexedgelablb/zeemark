@@ -18,13 +18,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check homepage, catalogue, and cart
+      - name: Check homepage, catalogue, cart, and Hot Deals
         shell: bash
         run: |
           set -euo pipefail
 
           base_url="https://zeemark-lb.onrender.com"
-          routes=("/" "/catalogue/" "/cart/")
+          routes=("/" "/catalogue/" "/cart/" "/hot-deals/")
 
           for route in "${routes[@]}"; do
             url="${base_url}${route}"
