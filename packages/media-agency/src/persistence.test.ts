@@ -17,19 +17,20 @@ const input: CampaignBriefInput = {
 };
 
 describe("media campaign persistence", () => {
-  it("maps the complete brief and generated draft to the existing database columns", () => {
-    const draft = buildCampaignDraft(input);
-    const row = toMediaCampaignRow(input, draft, "LB");
+  it("maps the brief to the canonical database enums and field limits", () => {
+    const row = toMediaCampaignRow(input, "LB");
     expect(row.country_code).toBe("LB");
     expect(row.product_reference).toBe(input.productName);
-    expect(row.channels).toEqual(["instagram"]);
-    expect(row.creative_direction).toContain('"verifiedFacts":"316L stainless steel; 45 cm chain"');
-    expect(JSON.parse(row.creative_direction).draft.creativePrompt).toBe(draft.creativePrompt);
+    expect(row.objective).toBe("Awareness");
+    expect(row.channels).toEqual(["Instagram"]);
+    expect(row.audience).toBe(input.category);
+    expect(row.creative_direction.length).toBeLessThanOrEqual(2000);
+    expect(JSON.parse(row.creative_direction)).toEqual({ version: 1, input });
+    expect(row.status).toBe("draft");
   });
 
-  it("restores the saved brief and generated output from a database record", () => {
-    const draft = buildCampaignDraft(input);
-    const row = toMediaCampaignRow(input, draft, "LB");
+  it("rebuilds the generated creative from the saved brief on restore", () => {
+    const row = toMediaCampaignRow(input, "LB");
     const restored = fromMediaCampaignRow({
       id: "campaign-1",
       created_at: "2026-12-08T00:00:00.000Z",
@@ -42,10 +43,10 @@ describe("media campaign persistence", () => {
       creative_direction: row.creative_direction,
     });
     expect(restored.input).toEqual(input);
-    expect(restored.draft).toEqual(draft);
+    expect(restored.draft).toEqual(buildCampaignDraft(input));
   });
 
-  it("rejects legacy or malformed records rather than silently inventing a brief", () => {
+  it("rejects malformed or legacy payloads instead of inventing a brief", () => {
     expect(() => fromMediaCampaignRow({
       id: "campaign-legacy",
       created_at: "2026-12-08T00:00:00.000Z",
@@ -57,5 +58,14 @@ describe("media campaign persistence", () => {
       channels: ["instagram"],
       creative_direction: "free text",
     })).toThrow("Campaign record is missing its saved brief payload");
+  });
+
+  it("rejects a brief that exceeds the current database storage limit", () => {
+    expect(() => toMediaCampaignRow({ ...input, verifiedFacts: "x".repeat(2500) }, "LB"))
+      .toThrow("Campaign brief is too long to fit the current ZEEMARK database field");
+  });
+
+  it("rejects unsupported country codes at the type boundary", () => {
+    expect(() => toMediaCampaignRow(input, "US" as never)).toThrow();
   });
 });
