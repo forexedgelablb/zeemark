@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canClaimFirstAdmin } from "../src/admin-bootstrap.js";
+import { canClaimFirstAdmin } from "../../../supabase/functions/_shared/admin-bootstrap.ts";
 
 describe("first administrator bootstrap", () => {
   const eligible = {
