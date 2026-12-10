@@ -184,6 +184,9 @@ grant select, insert, delete on public.media_campaign_products to authenticated;
 grant select, insert on public.media_campaign_approvals to authenticated;
 grant select, insert on public.media_campaign_events to authenticated;
 
+drop policy if exists media_campaigns_staff_select on public.media_campaigns;
+drop policy if exists media_campaigns_staff_insert on public.media_campaigns;
+
 create policy media_campaigns_staff_select on public.media_campaigns
 for select to authenticated
 using (
