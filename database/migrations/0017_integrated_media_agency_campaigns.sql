@@ -6,6 +6,8 @@ create table if not exists public.media_campaigns (
   country_code char(2) not null default private.zeemarkt_marketplace_country()
     check (country_code in ('LB', 'EG')),
   name text not null check (length(btrim(name)) between 2 and 120),
+  product_reference text,
+  creative_direction text,
   objective text not null check (objective in ('awareness', 'product_launch', 'traffic', 'sales', 'retention')),
   audience text not null check (length(btrim(audience)) between 3 and 500),
   locale text not null check (length(btrim(locale)) between 2 and 20),
