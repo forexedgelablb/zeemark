@@ -20,7 +20,7 @@ describe("first administrator bootstrap", () => {
   });
 
   it("normalizes email casing and surrounding whitespace", () => {
-    expect(canClaimFirstAdmin({ ...eligible, email: "  FOREXEDGE LABLB@gmail.com ".replace(" ", "") })).toBe(true);
+    expect(canClaimFirstAdmin({ ...eligible, email: "  FOREXEDGELABLB@gmail.com " })).toBe(true);
   });
 
   it("does not allow another user to take a claimed bootstrap", () => {
