@@ -3,3 +3,6 @@ verify_jwt = true
 
 [functions.staff-media-access]
 verify_jwt = true
+
+[functions.media-agent-runner]
+verify_jwt = true
