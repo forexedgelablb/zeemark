@@ -12,6 +12,7 @@ import {
   removeCartSelection,
   type CartSelection,
   type PublicCatalog,
+  safeProductImageUrl,
 } from "@zeemarkt/catalog-data";
 import styles from "./page.module.css";
 
@@ -114,7 +115,11 @@ export default function CartPage() {
               {lines.map(({ selection, product, price }) => (
                 <article className={styles.line} key={selection.productId}>
                   <div className={styles.productDetails}>
-                    <span className={styles.productMark}>Z</span>
+                    <span className={styles.productMark}>
+                      {safeProductImageUrl(product?.image_url) ? (
+                        <img src={safeProductImageUrl(product?.image_url) ?? undefined} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+                      ) : <span aria-hidden="true">Z</span>}
+                    </span>
                     <div>
                       <h2>{product?.title ?? "Product no longer available"}</h2>
                       <p>{product ? product.description || "Selected for the ZEEMARK catalogue" : "This product is no longer published."}</p>
