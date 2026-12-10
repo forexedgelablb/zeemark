@@ -182,3 +182,5 @@ export function createCatalogProduct(input: CatalogProductInput): CatalogProduct
 export function canPublishProduct(product: CatalogProduct): boolean {
   return product.reviewStatus === "approved" && product.availability === "in_stock";
 }
+
+export * from "./non-binding-order-request.js";
