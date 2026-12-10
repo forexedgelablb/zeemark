@@ -28,4 +28,14 @@ describe("ZEEMARK media campaign audit history database guards", () => {
       /set_config\('zeemark\.media_campaign_audit_write', 'allowed', true\)/g,
     )).toHaveLength(2);
   });
+
+  it("bridges the existing Campaign Studio schema without discarding saved briefs", () => {
+    expect(migration).toMatch(/add column if not exists locale text not null default 'en'/i);
+    expect(migration).toMatch(/add column if not exists tone text not null default 'premium_minimal'/i);
+    expect(migration).toMatch(/alter column product_reference drop not null/i);
+    expect(migration).toMatch(/alter column creative_direction drop not null/i);
+    expect(migration).toMatch(/when 'Awareness' then 'awareness'/i);
+    expect(migration).toMatch(/when 'in_review' then 'ready_for_review'/i);
+    expect(migration).not.toMatch(/drop table public\.media_campaigns/i);
+  });
 });
