@@ -344,3 +344,22 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 2. Review the latest heads and required CI for open PRs before any merge; keep draft PRs draft where their own acceptance notes require human approval or unresolved migration review.
 3. Continue implementing and testing customer order-request lifecycle only after its non-binding boundary is explicit; do not collect customer payment or create supplier commitments.
 4. Keep supplier/product publication, PSP activation, settlement, and production deployment behind their documented human/legal approval gates.
+
+
+## ZEEMARK Supabase verification — 10 December 2026
+
+- [x] Identified the correct ZEEMARK development project as `zeemarkt-lb-dev` (`oyplifwgdduxzlqzharj`), region `eu-central-1`, status `ACTIVE_HEALTHY`. The separate `imperial-elite-drago-db` project is unrelated and must not be used for ZEEMARK work.
+- [x] Confirmed the ZEEMARK project contains the existing country-scoped catalogue, supplier, order, payment, ledger, settlement and campaign tables; all inspected public tables have RLS enabled.
+- [x] Read-only aggregate query confirmed zero Auth users, products, suppliers, orders, payments and financial ledger entries.
+- [x] Confirmed one active Edge Function, `staff-product-costs`, with JWT verification enabled.
+- [ ] No trusted staff Auth user exists; authenticated staff workflows cannot yet be exercised end-to-end.
+- [ ] Supabase issue scan reports one warning for authenticated execution of `public.staff_review_promotion`, a SECURITY DEFINER function. Its authorization body and grants require careful review with a trusted staff test account before any change.
+- [ ] The issue scan reports no RLS policies on several finance/order tables. These tables appear intended for trusted server-side workflows only; confirm their intended access model and grants before adding policies or changing permissions.
+- [ ] No production data, schema, credentials, Edge Function code or deployment settings were changed during this verification.
+
+### Next safe Supabase steps
+
+1. Confirm the authorized project-owner session and provision the first trusted Lebanon staff identity through the approved process.
+2. Review the promotion-review RPC security warning and private-table grants without weakening the current server-only boundary.
+3. Verify the existing Edge Function and its secret configuration without exposing secret values.
+4. Only then run authenticated end-to-end staff and catalogue workflows; do not create demo products or supplier records in production.
