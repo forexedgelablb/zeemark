@@ -9,3 +9,8 @@ verify_jwt = true
 
 [functions.staff-order-status]
 verify_jwt = true
+
+# This endpoint sends only the single allowlisted first-admin invitation.
+# The claim action performs its own Supabase Auth JWT verification in the handler.
+[functions.admin-bootstrap]
+verify_jwt = false
