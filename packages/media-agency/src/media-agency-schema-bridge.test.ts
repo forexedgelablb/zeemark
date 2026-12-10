@@ -22,6 +22,8 @@ describe("integrated media agency schema bridge", () => {
     expect(campaignSchema).toMatch(/alter column creative_direction drop not null/i);
     expect(campaignSchema).toMatch(/when 'Awareness' then 'awareness'/i);
     expect(campaignSchema).toMatch(/when 'in_review' then 'ready_for_review'/i);
+    expect(campaignSchema).toMatch(/drop policy if exists media_campaigns_staff_select on public\.media_campaigns/i);
+    expect(campaignSchema).toMatch(/drop policy if exists media_campaigns_staff_insert on public\.media_campaigns/i);
     expect(campaignSchema).not.toMatch(/drop table public\.media_campaigns/i);
   });
 
