@@ -154,6 +154,7 @@ export default function AdminPage() {
               {busy ? "Signing in…" : "Sign in securely"}
             </button>
             <p className={styles.helper}>Staff accounts are provisioned by an administrator. Public customer registration is not available here.</p>
+            <p className={styles.helper}><a href="/admin/setup">First administrator? Complete secure setup →</a></p>
           </form>
         )}
 
