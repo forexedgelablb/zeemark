@@ -93,7 +93,7 @@ export default function CartPage() {
     setRequestError("");
     try {
       const form = new FormData(event.currentTarget);
-      const payload = buildOrderRequestPayload({
+      const payload = { ...buildOrderRequestPayload({
         countryCode,
         customer: {
           name: String(form.get("customerName") ?? ""),
@@ -108,7 +108,7 @@ export default function CartPage() {
           notes: String(form.get("deliveryNotes") ?? ""),
         },
         lines: selections,
-      });
+      }), website: String(form.get("website") ?? "") };
       const key = idempotencyKey || crypto.randomUUID();
       if (!idempotencyKey) setIdempotencyKey(key);
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
