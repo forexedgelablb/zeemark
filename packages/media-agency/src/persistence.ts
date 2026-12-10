@@ -1,4 +1,4 @@
-import { buildCampaignDraft, type CampaignBriefInput } from "./brief.js";
+import { buildCampaignDraft, type CampaignBriefInput } from "./brief";
 
 export type MediaCampaignRow = {
   country_code: "LB" | "EG";
