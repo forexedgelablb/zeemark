@@ -42,7 +42,7 @@ describe("integrated media agency schema bridge", () => {
 
   it("prevents direct staff inserts from bypassing the draft-only creation state", () => {
     expect(draftGuard).toMatch(/and status = 'draft'/i);
-    expect(draftGuard).toMatch(/and created_by = auth\\.uid\\(\\)/i);
+    expect(draftGuard).toContain("and created_by = auth.uid()");
   });
 
   it("stores AI task outputs privately and blocks review until tasks complete", () => {
