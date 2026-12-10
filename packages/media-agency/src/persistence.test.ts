@@ -55,7 +55,7 @@ describe("media campaign persistence", () => {
       objective: "launch",
       audience: "all",
       offer: null,
-      channels: ["instagram"],
+      channels: ["Instagram"],
       creative_direction: "free text",
     })).toThrow("Campaign record is missing its saved brief payload");
   });
