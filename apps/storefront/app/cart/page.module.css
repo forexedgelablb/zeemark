@@ -48,3 +48,17 @@
   .quantity { grid-column: 2; grid-row: 1; }
   .footer { flex-direction: column; }
 }
+
+.checkoutForm { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+.checkoutForm h3 { margin: 4px 0 8px; font: 500 17px Georgia, serif; }
+.checkoutForm label { margin-top: 6px; color: #52646b; font-size: 10px; }
+.checkoutForm input, .checkoutForm textarea { width: 100%; min-width: 0; padding: 11px 10px; border: 1px solid #dce3d9; border-radius: 0; background: #fbfcf9; color: #142d3a; font: inherit; font-size: 12px; }
+.checkoutForm input:focus, .checkoutForm textarea:focus { outline: 2px solid #9bb78a; outline-offset: 1px; }
+.honeypot { position: absolute !important; left: -10000px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
+.formError { margin: 8px 0; color: #a13d35; font-size: 11px; line-height: 1.6; }
+.submitAction { width: 100%; min-height: 46px; margin-top: 10px; padding: 12px; border: 0; background: #142d3a; color: #fff; font-size: 11px; cursor: pointer; }
+.submitAction:disabled { opacity: .55; cursor: wait; }
+.orderSuccess { margin-top: 18px; padding: 16px; background: #edf0e8; color: #52646b; font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
+.orderSuccess strong { color: #142d3a; font-size: 13px; }
+.orderSuccess p { margin: 8px 0 0; }
+.orderSuccess b { color: #142d3a; }
