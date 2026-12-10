@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
   createZeemarktCatalogClient,
@@ -12,6 +12,7 @@ import {
   removeCartSelection,
   type CartSelection,
   type PublicCatalog,
+  buildOrderRequestPayload,
 } from "@zeemarkt/catalog-data";
 import styles from "./page.module.css";
 
@@ -25,6 +26,10 @@ export default function CartPage() {
   const [selections, setSelections] = useState<CartSelection[]>([]);
   const [state, setState] = useState<CartPageState>("loading");
   const [cartReady, setCartReady] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [requestError, setRequestError] = useState("");
+  const [orderReference, setOrderReference] = useState("");
+  const [idempotencyKey, setIdempotencyKey] = useState("");
 
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -80,6 +85,55 @@ export default function CartPage() {
   }, [lines]);
 
   const count = selections.reduce((sum, item) => sum + item.quantity, 0);
+
+  async function handleOrderRequest(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting || lines.length === 0 || lines.some((line) => !line.product || !line.price)) return;
+    setSubmitting(true);
+    setRequestError("");
+    try {
+      const form = new FormData(event.currentTarget);
+      const payload = { ...buildOrderRequestPayload({
+        countryCode,
+        customer: {
+          name: String(form.get("customerName") ?? ""),
+          email: String(form.get("customerEmail") ?? ""),
+          phone: String(form.get("customerPhone") ?? ""),
+        },
+        shippingAddress: {
+          line1: String(form.get("addressLine1") ?? ""),
+          line2: String(form.get("addressLine2") ?? ""),
+          city: String(form.get("city") ?? ""),
+          area: String(form.get("area") ?? ""),
+          notes: String(form.get("deliveryNotes") ?? ""),
+        },
+        lines: selections,
+      }), website: String(form.get("website") ?? "") };
+      const key = idempotencyKey || crypto.randomUUID();
+      if (!idempotencyKey) setIdempotencyKey(key);
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      if (!url || !anonKey) throw new Error("Order requests are temporarily unavailable.");
+      const client = createZeemarktCatalogClient({ supabaseUrl: url, supabaseAnonKey: anonKey, countryCode });
+      const { data, error } = await client.functions.invoke("order-request", {
+        body: payload,
+        headers: { "idempotency-key": key },
+      });
+      if (error) throw new Error(data?.error || "We could not submit your request. Please try again.");
+      if (!data?.order?.order_reference) {
+        if (data?.accepted) throw new Error("We could not verify your request. Please contact ZEEMARK.");
+        throw new Error(data?.error || "We could not confirm your request. Please try again.");
+      }
+      setOrderReference(data.order.order_reference);
+      setSelections([]);
+      setIdempotencyKey("");
+      setCartReady(true);
+    } catch (error) {
+      setRequestError(error instanceof Error ? error.message : "We could not submit your request. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <main className={styles.page}>
@@ -141,8 +195,43 @@ export default function CartPage() {
                   <strong>{formatMinorCurrency(total.amount, total.currency, "en-LB")}</strong>
                 </div>
               ))}
-              <p className={styles.disclaimer}>This is a saved cart only. Stock, delivery, final price and supplier acceptance must be re-confirmed before any order can be placed.</p>
-              <button type="button" className={styles.disabledAction} disabled>Order requests are not available yet</button>
+              {orderReference ? (
+                <div className={styles.orderSuccess} role="status">
+                  <strong>Request received</strong>
+                  <p>Your reference is <b>{orderReference}</b>. ZEEMARK will confirm supplier availability, delivery and the final payable amount before any payment is requested.</p>
+                  <Link href="/catalogue" className={styles.continue}>Continue shopping</Link>
+                </div>
+              ) : (
+                <>
+                  <p className={styles.disclaimer}>Submitting this request does not charge you. We will confirm supplier stock, delivery and the final amount before payment.</p>
+                  {lines.every((line) => line.product && line.price) && (
+                    <form className={styles.checkoutForm} onSubmit={handleOrderRequest}>
+                      <h3>Delivery details</h3>
+                      <label htmlFor="customer-name">Full name</label>
+                      <input id="customer-name" name="customerName" autoComplete="name" required maxLength={120} />
+                      <label htmlFor="customer-email">Email</label>
+                      <input id="customer-email" name="customerEmail" type="email" autoComplete="email" required maxLength={254} />
+                      <label htmlFor="customer-phone">Phone</label>
+                      <input id="customer-phone" name="customerPhone" type="tel" autoComplete="tel" required maxLength={40} />
+                      <label htmlFor="address-line1">Street address</label>
+                      <input id="address-line1" name="addressLine1" autoComplete="address-line1" required maxLength={180} />
+                      <label htmlFor="address-line2">Building / floor (optional)</label>
+                      <input id="address-line2" name="addressLine2" autoComplete="address-line2" maxLength={120} />
+                      <label htmlFor="city">City</label>
+                      <input id="city" name="city" autoComplete="address-level2" required maxLength={100} />
+                      <label htmlFor="area">Area / district (optional)</label>
+                      <input id="area" name="area" maxLength={100} />
+                      <label htmlFor="delivery-notes">Delivery notes (optional)</label>
+                      <textarea id="delivery-notes" name="deliveryNotes" rows={2} maxLength={500} />
+                      <label className={styles.honeypot} aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+                      {requestError && <p className={styles.formError} role="alert">{requestError}</p>}
+                      <button type="submit" className={styles.submitAction} disabled={submitting || lines.length === 0}>
+                        {submitting ? "Submitting request…" : "Submit order request"}
+                      </button>
+                    </form>
+                  )}
+                </>
+              )}
               <Link href="/catalogue" className={styles.continue}>Continue shopping</Link>
             </aside>
           </div>
