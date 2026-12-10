@@ -74,6 +74,10 @@ export function toMediaCampaignRow(
     throw new Error("Campaign title must be between 2 and 100 characters");
   }
 
+  const offer = [
+    input.price.trim() ? "Price: " + input.price.trim() : "",
+    input.discount.trim() ? "Offer: " + input.discount.trim() : "",
+  ].filter(Boolean).join(" | ");
   if (offer.length > 160) throw new Error("Campaign offer must be 160 characters or fewer");
 
   const payload: StoredPayload = { version: 1, input };
@@ -81,11 +85,6 @@ export function toMediaCampaignRow(
   if (creativeDirection.length > 2000) {
     throw new Error("Campaign brief is too long to fit the current ZEEMARK database field");
   }
-
-  const offer = [
-    input.price.trim() ? "Price: " + input.price.trim() : "",
-    input.discount.trim() ? "Offer: " + input.discount.trim() : "",
-  ].filter(Boolean).join(" | ");
 
   return {
     country_code: countryCode,
