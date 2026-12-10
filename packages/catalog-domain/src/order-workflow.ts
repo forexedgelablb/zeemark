@@ -85,17 +85,17 @@ export type CustomerOrderStatus =
   | "refunded";
 
 const customerOrderTransitions: Record<CustomerOrderStatus, readonly CustomerOrderStatus[]> = {
-  awaiting_payment: ["payment_pending", "cancelled"],
-  payment_pending: ["paid", "cancelled"],
-  paid: ["awaiting_supplier_confirmation", "refund_required"],
+  awaiting_payment: [],
+  payment_pending: [],
+  paid: [],
   awaiting_supplier_confirmation: ["partially_accepted", "accepted", "cancelled"],
   partially_accepted: ["accepted", "cancelled", "refund_required"],
   accepted: ["fulfilling", "cancelled"],
   fulfilling: ["fulfilled", "refund_required"],
   fulfilled: ["refund_required", "partially_refunded"],
-  cancelled: ["refund_required", "refunded"],
-  refund_required: ["partially_refunded", "refunded"],
-  partially_refunded: ["refunded"],
+  cancelled: [],
+  refund_required: [],
+  partially_refunded: [],
   refunded: [],
 };
 
