@@ -34,11 +34,11 @@ describe("ZEEMARK media campaign audit history database guards", () => {
     expect(migration).toMatch(/add column if not exists tone text not null default 'premium_minimal'/i);
     expect(migration).toMatch(/alter column product_reference drop not null/i);
     expect(migration).toMatch(/alter column creative_direction drop not null/i);
-    expect(migration).toMatch(/objective in \\([^)]*'Awareness'[^)]*'awareness'/i);
-    expect(migration).toMatch(/channels <@ array\\[[^]]*'Instagram'[^]]*'instagram'/i);
+    expect(migration).toMatch(/objective in \([^)]*'Awareness'[^)]*'awareness'/i);
+    expect(migration).toMatch(/channels <@ array\[[^]]*'Instagram'[^]]*'instagram'/i);
     expect(migration).toMatch(/'in_review'[^)]*'archived'/i);
-    expect(migration).not.toMatch(/update public\\.media_campaigns\\s+set objective/i);
-    expect(migration).toMatch(/drop policy if exists media_campaigns_staff_select on public\\.media_campaigns/i);
-    expect(migration).toMatch(/drop table public\\.media_campaigns/i) === false;
+    expect(migration).not.toMatch(/update public\.media_campaigns\s+set objective/i);
+    expect(migration).toMatch(/drop policy if exists media_campaigns_staff_select on public\.media_campaigns/i);
+    expect(migration).not.toMatch(/drop table public\.media_campaigns/i);
   });
 });
