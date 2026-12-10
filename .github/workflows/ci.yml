@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/integrated-media-agency-foundation]
   pull_request:
     types: [opened, synchronize, reopened]
     branches: [main, feat/integrated-media-agency-foundation, feat/zeemark-mcp-integration-layer]
