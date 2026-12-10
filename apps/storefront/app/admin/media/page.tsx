@@ -18,6 +18,7 @@ async function fetchSavedDrafts(supabase: ReturnType<typeof createZeemarktCatalo
     .from("media_campaigns")
     .select("id,created_at,name,product_reference,objective,audience,offer,channels,creative_direction")
     .eq("country_code", countryCode)
+    .not("creative_direction", "is", null)
     .order("created_at", { ascending: false })
     .limit(30);
   if (error) throw error;
