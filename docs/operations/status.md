@@ -387,3 +387,16 @@ Supplier marketplace integrations, automated supplier ordering, customer payment
 - [ ] First trusted LB staff account remains unprovisioned; authenticated staff workflows have not been end-to-end tested.
 - [ ] No approved suppliers/products, customer checkout, payment provider, live supplier ordering, refunds or fulfilment.
 - [ ] Draft PRs #2 (Hot Deals), #3/#4 (Media Agency), #7 (9Router capabilities) and #15 (campaign persistence) require dependency/security review before merge or activation. In particular, no 9Router runtime may be enabled until the local endpoint/model/tool-call compatibility is tested and an approved secure network path exists.
+
+
+## Integrated Media Agency runtime — 10 December 2026
+
+- [x] Applied and read-back-verified the four timestamped Media Agency schema migrations in the ZEEMARK-LB development project.
+- [x] Preserved the existing Campaign Studio table and saved briefs; legacy and integrated campaign enum values remain accepted during rollout.
+- [x] Added country-scoped campaign/product links, human approval and append-only event records, audited staff RPCs, and private AI task persistence.
+- [x] Added the integrated staff campaign workspace and specialist task runner source to the mainline codebase.
+- [x] CI includes Deno typechecking for the private Supabase Edge Function.
+- [ ] The Edge Function is not deployed yet; server-side 9Router secrets and a private HTTPS endpoint are not configured.
+- [ ] No approved products exist yet, so campaign production cannot be executed against a real catalogue item.
+- [ ] The first trusted Lebanon staff Auth account still needs secure provisioning and a real login test.
+- [ ] Image/video rendering, social publishing, scheduling and analytics remain disabled; no external actions or advertising spend are triggered.
