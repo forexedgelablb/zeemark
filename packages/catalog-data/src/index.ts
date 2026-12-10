@@ -319,3 +319,6 @@ export async function getPublicPromotions(
   if (error) throw error;
   return (data ?? []) as PublicPromotion[];
 }
+
+export { buildOrderRequestPayload } from "./order-request";
+export type { GuestOrderRequestInput } from "./order-request";
