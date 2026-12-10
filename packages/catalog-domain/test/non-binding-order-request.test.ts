@@ -47,7 +47,7 @@ describe("ZEEMARK non-binding customer order requests", () => {
       now: "2026-12-11T10:00:00.000Z",
     })).toThrow(/expired/i);
     expect(transitionNonBindingOrderRequest(
-      { ...request, status: "submitted" },
+      { ...request, status: "submitted" as const },
       "expired",
       { countryCode: "LB", now: "2026-12-11T10:00:00.000Z" },
     ).status).toBe("expired");
