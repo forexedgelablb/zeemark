@@ -43,42 +43,14 @@ alter table public.media_campaigns
   drop constraint if exists media_campaigns_status_check,
   drop constraint if exists media_campaigns_name_check;
 
-update public.media_campaigns
-set objective = case objective
-  when 'Awareness' then 'awareness'
-  when 'Engagement' then 'engagement'
-  when 'Traffic' then 'traffic'
-  when 'Conversion' then 'sales'
-  else objective
-end;
-
-update public.media_campaigns
-set channels = array(
-  select case channel
-    when 'Instagram' then 'instagram'
-    when 'Facebook' then 'facebook'
-    when 'TikTok' then 'tiktok'
-    when 'ZEEMARK homepage' then 'homepage'
-    when 'Hot Deals' then 'homepage'
-    else lower(channel)
-  end
-  from unnest(channels) as selected(channel)
-);
-
-update public.media_campaigns
-set status = case status
-  when 'in_review' then 'ready_for_review'
-  else status
-end;
-
 alter table public.media_campaigns
   add constraint media_campaigns_objective_check
-    check (objective in ('awareness', 'product_launch', 'traffic', 'sales', 'retention', 'engagement')),
+    check (objective in ('Awareness', 'Engagement', 'Traffic', 'Conversion', 'awareness', 'product_launch', 'traffic', 'sales', 'retention', 'engagement')),
   add constraint media_campaigns_audience_check
     check (length(btrim(audience)) between 3 and 500),
   add constraint media_campaigns_channels_check
     check (cardinality(channels) between 1 and 5
-      and channels <@ array['instagram', 'facebook', 'tiktok', 'youtube', 'pinterest', 'homepage']::text[]),
+      and channels <@ array['Instagram', 'Facebook', 'TikTok', 'ZEEMARK homepage', 'Hot Deals', 'instagram', 'facebook', 'tiktok', 'youtube', 'pinterest', 'homepage']::text[]),
   add constraint media_campaigns_status_check
     check (status in ('draft', 'in_production', 'ready_for_review', 'in_review', 'approved', 'scheduled', 'published', 'rejected', 'archived')),
   add constraint media_campaigns_name_check
