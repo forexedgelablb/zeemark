@@ -13,6 +13,10 @@ const taskSchema = readFileSync(
   new URL("../../../supabase/migrations/20261210140200_media_campaign_tasks.sql", import.meta.url),
   "utf8",
 );
+const draftGuard = readFileSync(
+  new URL("../../../supabase/migrations/20261210140300_media_campaign_insert_draft_guard.sql", import.meta.url),
+  "utf8",
+);
 
 describe("integrated media agency schema bridge", () => {
   it("extends the existing Campaign Studio table and preserves saved brief columns", () => {
@@ -34,6 +38,11 @@ describe("integrated media agency schema bridge", () => {
     expect(atomicOperations).toMatch(/create or replace function public\.staff_transition_media_campaign/i);
     expect(atomicOperations).toMatch(/grant execute on function public\.staff_create_media_campaign/i);
     expect(atomicOperations).toMatch(/grant execute on function public\.staff_transition_media_campaign/i);
+  });
+
+  it("prevents direct staff inserts from bypassing the draft-only creation state", () => {
+    expect(draftGuard).toMatch(/and status = 'draft'/i);
+    expect(draftGuard).toMatch(/and created_by = auth\\.uid\\(\\)/i);
   });
 
   it("stores AI task outputs privately and blocks review until tasks complete", () => {
