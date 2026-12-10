@@ -13,6 +13,7 @@ type OrderItem = {
   supplier_unit_cost_minor: number | string;
   delivery_cost_minor: number | string;
 };
+type OrderStatusEvent = { id: string; previous_status: string; new_status: string; note: string; created_at: string; actor_id: string };
 type OrderRecord = {
   id: string;
   order_reference: string;
@@ -27,8 +28,15 @@ type OrderRecord = {
   shipping_address: Record<string, string>;
   created_at: string;
   order_items: OrderItem[];
+  order_status_events?: OrderStatusEvent[];
 };
 type PageState = "loading" | "configuration" | "login" | "ready" | "error";
+const operationalTransitions: Record<string, string[]> = {
+  awaiting_supplier_confirmation: ["accepted", "partially_accepted", "cancelled"],
+  partially_accepted: ["accepted", "cancelled"],
+  accepted: ["fulfilling", "cancelled"],
+  fulfilling: ["fulfilled"],
+};
 const countryCode = process.env.NEXT_PUBLIC_ZEEMARK_COUNTRY === "EG" ? "EG" : "LB";
 
 function money(minor: number | string, currency: string) {
@@ -49,6 +57,7 @@ export default function OrderOperationsPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [records, setRecords] = useState<OrderRecord[]>([]);
+  const [updatingOrderId, setUpdatingOrderId] = useState<string | null>(null);
 
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -91,6 +100,25 @@ export default function OrderOperationsPage() {
     await loadOrders(client); setBusy(false);
   }
 
+  async function handleStatusUpdate(event: FormEvent<HTMLFormElement>, orderId: string) {
+    event.preventDefault();
+    if (!client || updatingOrderId) return;
+    const form = new FormData(event.currentTarget);
+    const status = String(form.get("status") ?? "");
+    const note = String(form.get("note") ?? "").trim();
+    setUpdatingOrderId(orderId); setMessage("");
+    const { data, error } = await client.functions.invoke("staff-order-status", {
+      body: { orderId, status, note },
+    });
+    if (error || data?.error) {
+      setMessage(data?.error || "The order could not be updated. Refresh and try again.");
+      setUpdatingOrderId(null);
+      return;
+    }
+    await loadOrders(client);
+    setUpdatingOrderId(null);
+  }
+
   async function handleLogout() {
     if (!client) return;
     await client.auth.signOut();
@@ -121,6 +149,7 @@ export default function OrderOperationsPage() {
       </form>}
       {state === "loading" && <div className={styles.notice}>Verifying staff access and loading order requests…</div>}
       {state === "error" && <div className={styles.notice}><strong>Order access could not be confirmed</strong><p>{message}</p><button className={styles.secondaryButton} onClick={handleLogout}>Return to sign in</button></div>}
+      {message && state === "ready" && <p className={styles.error}>{message}</p>}
       {state === "ready" && <section className={styles.listCard}>
         <div className={styles.sectionHead}>
           <div><p className={styles.eyebrow}>CUSTOMER REQUEST REGISTER</p><h2>Latest requests</h2></div>
@@ -144,12 +173,35 @@ export default function OrderOperationsPage() {
                 <td>{money(item.delivery_cost_minor, item.currency)}</td>
               </tr>)}
             </tbody></table></div>
+            {(order.order_status_events ?? []).length > 0 && <div style={{ marginTop: 14, padding: 14, background: "#f7f8f4" }}>
+              <p className={styles.eyebrow}>AUDIT HISTORY</p>
+              {[...(order.order_status_events ?? [])].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).map(event => <p key={event.id} className={styles.helper}>
+                {new Date(event.created_at).toLocaleString("en-LB")} · {event.previous_status.replaceAll("_", " ")} → {event.new_status.replaceAll("_", " ")} — {event.note}
+              </p>)}
+            </div>}
             <div className={styles.orderTotals}>
               <span>Subtotal: <strong>{money(order.subtotal_minor, order.currency)}</strong></span>
               <span>Shipping: <strong>{money(order.shipping_minor, order.currency)}</strong></span>
               <span>Total before supplier confirmation: <strong>{money(order.total_minor, order.currency)}</strong></span>
             </div>
             <p className={styles.helper}>Next step: confirm supplier stock, delivery and final payable amount. Do not request payment until these are verified.</p>
+            {(operationalTransitions[order.status] ?? []).length > 0 && <form onSubmit={event => handleStatusUpdate(event, order.id)} style={{ marginTop: 18, paddingTop: 16, borderTop: "1px solid #edf0ea" }}>
+              <p className={styles.eyebrow}>RECORD VERIFIED OPERATIONAL UPDATE</p>
+              <div className={styles.formGrid}>
+                <label>New order status
+                  <select name="status" required defaultValue={operationalTransitions[order.status][0]}>
+                    {operationalTransitions[order.status].map(status => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
+                  </select>
+                </label>
+                <label className={styles.full}>Internal note / supplier confirmation evidence
+                  <textarea name="note" minLength={5} maxLength={1000} required rows={3} placeholder="Record who confirmed stock, delivery estimate, tracking details, or the reason for cancellation." />
+                </label>
+              </div>
+              <button className={styles.primaryButton} type="submit" disabled={updatingOrderId !== null}>
+                {updatingOrderId === order.id ? "Saving update…" : "Save audited status"}
+              </button>
+            </form>}
+
           </article>)}
         </div>}
       </section>}

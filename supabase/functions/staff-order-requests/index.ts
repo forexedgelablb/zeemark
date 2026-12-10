@@ -26,7 +26,7 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
 
   const { data, error } = await ctx.supabaseAdmin
     .from("orders")
-    .select("id,order_reference,country_code,status,currency,subtotal_minor,shipping_minor,discount_minor,total_minor,customer_name,customer_email,customer_phone,shipping_address,created_at,order_items(id,product_title_snapshot,quantity,currency,retail_unit_price_minor,supplier_unit_cost_minor,delivery_cost_minor,supplier_id)")
+    .select("id,order_reference,country_code,status,currency,subtotal_minor,shipping_minor,discount_minor,total_minor,customer_name,customer_email,customer_phone,shipping_address,created_at,order_items(id,product_title_snapshot,quantity,currency,retail_unit_price_minor,supplier_unit_cost_minor,delivery_cost_minor,supplier_id),order_status_events(id,previous_status,new_status,note,created_at,actor_id)")
     .eq("country_code", country)
     .order("created_at", { ascending: false })
     .limit(100);

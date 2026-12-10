@@ -69,3 +69,39 @@ export function calculateSupplierPayableMinor(input: SupplierPayableInput): numb
   }
   return total;
 }
+
+export type CustomerOrderStatus =
+  | "awaiting_payment"
+  | "payment_pending"
+  | "paid"
+  | "awaiting_supplier_confirmation"
+  | "partially_accepted"
+  | "accepted"
+  | "fulfilling"
+  | "fulfilled"
+  | "cancelled"
+  | "refund_required"
+  | "partially_refunded"
+  | "refunded";
+
+const customerOrderTransitions: Record<CustomerOrderStatus, readonly CustomerOrderStatus[]> = {
+  awaiting_payment: [],
+  payment_pending: [],
+  paid: [],
+  awaiting_supplier_confirmation: ["partially_accepted", "accepted", "cancelled"],
+  partially_accepted: ["accepted", "cancelled", "refund_required"],
+  accepted: ["fulfilling", "cancelled"],
+  fulfilling: ["fulfilled", "refund_required"],
+  fulfilled: ["refund_required", "partially_refunded"],
+  cancelled: [],
+  refund_required: [],
+  partially_refunded: [],
+  refunded: [],
+};
+
+export function canTransitionCustomerOrder(
+  current: CustomerOrderStatus,
+  next: CustomerOrderStatus,
+): boolean {
+  return customerOrderTransitions[current]?.includes(next) ?? false;
+}

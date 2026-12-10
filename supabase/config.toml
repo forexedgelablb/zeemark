@@ -6,3 +6,6 @@ verify_jwt = true
 
 [functions.media-agent-runner]
 verify_jwt = true
+
+[functions.staff-order-status]
+verify_jwt = true
