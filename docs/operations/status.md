@@ -32,7 +32,7 @@ This section supersedes earlier status entries that referred to the former devel
 
 - One-piece ordering is a ZEEMARK launch rule: reject any exact SKU whose supplier-confirmed minimum exceeds one.
 - Alibaba MOQ-1 search listings are candidate signals only; they do not prove one-piece dropshipping, Lebanon shipping, neutral packaging, post-order payment, or image rights.
-- Added **Poshewix** as a local Lebanon supplier lead, `pending_review`. Its official website advertises single-piece retail shopping and wholesale deals for shops/resellers, and lists local delivery at USD 4 in 1–4 days (free above USD 50). Wholesale MOQ/pricing, direct fulfilment for ZEEMARK, stock, reseller terms, image rights and payment terms remain unverified.
+- Added **Poshewix** as a local Lebanon supplier lead, `pending_review`. Its official website advertises single-piece shopping and wholesale deals for shops/resellers. The contact-page FAQ states Beirut delivery USD 3 (usually next day), outside Beirut USD 4 (1–2 days), and free above USD 50; the homepage separately states USD 4 in 1–4 days, so obtain a written destination-specific quote. Public retail examples include rings around USD 3.50–4.20 and a stainless-steel arm cuff around USD 5.60; these are not ZEEMARK wholesale prices. Wholesale MOQ/pricing, direct fulfilment, neutral packaging, stock, reseller permission, image rights, returns/defects and payment terms remain unverified. Sources: https://poshewix.com/ and https://poshewix.com/pages/contact.
 - No supplier has been approved, no supplier RFQ has been sent, no sample or purchase has been made, and no product has been published.
 
 ## Current release blockers
