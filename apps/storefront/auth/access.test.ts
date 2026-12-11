@@ -28,7 +28,14 @@ describe("hasCountryStaffAccess", () => {
     }, "LB")).toBe(false);
   });
 
-  it("does not trust user-editable user_metadata for staff access", () => {\n    expect(hasCountryStaffAccess({\n      sub: "user-6",\n      user_metadata: { role: "catalog_admin", country_code: "LB" },\n    }, "LB")).toBe(false);\n  });\n\n  it("rejects staff assigned to another country", () => {
+  it("does not trust user-editable user_metadata for staff access", () => {
+    expect(hasCountryStaffAccess({
+      sub: "user-6",
+      user_metadata: { role: "catalog_admin", country_code: "LB" },
+    }, "LB")).toBe(false);
+  });
+
+  it("rejects staff assigned to another country", () => {
     expect(hasCountryStaffAccess({
       sub: "user-5",
       app_metadata: { role: "catalog_admin", country_code: "EG" },
