@@ -1,4 +1,5 @@
-import { createBrowserClient } from "@supabase/ssr";\nimport type { SupabaseClient } from "@supabase/supabase-js";
+import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type MarketplaceCountry = "LB" | "EG";
 export type ProductReviewStatus = "draft" | "pending_review" | "approved" | "rejected";
