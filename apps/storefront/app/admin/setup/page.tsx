@@ -78,6 +78,24 @@ export default function FirstAdminSetupPage() {
     router.refresh();
   }
 
+  async function sendPasswordReset() {
+    if (!client || busy || !email.trim()) {
+      setMessage("Enter the designated ZEEMARK administrator email first.");
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: "https://zeemark-lb.onrender.com/admin/setup",
+    });
+    if (error) {
+      setMessage("The password reset email could not be sent. Check the administrator email and try again.");
+    } else {
+      setMessage("If this is the designated administrator email, a secure password-reset link has been sent. Open it in this browser, then set a new password on this page.");
+    }
+    setBusy(false);
+  }
+
   async function requestInvitation() {
     if (!client || busy) return;
     setBusy(true);
@@ -168,6 +186,10 @@ export default function FirstAdminSetupPage() {
           <button className={styles.primaryButton} type="submit" disabled={busy || !client}>
             {busy ? "Verifying and activating…" : "Sign in and activate administrator"}
           </button>
+          <button className={styles.secondaryButton} type="button" disabled={busy || !client} onClick={sendPasswordReset}>
+            {busy ? "Sending secure link…" : "Forgot password? Send reset link"}
+          </button>
+          {message && <p className={styles.error} role="status">{message}</p>}
         </form>
         <div className={styles.notice}>
           <p className={styles.eyebrow}>HAVE NOT ACCEPTED THE INVITATION?</p>
