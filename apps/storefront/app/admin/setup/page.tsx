@@ -11,6 +11,8 @@ export default function FirstAdminSetupPage() {
   const router = useRouter();
   const [client, setClient] = useState<ReturnType<typeof createZeemarktCatalogClient> | null>(null);
   const [state, setState] = useState<SetupState>("loading");
+  const [email, setEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [message, setMessage] = useState("");
@@ -42,6 +44,39 @@ export default function FirstAdminSetupPage() {
     });
     return () => { active = false; };
   }, []);
+
+  async function signInAndActivate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!client || busy) return;
+    setBusy(true);
+    setMessage("");
+    const { error: signInError } = await client.auth.signInWithPassword({
+      email: email.trim(),
+      password: loginPassword,
+    });
+    if (signInError) {
+      setMessage("We could not sign you in. Use the same ZEEMARK email and password that accepted the invitation.");
+      setBusy(false);
+      return;
+    }
+
+    const { data, error } = await client.functions.invoke("admin-bootstrap", {
+      body: { action: "claim" },
+    });
+    if (error || data?.error) {
+      setMessage(data?.error || "Your invited account could not be activated. Please retry.");
+      setBusy(false);
+      return;
+    }
+
+    await client.auth.refreshSession();
+    setLoginPassword("");
+    setMessage(data?.message || "Administrator access is active.");
+    setState("complete");
+    setBusy(false);
+    router.replace("/admin");
+    router.refresh();
+  }
 
   async function requestInvitation() {
     if (!client || busy) return;
@@ -121,14 +156,26 @@ export default function FirstAdminSetupPage() {
 
       {state === "loading" && <div className={styles.notice}>Checking your secure invitation session…</div>}
       {state === "invite" && <section className={styles.loginCard}>
-        <p className={styles.eyebrow}>STEP 1 · EMAIL INVITATION</p>
-        <h2>Request the administrator invitation</h2>
-        <p className={styles.helper}>ZEEMARK will send one invitation to the designated administrator email already configured for this project. Only the owner of that mailbox can accept it.</p>
-        {message && <p className={styles.success}>{message}</p>}
-        <button className={styles.primaryButton} type="button" disabled={busy || !client} onClick={requestInvitation}>
-          {busy ? "Sending invitation…" : "Send secure invitation"}
-        </button>
-        <p className={styles.helper}>After accepting the email invitation, return to this page to set your password and activate administrator access.</p>
+        <p className={styles.eyebrow}>STEP 1 · VERIFY YOUR INVITED ACCOUNT</p>
+        <h2>Finish administrator setup</h2>
+        <p className={styles.helper}>If you have already accepted the ZEEMARK invitation, sign in with that same email and password below. ZEEMARK will verify the invitation and activate your Lebanon administrator role.</p>
+        <form onSubmit={signInAndActivate}>
+          <label htmlFor="existing-admin-email">ZEEMARK email</label>
+          <input id="existing-admin-email" type="email" autoComplete="username" required value={email} onChange={event => setEmail(event.target.value)} />
+          <label htmlFor="existing-admin-password">Password</label>
+          <input id="existing-admin-password" type="password" autoComplete="current-password" required value={loginPassword} onChange={event => setLoginPassword(event.target.value)} />
+          {message && <p className={styles.error}>{message}</p>}
+          <button className={styles.primaryButton} type="submit" disabled={busy || !client}>
+            {busy ? "Verifying and activating…" : "Sign in and activate administrator"}
+          </button>
+        </form>
+        <div className={styles.notice}>
+          <p className={styles.eyebrow}>HAVE NOT ACCEPTED THE INVITATION?</p>
+          <p className={styles.helper}>Request the one-time invitation below. It is restricted to the administrator email configured in Supabase.</p>
+          <button className={styles.secondaryButton} type="button" disabled={busy || !client} onClick={requestInvitation}>
+            {busy ? "Sending invitation…" : "Send secure invitation"}
+          </button>
+        </div>
       </section>}
       {state === "password" && <form className={styles.loginCard} onSubmit={completeSetup}>
         <p className={styles.eyebrow}>STEP 2 · VERIFY AND ACTIVATE</p>
