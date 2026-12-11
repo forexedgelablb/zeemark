@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createZeemarktCatalogClient } from "@zeemarkt/catalog-data";
 import styles from "../suppliers/page.module.css";
@@ -43,14 +43,10 @@ export default function FirstAdminSetupPage() {
         recoveryDetected.current = true;
         setState("password");
         setMessage("Recovery verified. Choose a new administrator password below.");
-      } else if (session && stateIsPending) {
-        setState("password");
       }
     });
-    let stateIsPending = true;
     supabase.auth.getSession().then(({ data, error }) => {
       if (!active) return;
-      stateIsPending = false;
       if (error) {
         setMessage("We could not verify the recovery session. Open the newest password-reset email link again.");
         setState("error");
