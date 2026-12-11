@@ -522,3 +522,13 @@ The Render Free deployment is a pilot environment, not a certification of public
 - No supplier was contacted, no RFQ was sent, no sample/purchase was made, and no supplier or SKU was approved or published.
 - Deployment/CI state at this read-back: commit `10bcc26459d7e059986c8de2ff8cab9c9ae6cda1` has a queued Render deployment and GitHub CI run #452 still in progress. A prior documentation-only commit `6effb7a1b6347d733d246f344c0c55a188ca95fc` is live; later queued commits may supersede it.
 - Launch remains blocked by verified one-piece supplier terms and SKU-level economics, plus the absence of approved products. Do not claim ZEEMARK is ready for paid sales.
+
+
+## Poshewix one-piece pilot SKU desk screen — 11 December 2026
+
+- [x] Added `docs/suppliers/poshewix-one-piece-pilot-candidates.md` with three exact public SKU candidates, source URLs, captured retail/stock snapshots, provisional delivery arithmetic, and the written-evidence gates required before listing.
+- [x] Official Poshewix pages confirm single-piece retail and wholesale offers to shops/resellers in Lebanon, but public delivery fees/thresholds conflict across pages; obtain a written destination-specific quote.
+- [x] Candidate retail snapshots: Square golden shape ear piercing (6mm), SKU `SK79481336`, public $2.00 / 11 units in the prior supplier-record snapshot; Butterfly Pearl Drop Earrings, SKU `4114418126`, public $5.00 / 4 units in that snapshot; Stainless steel small Clover Bracelet, SKU `SK74644392`, public sale $3.50 / 4 units in the current public search result.
+- [ ] None of these retail prices is a ZEEMARK wholesale cost. No reseller discount, image-use licence, direct fulfilment, neutral packaging, stock reservation, post-order payment or B2B defect/return agreement has been confirmed.
+- [ ] No product row was created, no supplier status changed, and no supplier was contacted or purchased from. Do not publish until all mandatory gates are documented and approved.
+- [ ] This commit is documentation-only; Render deployment and CI must be checked separately before describing it as live.
