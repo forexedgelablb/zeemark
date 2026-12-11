@@ -10,7 +10,8 @@
     }
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.57.4"
+    "@supabase/supabase-js": "^2.57.4",
+    "@supabase/ssr": "0.12.7"
   },
   "devDependencies": {
     "typescript": "^5.7.2",
@@ -20,4 +21,4 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
   }
-}
+}\n
