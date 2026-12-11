@@ -1,3 +1,48 @@
+# Current production verification — 11 December 2026
+
+This section supersedes earlier status entries that referred to the former development project or reported zero supplier records. Historical entries below are retained as an audit trail.
+
+## Verified infrastructure
+
+- Main repository: `forexedgelablb/zeemark`, branch `main`.
+- Render service: `zeemark-lb`, service ID `srv-dc9a1jrrjlhs73bnq7e0`, Free plan, Frankfurt, auto-deploy from `main`.
+- Latest verified deployment: `dep-dce5f9eq1p3s73a53hng`, commit `faa2f9e36fc2b597f5a958c1290af9d759ed7985`, status `live`.
+- Latest commit CI check: Typecheck and test completed successfully on 11 December 2026.
+- Active ZEEMARK-LB production Supabase project: `ZEEMARK-LB-PRODUCTION`, ref `dkjjxhpxrpomehizbskj`, `eu-central-1`, `ACTIVE_HEALTHY`. Do not use Imperial Elite's Supabase project.
+
+## Verified production data
+
+- Six active Lebanon categories.
+- 61 supplier leads, all still `pending_review`.
+- Zero products and zero product price rules.
+- Zero customer orders.
+- One Auth identity with trusted app metadata `role=catalog_admin` and `country_code=LB`.
+- Supplier leads are not supplier approvals. Do not mark a supplier approved from a public listing or MOQ badge alone.
+
+## Order-request capability
+
+- Edge Functions `order-request`, `staff-order-requests`, and `staff-order-status` are deployed and active.
+- Public `order-request` accepts guest requests through a server-side service-role call; the underlying privileged database function is not executable by anon/authenticated browser roles.
+- The order request is non-payment and non-binding: supplier availability, final delivery and final amount must be confirmed before any payment request.
+- Quantity validation accepts one unit (1–10). The database function selects only approved, in-stock, published products with an approved supplier and active customer price.
+- The end-to-end customer flow cannot yet be completed with a real item because the production catalogue contains zero products.
+- No card capture, paid checkout, refund, supplier purchase or settlement is active.
+
+## One-piece sourcing update
+
+- One-piece ordering is a ZEEMARK launch rule: reject any exact SKU whose supplier-confirmed minimum exceeds one.
+- Alibaba MOQ-1 search listings are candidate signals only; they do not prove one-piece dropshipping, Lebanon shipping, neutral packaging, post-order payment, or image rights.
+- Added **Poshewix** as a local Lebanon supplier lead, `pending_review`. Its official website advertises single-piece retail shopping and wholesale deals for shops/resellers, and lists local delivery at USD 4 in 1–4 days (free above USD 50). Wholesale MOQ/pricing, direct fulfilment for ZEEMARK, stock, reseller terms, image rights and payment terms remain unverified.
+- No supplier has been approved, no supplier RFQ has been sent, no sample or purchase has been made, and no product has been published.
+
+## Current release blockers
+
+1. Verify supplier-specific one-piece reseller terms, exact SKU availability, shipping to Lebanon, returns/defects, image permission and one-unit landed cost.
+2. Approve the first supplier and product only after all evidence gates pass; then exercise the public order-request flow using that real approved SKU.
+3. Complete legal/bank/PSP underwriting before enabling customer payment collection.
+4. Review the current Supabase warning-level security findings, including leaked-password protection configuration and the exposed authenticated SECURITY DEFINER promotion-review RPC, without weakening the server-only order/finance boundaries.
+5. Keep all supplier purchases, payments, refunds, publication and payouts behind human approval.
+
 # ZEEMARK Project Status
 
 Last verified: 2026-12-10
