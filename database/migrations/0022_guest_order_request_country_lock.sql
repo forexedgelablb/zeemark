@@ -37,7 +37,7 @@ begin
     raise exception 'Marketplace country does not match this database';
   end if;
   if length(v_name) < 2 or length(v_name) > 120 then raise exception 'Enter your full name'; end if;
-  if length(v_email) > 254 or v_email !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$' then raise exception 'Enter a valid email address'; end if;
+  if length(v_email) > 254 or v_email !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$' then raise exception 'Enter a valid email address'; end if;
   if length(v_phone) < 6 or length(v_phone) > 40 then raise exception 'Enter a valid phone number'; end if;
   if jsonb_typeof(p_shipping_address) <> 'object'
      or length(btrim(coalesce(p_shipping_address->>'line1',''))) < 3
@@ -117,8 +117,9 @@ begin
       v_product.currency,v_product.supplier_cost_minor,v_product.customer_price_minor,v_product.delivery_cost_minor);
   end loop;
 
-  return jsonb_build_object('id',v_order_id,'order_reference',v_reference,'status','awaiting_supplier_confirmation',
-    'currency',v_currency,'subtotal_minor',v_subtotal,'total_minor',v_subtotal);
+  return jsonb_build_object('id',v_order_id,'order_reference',v_reference,
+    'status','awaiting_supplier_confirmation','currency',v_currency,
+    'subtotal_minor',v_subtotal,'total_minor',v_subtotal);
 end;
 $$;
 revoke all on function public.create_guest_order_request(text,text,text,text,jsonb,text,jsonb) from public, anon, authenticated;
