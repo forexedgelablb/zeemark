@@ -1,3 +1,34 @@
+# Current production verification — 11 December 2026 (continued)
+
+This entry supersedes earlier counts and deployment references below.
+
+## Verified current state
+- Latest Render deployment: `dep-dce5hjj855lc73d3ruq0`, commit `7ebba96464e74f9f0954d8100955f716e284fa94`, status `live`; Render service `zeemark-lb` remains on the Free plan in Frankfurt.
+- GitHub Actions CI for that exact deployed commit completed successfully (run #444).
+- Production Supabase project: `ZEEMARK-LB-PRODUCTION`, ref `dkjjxhpxrpomehizbskj`.
+- Current live Lebanon counts, read directly from production: 72 supplier leads; all 72 are `pending_review`; zero approved suppliers; zero products; zero price rules; zero orders.
+- The earlier 61-lead figure is superseded by this fresh database count. Supplier candidates are leads only, not approved partners.
+
+## Additional local jewelry supplier evidence
+- Existing `Silver City Jewellery` lead enriched with official site and wholesale contact page. Its official About page describes a Lebanese sterling-silver retailer/wholesaler; contact page lists wholesale phone +961 3 347 185 and Bourj Hammoud address. Official site states 925 sterling silver, 2–3 business-day domestic delivery and a 7-day return window for eligible unused online purchases. Still unverified: ZEEMARK wholesale price list, MOQ of one, SKU stock, reseller/image rights, direct-to-customer fulfilment, neutral packaging, post-order payment and B2B returns/defects. Sources: https://silvercityjewellery.com/pages/about-us and https://silvercityjewellery.com/pages/contact-us.
+- Existing `AGII Silver Jewellery Wholesale` lead enriched with the public business profile/domain and contact details. Public listings describe a Beirut silver wholesaler, showroom at Mar Elias St, Kanafani Center, and phone +961 1 309 932. Treat the website/domain and contact as requiring direct confirmation. Still unverified: legal entity, one-piece MOQ, reseller prices, stock, delivery, image rights, direct fulfilment, payment timing and B2B returns/defects. Source: https://www.gemlis.com/LB/Beirut/197237533645354/AG2 and https://www.agiiplata.com/.
+- Both records remain `pending_review`; no supplier was approved, contacted, sampled or purchased from.
+
+## Security review — current finding
+- Supabase Security Issues reports two warning-level findings: leaked-password protection disabled, and `public.staff_review_promotion(uuid,text)` is a `SECURITY DEFINER` function executable by `authenticated`.
+- Read-only ACL inspection shows the function is executable by `authenticated` and `service_role`; it is not granted to `anon` or `PUBLIC`. Its body requires a signed-in identity, trusted `app_metadata.role` of `catalog_admin` or `supplier_manager`, and matching country claim before modifying a promotion. This reduces exposure but does not remove the warning. Do not change grants or execution mode until all call sites and the trusted staff review path are checked; keep the server-only order/finance boundaries intact.
+- Supabase documentation explains that SECURITY DEFINER functions run with owner privileges and should have narrowly scoped EXECUTE grants; review the function's intended callers before modifying it: https://supabase.com/docs/guides/observability/advisors?lint=0029_authenticated_security_definer_function_executable.
+- Leaked-password protection is an Auth configuration warning, not evidence that an account password was leaked. Confirm plan eligibility and the correct Email provider setting before attempting to enable it: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
+
+## Still blocking public sales
+- No approved suppliers or published SKUs; customer catalogue is empty.
+- No real-item order journey has been tested end-to-end.
+- No paid checkout, card capture, refunds, supplier purchases, or settlements are active.
+- One-piece ordering remains a hard rule: publish only exact SKUs with written MOQ `1` or less and verified Lebanon fulfilment economics.
+- Supplier outreach, samples, purchases, customer charges, publishing and payouts remain behind explicit human approval.
+
+---
+
 # Current production verification — 11 December 2026
 
 This section supersedes earlier status entries that referred to the former development project or reported zero supplier records. Historical entries below are retained as an audit trail.
