@@ -15,6 +15,6 @@ services:
       - key: NEXT_PUBLIC_ZEEMARKT_COUNTRY
         value: LB
       - key: NEXT_PUBLIC_SUPABASE_URL
-        value: https://oyplifwgdduxzlqzharj.supabase.co
+        value: https://dkjjxhpxrpomehizbskj.supabase.co
       - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
-        value: sb_publishable_veTOx1NHaMEn9ZJsaZoelQ_-5sF4VG7
+        value: sb_publishable_ClRebjjeauO_pmA0Q8bANw_DcHE5amG
