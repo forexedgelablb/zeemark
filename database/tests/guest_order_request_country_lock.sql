@@ -1,5 +1,5 @@
 -- Regression test: the guest order RPC must enforce the country pinned to this database.
--- Run after 0004_zeemarkt_lb_database_country_lock.sql and 0018_guest_order_request_atomic_submission.sql.
+-- Run after 0004_zeemarkt_lb_database_country_lock.sql and 0022_guest_order_request_country_lock.sql.
 -- This test is read-only: the expected country-lock rejection occurs before any insert.
 do $$
 begin
