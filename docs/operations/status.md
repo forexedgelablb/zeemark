@@ -509,3 +509,16 @@ The Render Free deployment is a pilot environment, not a certification of public
 - [x] Added **Hersh Jewellery** as a pending Lebanon wholesale lead. Its official About page describes a Beirut silver-jewellery business with a wholesale showroom in Barbir and a 925 silver range. Displayed prices are retail examples only, not ZEEMARK wholesale costs. Source: https://hershjewellery.com/pages/about-us.
 - [x] Both supplier records remain `pending_review`; no outreach, approval, sample, purchase or product publication occurred.
 - [ ] Written MOQ-one reseller pricing, SKU-level stock, shipping, direct fulfilment, packaging, payment timing, image rights and B2B returns/defects remain unverified.
+
+
+## Supplier sourcing and production refresh — 11 December 2026 (latest read-back)
+
+- Production Supabase read-back: 84 supplier records; all 84 are `pending_review`; zero approved suppliers; zero products; zero price rules; zero orders. The earlier 77-lead count is superseded.
+- Three local jewelry/accessory leads are present in the production supplier table and remain pending:
+  - **Sernay** — official site advertises handmade gold-plated jewelry and B2B wholesale inquiries; Beirut/Bourj Hammoud contact is listed. MOQ-one, reseller price list, SKU stock, ZEEMARK fulfilment, image rights and post-order payment are not established. Source: https://ser-nay.com/ and https://ser-nay.com/contact-sernay/.
+  - **JLC Atelier** — Beirut-based jewelry/accessory development and manufacturing studio; its site advertises no MOQ and sampling from a single prototype. This is a custom-development/manufacturing lead, not proof of ready-stock single-piece dropshipping. Quote, production lead time, unit economics, fulfilment and content rights require direct written confirmation. Source: https://www.jlcatelier.com/.
+  - **STRASSCO** — public business listing describes wholesale and retail beads, crystals and jewelry-making supplies in Zalka. This is a components/supplies lead, not yet a finished consumer-product supplier. Ready-to-sell SKUs, reseller terms, MOQ, fulfilment and price list remain unknown. Source: https://www.strassco.com/ and https://www.gemlis.com/LB/Beirut/446690745514880/Strassco.
+- Additional local businesses surfaced for future screening include Jad Jewelry, Orjoan, Cult Wholesale and Deker Bros; public listings suggest relevant wholesale activity but do not prove MOQ-one or direct fulfilment. Do not approve or publish from directory evidence.
+- No supplier was contacted, no RFQ was sent, no sample/purchase was made, and no supplier or SKU was approved or published.
+- Deployment/CI state at this read-back: commit `10bcc26459d7e059986c8de2ff8cab9c9ae6cda1` has a queued Render deployment and GitHub CI run #452 still in progress. A prior documentation-only commit `6effb7a1b6347d733d246f344c0c55a188ca95fc` is live; later queued commits may supersede it.
+- Launch remains blocked by verified one-piece supplier terms and SKU-level economics, plus the absence of approved products. Do not claim ZEEMARK is ready for paid sales.
