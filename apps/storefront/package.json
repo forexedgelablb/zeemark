@@ -5,8 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "serve out --listen tcp://0.0.0.0:${PORT:-3000}",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "start": "next start -H 0.0.0.0 -p ${PORT:-3000}",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
   },
   "dependencies": {
     "@zeemarkt/catalog-data": "workspace:*",
@@ -14,12 +15,14 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "serve": "14.2.4",
-    "@zeemarkt/media-agency": "workspace:*"
+    "@zeemarkt/media-agency": "workspace:*",
+    "@supabase/ssr": "0.12.7"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
   }
-}
+}\n
