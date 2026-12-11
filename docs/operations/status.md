@@ -502,3 +502,10 @@ Verified against the current mainline after PR #36:
 6. Configure the 9Router-backed agent runtime only through a secure hosted endpoint and server-side secrets; keep all supplier, publication and financial actions behind human approval.
 
 The Render Free deployment is a pilot environment, not a certification of public-launch readiness. No supplier, product, customer or financial records were seeded as part of this refresh.
+
+
+## Supplier sourcing continuation — 11 December 2026
+- [x] Added **Canivro** as a pending Lebanon wholesale lead. Its official accessories page invites retail-partner wholesale enquiries and says minimums, prices, availability and delivery are confirmed individually; no one-piece MOQ or fulfilment promise is assumed. Source: https://canivro.com/collections/accessories.
+- [x] Added **Hersh Jewellery** as a pending Lebanon wholesale lead. Its official About page describes a Beirut silver-jewellery business with a wholesale showroom in Barbir and a 925 silver range. Displayed prices are retail examples only, not ZEEMARK wholesale costs. Source: https://hershjewellery.com/pages/about-us.
+- [x] Both supplier records remain `pending_review`; no outreach, approval, sample, purchase or product publication occurred.
+- [ ] Written MOQ-one reseller pricing, SKU-level stock, shipping, direct fulfilment, packaging, payment timing, image rights and B2B returns/defects remain unverified.
