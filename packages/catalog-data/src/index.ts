@@ -1,4 +1,5 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type MarketplaceCountry = "LB" | "EG";
 export type ProductReviewStatus = "draft" | "pending_review" | "approved" | "rejected";
@@ -93,7 +94,7 @@ export function createZeemarktCatalogClient(
     throw new Error("Unsupported ZEEMARKT country");
   }
 
-  return createClient(environment.supabaseUrl, environment.supabaseAnonKey, {
+  return createBrowserClient(environment.supabaseUrl, environment.supabaseAnonKey, {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
