@@ -38,7 +38,8 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const { data: { claims } } = await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims ?? null;
 
   if (isPublicAdminPage) {
     response.headers.set("Cache-Control", "private, no-store");
