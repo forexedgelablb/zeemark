@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createZeemarktCatalogClient } from "@zeemarkt/catalog-data";
 import styles from "../suppliers/page.module.css";
+import { resolveAdminSetupState, type SetupState } from "./setup-state";
 
-type SetupState = "loading" | "invite" | "password" | "complete" | "error";
 
 export default function FirstAdminSetupPage() {
   const router = useRouter();
@@ -33,16 +33,35 @@ export default function FirstAdminSetupPage() {
     });
     setClient(supabase);
     let active = true;
+    // Supabase may finish exchanging the recovery code after getSession resolves.
+    // Listen for PASSWORD_RECOVERY first so a late empty getSession result cannot
+    // replace the password form with the ordinary invitation sign-in screen.
+    const recoveryDetected = { current: false };
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
+      if (event === "PASSWORD_RECOVERY") {
+        recoveryDetected.current = true;
+        setState("password");
+        setMessage("Recovery verified. Choose a new administrator password below.");
+      } else if (session && stateIsPending) {
+        setState("password");
+      }
+    });
+    let stateIsPending = true;
     supabase.auth.getSession().then(({ data, error }) => {
       if (!active) return;
+      stateIsPending = false;
       if (error) {
-        setMessage("We could not verify the invitation session. Open the latest invitation email again.");
+        setMessage("We could not verify the recovery session. Open the newest password-reset email link again.");
         setState("error");
         return;
       }
-      setState(data.session ? "password" : "invite");
+      setState(resolveAdminSetupState(Boolean(data.session), recoveryDetected.current));
     });
-    return () => { active = false; };
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+    };
   }, []);
 
   async function signInAndActivate(event: FormEvent<HTMLFormElement>) {
