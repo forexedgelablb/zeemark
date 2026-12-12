@@ -97,19 +97,29 @@ export function calculateSellingPrice(input: SellingPriceInput): SellingPriceRes
 
   const denominator = BigInt(10_000 - input.paymentFeeBps - input.targetMarginBps);
   const fixedCost = BigInt(totalFixedCostMinor);
-  const price = (fixedCost * BigInt(10_000) + denominator - BigInt(1)) / denominator;
+  const feeRate = BigInt(input.paymentFeeBps);
+  const marginRate = BigInt(input.targetMarginBps);
+  let price = (fixedCost * BigInt(10_000) + denominator - BigInt(1)) / denominator;
+  let paymentFee = (price * feeRate + BigInt(9_999)) / BigInt(10_000);
+  let grossProfit = price - fixedCost - paymentFee;
+
+  // Percentage fees are rounded up to the smallest currency unit. Adjust the
+  // initial mathematical estimate until the rounded transaction still meets
+  // the requested margin, rather than silently under-delivering the target.
+  while (grossProfit * BigInt(10_000) < price * marginRate) {
+    price += BigInt(1);
+    paymentFee = (price * feeRate + BigInt(9_999)) / BigInt(10_000);
+    grossProfit = price - fixedCost - paymentFee;
+  }
+
   if (price > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new Error("Calculated customer price exceeds the safe integer range.");
   }
   const customerPriceMinor = Number(price);
-
-  const estimatedPaymentFeeMinor = Number(
-    (price * BigInt(input.paymentFeeBps) + BigInt(9_999)) / BigInt(10_000),
-  );
-  const estimatedGrossProfitMinor =
-    customerPriceMinor - totalFixedCostMinor - estimatedPaymentFeeMinor;
+  const estimatedPaymentFeeMinor = Number(paymentFee);
+  const estimatedGrossProfitMinor = Number(grossProfit);
   const actualGrossMarginBps = Number(
-    (BigInt(estimatedGrossProfitMinor) * BigInt(10_000)) / price,
+    (grossProfit * BigInt(10_000)) / price,
   );
 
   return {
