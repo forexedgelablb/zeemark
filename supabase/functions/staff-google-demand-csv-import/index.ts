@@ -2,7 +2,7 @@ import { withSupabase } from "npm:@supabase/server";
 import {
   parseGoogleKeywordPlannerCsv,
   type GoogleDemandLanguage,
-} from "../../../packages/catalog-domain/src/google-keyword-planner-csv.ts";
+} from "../../../packages/catalog-domain/src/google-search-demand.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
