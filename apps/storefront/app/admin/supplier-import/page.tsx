@@ -137,7 +137,7 @@ export default function SupplierImportPage() {
             <section className={styles.preview}>
               <div className={styles.previewHead}><div><p className={styles.eyebrow}>STEP 02 · REVIEW ONLY</p><h2>{fileName}</h2></div><span>{rows.length} offer rows</span></div>
               <div className={styles.tableWrap}>
-                <table><thead><tr><th>Row</th><th>Supplier / product</th><th>SKU / variant</th><th>Cost</th><th>Landed cost</th><th>Status & issues</th></tr></thead>
+                <table className={styles.table}><thead><tr><th>Row</th><th>Supplier / product</th><th>SKU / variant</th><th>Cost</th><th>Landed cost</th><th>Status & issues</th></tr></thead>
                   <tbody>{rows.map(row => <tr key={row.rowNumber}>
                     <td>{row.rowNumber}</td>
                     <td><strong>{row.supplier || "Supplier missing"}</strong><small>{row.title || "Product title missing"}</small></td>
