@@ -20,6 +20,8 @@ create table public.supplier_catalogue_import_batches (
   constraint supplier_catalogue_import_batches_supplier_fk
     foreign key (country_code, supplier_id)
     references public.suppliers(country_code, id) on delete restrict,
+  constraint supplier_catalogue_import_batches_country_supplier_id_key
+    unique (country_code, supplier_id, id),
   constraint supplier_catalogue_import_batches_counts_check
     check (accepted_rows + rejected_rows <= total_rows)
 );
@@ -29,8 +31,7 @@ create index supplier_catalogue_import_batches_supplier_created_idx
 
 create table public.supplier_catalogue_import_rows (
   id uuid primary key default gen_random_uuid(),
-  batch_id uuid not null
-    references public.supplier_catalogue_import_batches(id) on delete restrict,
+  batch_id uuid not null,
   country_code character(2) not null check (country_code in ('LB', 'EG')),
   supplier_id uuid not null,
   source_row_number integer not null check (source_row_number >= 2),
@@ -55,9 +56,12 @@ create table public.supplier_catalogue_import_rows (
   constraint supplier_catalogue_import_rows_sales_window_check
     check ((reported_units_sold is null and sales_window_days is null)
         or (reported_units_sold is not null and sales_window_days is not null)),
-  constraint supplier_catalogue_import_rows_batch_fk
+  constraint supplier_catalogue_import_rows_supplier_fk
     foreign key (country_code, supplier_id)
-    references public.suppliers(country_code, id) on delete restrict
+    references public.suppliers(country_code, id) on delete restrict,
+  constraint supplier_catalogue_import_rows_batch_fk
+    foreign key (country_code, supplier_id, batch_id)
+    references public.supplier_catalogue_import_batches(country_code, supplier_id, id) on delete restrict
 );
 
 create index supplier_catalogue_import_rows_batch_idx
