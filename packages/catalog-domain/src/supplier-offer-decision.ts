@@ -1,5 +1,6 @@
 export type OfferCountryCode = "LB" | "EG";
 
+export type GoogleSearchEvidenceSource = "google_keyword_planner" | "google_trends";
 export type MarketDemandEvidenceSource =
   | "observed_market_orders"
   | "marketplace_rankings"
@@ -40,6 +41,9 @@ export interface SupplierOfferComparisonInput {
   handlingCostMinor: number | null;
   paymentFeeBasisPoints: number | null;
   localSellingPriceMinor: number | null;
+  /** Primary country-specific demand evidence from Google Search data. */
+  googleSearchDemand: OfferEvidenceSignal<GoogleSearchEvidenceSource> | null;
+  /** Supporting independent local demand evidence, excluding supplier sales. */
   marketDemand: OfferEvidenceSignal<MarketDemandEvidenceSource> | null;
   supplierSales: OfferEvidenceSignal<SupplierSalesEvidenceSource> | null;
   deliveryDays: number | null;
@@ -65,6 +69,7 @@ export interface SupplierOfferComparisonResult {
   opportunityScore: number | null;
   confidence: number;
   components: {
+    googleSearchDemand: number | null;
     marketDemand: number | null;
     supplierSales: number | null;
     profitability: number | null;
@@ -78,12 +83,13 @@ export interface SupplierOfferComparisonResult {
 }
 
 const WEIGHTS = {
-  marketDemand: 30,
-  supplierSales: 10,
+  googleSearchDemand: 35,
+  marketDemand: 10,
+  supplierSales: 5,
   profitability: 25,
   delivery: 10,
-  reliability: 15,
-  returns: 10,
+  reliability: 10,
+  returns: 5,
 } as const;
 
 const MINIMUM_CONFIDENCE = 0.6;
@@ -148,10 +154,12 @@ function returnsScore(rate: number | null): number | null {
 /**
  * Compares one supplier's exact offer for one country.
  *
- * Monetary inputs must use the same currency and already include any required
- * FX conversion. Missing cost inputs are never treated as zero. Supplier sales
- * and target-market demand remain separate signals. The result is decision
- * support only and can never approve a supplier or publish a product.
+ * Google Search demand is the primary demand signal and carries the largest
+ * individual weight. A Google signal is required before an offer can be
+ * recommended for human review. Supplier sales and local-market corroboration
+ * remain separate signals. Monetary inputs must use the same currency and
+ * already include any required FX conversion. Missing costs are never zero.
+ * The result is decision support only and can never approve or publish.
  */
 export function compareSupplierOffer(
   input: SupplierOfferComparisonInput,
@@ -164,6 +172,7 @@ export function compareSupplierOffer(
   }
 
   validateMinor(input.supplierCostMinor);
+  validateScore(input.googleSearchDemand, "googleSearchDemand");
   validateScore(input.marketDemand, "marketDemand");
   validateScore(input.supplierSales, "supplierSales");
   validateScore(input.supplierReliability, "supplierReliability");
@@ -254,6 +263,7 @@ export function compareSupplierOffer(
   }
 
   const components = {
+    googleSearchDemand: input.googleSearchDemand?.score ?? null,
     marketDemand: input.marketDemand?.score ?? null,
     supplierSales: input.supplierSales?.score ?? null,
     profitability,
@@ -268,6 +278,7 @@ export function compareSupplierOffer(
     input.paymentFeeVerified &&
     input.localPriceVerified;
   const confidences = {
+    googleSearchDemand: input.googleSearchDemand?.confidence ?? null,
     marketDemand: input.marketDemand?.confidence ?? null,
     supplierSales: input.supplierSales?.confidence ?? null,
     profitability: profitability === null ? null : profitabilityEvidenceVerified ? 1 : 0.5,
@@ -293,7 +304,7 @@ export function compareSupplierOffer(
     weightedConfidence += confidence * weight;
   }
 
-  const hasDemandEvidence = input.marketDemand !== null || input.supplierSales !== null;
+  const hasDemandEvidence = input.googleSearchDemand !== null || input.marketDemand !== null || input.supplierSales !== null;
   const opportunityScore =
     hasDemandEvidence && availableWeight > 0
       ? Math.round(weightedScore / availableWeight)
@@ -306,6 +317,7 @@ export function compareSupplierOffer(
     decision = "blocked";
   } else if (
     !hasDemandEvidence ||
+    input.googleSearchDemand === null ||
     opportunityScore === null ||
     confidence < MINIMUM_CONFIDENCE
   ) {
