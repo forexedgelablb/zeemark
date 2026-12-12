@@ -23,3 +23,6 @@ verify_jwt = true
 
 [functions.staff-google-demand-collector]
 verify_jwt = true
+
+[functions.staff-google-demand-csv-import]
+verify_jwt = true
