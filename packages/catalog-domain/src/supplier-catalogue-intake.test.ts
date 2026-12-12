@@ -25,6 +25,15 @@ describe("parseSupplierCatalogueCsv", () => {
     });
   });
 
+  it("preserves physical source row numbers when blank lines appear", () => {
+    const result = parseSupplierCatalogueCsv([
+      "sku,title,category,currency,cost",
+      "",
+      "A1,Bracelet,Jewelry,USD,2.50",
+    ].join("\\n"));
+    expect(result.rows[0].sourceRowNumber).toBe(3);
+  });
+
   it("keeps supplier sales reported rather than verified", () => {
     const result = parseSupplierCatalogueCsv([
       "sku,title,category,currency,cost,orders,sales_window_days",
@@ -74,6 +83,15 @@ describe("parseSupplierCatalogueCsv", () => {
     ].join("\n"));
     expect(result.rows).toHaveLength(1);
     expect(result.rejected).toHaveLength(2);
+  });
+
+  it("rejects values that exceed database field limits", () => {
+    const result = parseSupplierCatalogueCsv([
+      "sku,title,category,currency,cost",
+      `A1,${"x".repeat(301)},Jewelry,USD,2.50`,
+    ].join("\\n"));
+    expect(result.rows).toHaveLength(0);
+    expect(result.rejected[0].reason).toContain("title must be 300 characters or fewer");
   });
 
   it("requires supplier SKU, title, category, currency and cost columns", () => {
