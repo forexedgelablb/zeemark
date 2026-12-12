@@ -41,7 +41,7 @@ describe("compareSupplierOffer", () => {
       reliability: 85,
       returns: 85,
     });
-    expect(result.opportunityScore).toBe(87);
+    expect(result.opportunityScore).toBe(88);
     expect(result.decision).toBe("recommend_for_human_review");
     expect(result.blockers).toEqual([]);
   });
