@@ -74,3 +74,42 @@ describe("Google Search demand evidence mapping", () => {
     }, context)).toBeNull();
   });
 });
+
+
+describe("Google Keyword Planner CSV import parsing", () => {
+  it("parses quoted commas and preserves the keyword text", async () => {
+    const { parseGoogleKeywordPlannerCsv } = await import("./google-keyword-planner-csv.js");
+    const result = parseGoogleKeywordPlannerCsv(
+      'Keyword,Avg. monthly searches,Competition\r\n"makeup, Lebanon","1,200",Medium\r\n',
+    );
+    expect(result.rows).toHaveLength(1);
+    expect(result.rows[0]).toMatchObject({
+      keyword_text: "makeup, Lebanon",
+      average_monthly_searches: 1200,
+      metric_type: "average_monthly_searches",
+    });
+  });
+
+  it("rejects files without the required Google Keyword Planner columns", async () => {
+    const { parseGoogleKeywordPlannerCsv } = await import("./google-keyword-planner-csv.js");
+    expect(() => parseGoogleKeywordPlannerCsv("Search term,Volume\nshoes,200\n"))
+      .toThrow("CSV must contain Keyword and Avg. monthly searches columns");
+  });
+
+  it("does not turn blank or rounded-range values into fabricated exact volumes", async () => {
+    const { parseGoogleKeywordPlannerCsv } = await import("./google-keyword-planner-csv.js");
+    const result = parseGoogleKeywordPlannerCsv(
+      'Keyword,Avg. monthly searches\nshoes,\nboots,"1K–10K"\nsandals,250\n',
+    );
+    expect(result.rows).toHaveLength(1);
+    expect(result.rows[0].keyword_text).toBe("sandals");
+    expect(result.rows[0].average_monthly_searches).toBe(250);
+    expect(result.rejected_rows).toBe(2);
+  });
+
+  it("rejects malformed CSV quoting instead of silently shifting columns", async () => {
+    const { parseGoogleKeywordPlannerCsv } = await import("./google-keyword-planner-csv.js");
+    expect(() => parseGoogleKeywordPlannerCsv('Keyword,Avg. monthly searches\n"shoes,100\n'))
+      .toThrow("CSV contains malformed quoting");
+  });
+});
