@@ -177,7 +177,7 @@ BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'Authentication required' USING ERRCODE = '42501';
   END IF;
-  IF v_role NOT IN ('catalog_admin', 'supplier_manager')
+  IF v_role IS NULL OR v_role NOT IN ('catalog_admin', 'supplier_manager')
      OR v_country IS DISTINCT FROM private.zeemarkt_marketplace_country()::text THEN
     RAISE EXCEPTION 'ZEEMARK country staff access required' USING ERRCODE = '42501';
   END IF;
