@@ -57,11 +57,7 @@ function ReviewCard({ client, product, onDone }: { client: Client; product: Prod
   const [customsDuties, setCustomsDuties] = useState("");
   const [packagingCost, setPackagingCost] = useState("");
   const [handlingCost, setHandlingCost] = useState("");
-  const [localDeliveryCost, setLocalDeliveryCost] = useState(
-    Number(product.delivery_cost_minor) > 0
-      ? (Number(product.delivery_cost_minor) / 10 ** digits(product.currency)).toFixed(digits(product.currency))
-      : "",
-  );
+  const [localDeliveryCost, setLocalDeliveryCost] = useState("");
   const [fixedPaymentFee, setFixedPaymentFee] = useState("");
   const [returnsReserve, setReturnsReserve] = useState("");
   const [paymentFeePercent, setPaymentFeePercent] = useState("");
