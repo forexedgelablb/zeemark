@@ -39,6 +39,7 @@ jobs:
           deno check --node-modules-dir=auto supabase/functions/media-agent-runner/index.ts
           deno check --node-modules-dir=auto supabase/functions/staff-supplier-catalogue-import/index.ts
           deno check --node-modules-dir=auto supabase/functions/staff-intelligence/index.ts
+          deno check --node-modules-dir=auto supabase/functions/staff-google-demand-collector/index.ts
       - name: Run tests
         run: pnpm test
       - name: Build applications
