@@ -43,6 +43,13 @@ begin
     raise exception 'FAIL: browser role can read internal master-product linkage';
   end if;
 
+  if not has_table_privilege('service_role', 'public.master_products', 'INSERT')
+     or not has_table_privilege('service_role', 'public.master_products', 'UPDATE')
+     or has_table_privilege('service_role', 'public.master_products', 'DELETE')
+     or has_table_privilege('service_role', 'public.master_products', 'TRUNCATE') then
+    raise exception 'FAIL: canonical product write permissions are not restricted';
+  end if;
+
   if not has_table_privilege('service_role', 'public.supplier_offer_snapshots', 'INSERT')
      or not has_table_privilege('service_role', 'public.product_demand_signals', 'INSERT')
      or not has_table_privilege('service_role', 'public.product_opportunity_scores', 'INSERT')
