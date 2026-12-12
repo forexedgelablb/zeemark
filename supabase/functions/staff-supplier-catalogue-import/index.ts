@@ -47,7 +47,7 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
   const supplierId = body.supplier_id;
   const csv = body.csv;
   const sourceFilename = typeof body.source_filename === "string"
-    ? body.source_filename.trim().replace(/[\\/\\r\\n]/g, "_").slice(0, 180)
+    ? body.source_filename.trim().replace(/[\/\\\r\n]/g, "_").slice(0, 180)
     : "supplier-catalogue.csv";
 
   if (typeof supplierId !== "string" || !UUID_PATTERN.test(supplierId)) {
