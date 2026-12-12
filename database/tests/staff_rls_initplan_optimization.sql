@@ -21,8 +21,8 @@ begin
        and policyname = any(v_expected)
   loop
     v_seen := array_append(v_seen, v_policy.policyname);
-    v_expr := v_policy.expression;
-    if position('SELECT auth.jwt()' in upper(v_expr)) = 0 then
+    v_expr := upper(v_policy.expression);
+    if position('SELECT AUTH.JWT()' in v_expr) = 0 then
       raise exception 'FAIL: policy % must wrap auth.jwt() in a scalar SELECT', v_policy.policyname;
     end if;
   end loop;
@@ -42,7 +42,7 @@ begin
       select 1 from pg_policies
        where schemaname = 'public'
          and policyname = v_expr
-         and position('SELECT auth.uid()' in upper(coalesce(qual, '') || ' ' || coalesce(with_check, ''))) > 0
+         and position('SELECT AUTH.UID()' in upper(coalesce(qual, '') || ' ' || coalesce(with_check, ''))) > 0
     ) then
       raise exception 'FAIL: policy % must wrap auth.uid() in a scalar SELECT', v_expr;
     end if;
