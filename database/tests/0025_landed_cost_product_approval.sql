@@ -51,6 +51,21 @@ BEGIN
     RAISE EXCEPTION 'Products must carry the trusted pricing-ready marker';
   END IF;
 
+  PERFORM set_config(
+    'request.jwt.claims',
+    '{"sub":"00000000-0000-0000-0000-000000000001","app_metadata":{"country_code":"LB","role":null}}',
+    true
+  );
+  BEGIN
+    PERFORM * FROM public.staff_approve_product_with_landed_pricing(
+      '00000000-0000-0000-0000-000000000002',
+      0, 0, 0, 0, 0, 0, 0, 0, 0, true
+    );
+    RAISE EXCEPTION 'A missing staff role must be rejected';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
   BEGIN
     PERFORM * FROM private.calculate_landed_price(
       500, NULL, 0, 0, 0, 0, 0, 0, 300, 2500
