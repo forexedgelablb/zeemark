@@ -532,3 +532,16 @@ The Render Free deployment is a pilot environment, not a certification of public
 - [ ] None of these retail prices is a ZEEMARK wholesale cost. No reseller discount, image-use licence, direct fulfilment, neutral packaging, stock reservation, post-order payment or B2B defect/return agreement has been confirmed.
 - [ ] No product row was created, no supplier status changed, and no supplier was contacted or purchased from. Do not publish until all mandatory gates are documented and approved.
 - [ ] This commit is documentation-only; Render deployment and CI must be checked separately before describing it as live.
+
+
+## Evidence reconciliation — 12 December 2026
+
+The current repository documentation contains conflicting Auth-user statements that must not be collapsed into a single claim:
+
+- The current README (verified 11 December) reports one trusted Lebanon `catalog_admin` Auth identity in the **ZEEMARK-LB-PRODUCTION** project (`dkjjxhpxrpomehizbskj`).
+- The historical 10 December section below reports zero Auth users in the separate **zeemarkt-lb-dev** project (`oyplifwgdduxzlqzharj`).
+- The latest production verification section above confirms the production project and current supplier counts, but does not include a fresh Auth-user count.
+
+These statements refer to different projects and verification times. Do not infer that the development project's zero-user count applies to production, or that the README's earlier production identity count proves current administrator access. The first-admin/access blocker remains unresolved until an authorized project owner provides a current read-only Auth verification and confirms the trusted administrator can sign in. Do not provision, promote, or modify users without that owner-level authorization.
+
+The same evidence discipline applies to supplier counts: the latest production read-back in this file supersedes older counts; supplier leads remain pending and are not approved suppliers.
