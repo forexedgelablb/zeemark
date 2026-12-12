@@ -1,8 +1,21 @@
 export type OfferCountryCode = "LB" | "EG";
 
-export interface OfferEvidenceSignal {
+export type MarketDemandEvidenceSource =
+  | "observed_market_orders"
+  | "marketplace_rankings"
+  | "search_trends"
+  | "zeemark_customer_behavior";
+export type SupplierSalesEvidenceSource =
+  | "supplier_reported_orders"
+  | "verified_supplier_order_data";
+export type SupplierReliabilityEvidenceSource =
+  | "verified_fulfillment_history"
+  | "limited_supplier_history";
+
+export interface OfferEvidenceSignal<Source extends string = string> {
   score: number;
   confidence: number;
+  source: Source;
 }
 
 export interface SupplierOfferComparisonInput {
@@ -15,6 +28,11 @@ export interface SupplierOfferComparisonInput {
   complianceCleared: boolean;
   imageRightsVerified: boolean;
   returnsPolicyVerified: boolean;
+  supplierCostVerified: boolean;
+  shippingCostVerified: boolean;
+  handlingCostVerified: boolean;
+  paymentFeeVerified: boolean;
+  localPriceVerified: boolean;
   /** All monetary inputs must already be converted to this same currency. */
   currency: string;
   supplierCostMinor: number;
@@ -22,11 +40,11 @@ export interface SupplierOfferComparisonInput {
   handlingCostMinor: number | null;
   paymentFeeBasisPoints: number | null;
   localSellingPriceMinor: number | null;
-  marketDemand: OfferEvidenceSignal | null;
-  supplierSales: OfferEvidenceSignal | null;
+  marketDemand: OfferEvidenceSignal<MarketDemandEvidenceSource> | null;
+  supplierSales: OfferEvidenceSignal<SupplierSalesEvidenceSource> | null;
   deliveryDays: number | null;
   deliveryConfidence: number | null;
-  supplierReliability: OfferEvidenceSignal | null;
+  supplierReliability: OfferEvidenceSignal<SupplierReliabilityEvidenceSource> | null;
   returnRatePercent: number | null;
   returnsConfidence: number | null;
 }
@@ -78,6 +96,9 @@ function validateScore(signal: OfferEvidenceSignal | null, name: string): void {
   }
   if (!Number.isFinite(signal.confidence) || signal.confidence < 0 || signal.confidence > 1) {
     throw new Error(`Signal confidence for "${name}" must be between 0 and 1`);
+  }
+  if (typeof signal.source !== "string" || signal.source.trim() === "") {
+    throw new Error(`Signal source for "${name}" is required`);
   }
 }
 
@@ -157,6 +178,11 @@ export function compareSupplierOffer(
   if (!input.complianceCleared) blockers.push("category_compliance_not_cleared");
   if (!input.imageRightsVerified) blockers.push("image_rights_not_verified");
   if (!input.returnsPolicyVerified) blockers.push("returns_policy_not_verified");
+  if (!input.supplierCostVerified) blockers.push("supplier_cost_not_verified");
+  if (!input.shippingCostVerified) blockers.push("shipping_cost_not_verified");
+  if (!input.handlingCostVerified) blockers.push("handling_cost_not_verified");
+  if (!input.paymentFeeVerified) blockers.push("payment_fee_not_verified");
+  if (!input.localPriceVerified) blockers.push("local_selling_price_not_verified");
 
   const costsComplete =
     input.shippingCostMinor !== null &&
@@ -195,6 +221,9 @@ export function compareSupplierOffer(
     input.localSellingPriceMinor !== null && input.paymentFeeBasisPoints !== null
       ? Math.ceil((input.localSellingPriceMinor * input.paymentFeeBasisPoints) / 10000)
       : null;
+  if (paymentFeeMinor !== null && !Number.isSafeInteger(paymentFeeMinor)) {
+    throw new Error("Payment fee exceeds the safe integer range");
+  }
   const netProfitMinor =
     landedCostMinor !== null &&
     paymentFeeMinor !== null &&
@@ -232,10 +261,16 @@ export function compareSupplierOffer(
     reliability: input.supplierReliability?.score ?? null,
     returns,
   };
+  const profitabilityEvidenceVerified =
+    input.supplierCostVerified &&
+    input.shippingCostVerified &&
+    input.handlingCostVerified &&
+    input.paymentFeeVerified &&
+    input.localPriceVerified;
   const confidences = {
     marketDemand: input.marketDemand?.confidence ?? null,
     supplierSales: input.supplierSales?.confidence ?? null,
-    profitability: profitability === null ? null : 1,
+    profitability: profitability === null ? null : profitabilityEvidenceVerified ? 1 : 0.5,
     delivery: delivery === null ? null : input.deliveryConfidence,
     reliability: input.supplierReliability?.confidence ?? null,
     returns: returns === null ? null : input.returnsConfidence,
