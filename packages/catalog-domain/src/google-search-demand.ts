@@ -39,7 +39,7 @@ export interface GoogleDemandObservationRow {
   metric_window_end: string;
   confidence: number;
   verification_status: "estimated";
-  source_reference: null;
+  source_reference: string | null;
   metadata: Record<string, unknown>;
 }
 
