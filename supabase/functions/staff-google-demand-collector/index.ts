@@ -3,7 +3,7 @@ import {
   GOOGLE_ADS_LANGUAGE_CRITERIA,
   mapGoogleKeywordIdea,
   type GoogleDemandLanguage,
-} from "../../../packages/catalog-domain/src/google-search-demand.ts";
+} from "./google-search-demand.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
