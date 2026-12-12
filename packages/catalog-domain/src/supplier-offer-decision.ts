@@ -81,11 +81,10 @@ function validateScore(signal: OfferEvidenceSignal | null, name: string): void {
   }
 }
 
-function validateMinor(value: number, name: string): void {
+function validateMinor(value: number): void {
   if (!Number.isSafeInteger(value) || value < 0) {
     throw new Error("Costs must be non-negative safe integers");
   }
-  if (name === "unused") throw new Error(name);
 }
 
 function deliveryScore(days: number | null): number | null {
@@ -143,7 +142,7 @@ export function compareSupplierOffer(
     throw new Error("Currency must be a three-letter uppercase code");
   }
 
-  validateMinor(input.supplierCostMinor, "supplier cost");
+  validateMinor(input.supplierCostMinor);
   validateScore(input.marketDemand, "marketDemand");
   validateScore(input.supplierSales, "supplierSales");
   validateScore(input.supplierReliability, "supplierReliability");
@@ -166,7 +165,7 @@ export function compareSupplierOffer(
   if (!costsComplete) blockers.push("landed_cost_incomplete");
 
   for (const cost of [input.shippingCostMinor, input.handlingCostMinor]) {
-    if (cost !== null) validateMinor(cost, "additional cost");
+    if (cost !== null) validateMinor(cost);
   }
   if (
     input.paymentFeeBasisPoints !== null &&
@@ -177,7 +176,7 @@ export function compareSupplierOffer(
     throw new Error("Payment fee must be a non-negative basis-point value below 10000");
   }
   if (input.localSellingPriceMinor !== null) {
-    validateMinor(input.localSellingPriceMinor, "selling price");
+    validateMinor(input.localSellingPriceMinor);
     if (input.localSellingPriceMinor <= 0) {
       throw new Error("Local selling price must be greater than zero");
     }
