@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "database/migrations/0022_intelligence_engine_data_foundation.sql"
+      - "database/migrations/0023_supplier_catalogue_import_intake.sql"
       - "database/tests/intelligence_engine_*.sql"
       - ".github/workflows/intelligence-database-ci.yml"
   push:
@@ -51,5 +52,7 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f database/tests/intelligence_engine_setup.sql
       - name: Apply intelligence migration
         run: psql -v ON_ERROR_STOP=1 -f database/migrations/0022_intelligence_engine_data_foundation.sql
+      - name: Apply supplier catalogue intake migration
+        run: psql -v ON_ERROR_STOP=1 -f database/migrations/0023_supplier_catalogue_import_intake.sql
       - name: Verify RLS, browser grants and append-only permissions
         run: psql -v ON_ERROR_STOP=1 -f database/tests/intelligence_engine_security.sql
