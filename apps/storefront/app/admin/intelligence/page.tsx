@@ -45,6 +45,14 @@ export default function IntelligencePage() {
   const [importFile, setImportFile] = useState<File | null>(null);
   const [importBusy, setImportBusy] = useState(false);
   const [importFeedback, setImportFeedback] = useState("");
+  const [demandFile, setDemandFile] = useState<File | null>(null);
+  const [demandLanguage, setDemandLanguage] = useState<"ar" | "en" | "fr">("ar");
+  const [demandGeoTarget, setDemandGeoTarget] = useState("");
+  const [demandWindowStart, setDemandWindowStart] = useState("");
+  const [demandWindowEnd, setDemandWindowEnd] = useState("");
+  const [demandCategory, setDemandCategory] = useState("");
+  const [demandBusy, setDemandBusy] = useState(false);
+  const [demandFeedback, setDemandFeedback] = useState("");
 
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -122,6 +130,42 @@ export default function IntelligencePage() {
     }
   }
 
+  async function handleGoogleDemandImport() {
+    if (!client || !demandFile) return;
+    if (!demandFile.name.toLowerCase().endsWith(".csv") || demandFile.size > 1_000_000) {
+      setDemandFeedback("Choose a CSV file no larger than 1 MB.");
+      return;
+    }
+    if (!/^geoTargetConstants\\/\\d+$/.test(demandGeoTarget.trim())) {
+      setDemandFeedback("Enter the verified Google country geo target resource, for example geoTargetConstants/123456.");
+      return;
+    }
+    if (!demandWindowStart || !demandWindowEnd || demandWindowStart > demandWindowEnd) {
+      setDemandFeedback("Enter a valid reporting start and end date.");
+      return;
+    }
+    setDemandBusy(true);
+    setDemandFeedback("");
+    try {
+      const csv = await demandFile.text();
+      const { data, error } = await client.functions.invoke("staff-google-demand-csv-import", {
+        body: { csv, file_name: demandFile.name, language_code: demandLanguage, geo_target_resource: demandGeoTarget.trim(), metric_window_start: demandWindowStart, metric_window_end: demandWindowEnd, category_key: demandCategory.trim() || null },
+      });
+      const result = (data ?? {}) as { error?: string; stored_observations?: number; rejected_rows?: number; duplicate_rows?: number };
+      if (error || result.error) {
+        setDemandFeedback(result.error ?? error?.message ?? "Google demand import failed.");
+      } else {
+        setDemandFeedback("Imported " + (result.stored_observations ?? 0) + " observations; " + (result.rejected_rows ?? 0) + " rejected and " + (result.duplicate_rows ?? 0) + " duplicates skipped.");
+        setDemandFile(null);
+        await loadIntelligence(client);
+      }
+    } catch {
+      setDemandFeedback("Google demand import failed. Check the file and report settings.");
+    } finally {
+      setDemandBusy(false);
+    }
+  }
+
   async function handleLogout() {
     if (!client) return;
     await client.auth.signOut(); setRecords([]); setPassword(""); setMessage(""); setState("login");
@@ -169,6 +213,33 @@ export default function IntelligencePage() {
         {importFeedback && <p className={styles.importFeedback}>{importFeedback}</p>}
         {!suppliers.length && <p className={styles.helper}>No pending-review or approved suppliers are available in this country yet.</p>}
         <p className={styles.helper}>Required CSV columns: SKU, title, category, currency and supplier cost. Supplier sales, stock, MOQ and image rights are not independently verified by importing.</p>
+      </section>}
+      {(state === "ready" || state === "empty") && <section className={styles.intakePanel}>
+        <div>
+          <p className={styles.eyebrow}>GOOGLE SEARCH DEMAND</p>
+          <h2>Import Keyword Planner evidence</h2>
+          <p>Upload a Google Keyword Planner historical-search CSV. Country is taken from your staff account. Import each language separately and use the exact location and date range selected in Google Ads. Search volume is an estimate, not proof of purchases.</p>
+        </div>
+        <label htmlFor="demand-language">Keyword language</label>
+        <select id="demand-language" value={demandLanguage} onChange={event => setDemandLanguage(event.target.value as "ar" | "en" | "fr")} disabled={demandBusy}>
+          <option value="ar">Arabic</option><option value="en">English</option><option value="fr">French</option>
+        </select>
+        <label htmlFor="demand-geo">Google country geo target resource</label>
+        <input id="demand-geo" value={demandGeoTarget} onChange={event => setDemandGeoTarget(event.target.value)} placeholder="geoTargetConstants/123456" disabled={demandBusy} />
+        <p className={styles.helper}>Use the country-level criterion ID from the official Google Ads geo-target list. Confirm it matches {country} and the export location before importing.</p>
+        <label htmlFor="demand-window-start">Reporting period start</label>
+        <input id="demand-window-start" type="date" value={demandWindowStart} onChange={event => setDemandWindowStart(event.target.value)} disabled={demandBusy} />
+        <label htmlFor="demand-window-end">Reporting period end</label>
+        <input id="demand-window-end" type="date" value={demandWindowEnd} onChange={event => setDemandWindowEnd(event.target.value)} disabled={demandBusy} />
+        <label htmlFor="demand-category">Category (optional)</label>
+        <input id="demand-category" value={demandCategory} onChange={event => setDemandCategory(event.target.value)} placeholder="cosmetics, fashion, home…" disabled={demandBusy} />
+        <label htmlFor="demand-file">Keyword Planner CSV (maximum 1 MB and 1,000 rows)</label>
+        <input id="demand-file" type="file" accept=".csv,text/csv" onChange={event => setDemandFile(event.target.files?.[0] ?? null)} disabled={demandBusy} />
+        <button className={styles.primaryButton} type="button" onClick={handleGoogleDemandImport} disabled={demandBusy || !demandFile || !demandGeoTarget || !demandWindowStart || !demandWindowEnd}>
+          {demandBusy ? "Importing Google evidence…" : "Import Google Search evidence"}
+        </button>
+        {demandFeedback && <p className={styles.importFeedback}>{demandFeedback}</p>}
+        <p className={styles.helper}>Required CSV columns: Keyword and Avg. monthly searches. Blank and rounded-range volumes are rejected. Arabic, English and French evidence is never combined automatically.</p>
       </section>}
       {(state === "ready" || state === "empty") && <section className={styles.reviewQueue}>
         <div className={styles.toolbar}>
