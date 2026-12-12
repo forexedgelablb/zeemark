@@ -323,3 +323,6 @@ export async function getPublicPromotions(
 
 export { buildOrderRequestPayload } from "./order-request";
 export type { GuestOrderRequestInput } from "./order-request";
+
+export { parseSupplierOfferCsv, summarizeSupplierOfferPreview } from "./supplier-offer-import";
+export type { SupplierOfferPreview, SupplierOfferRow } from "./supplier-offer-import";
