@@ -202,7 +202,8 @@ revoke all on public.master_products,
   public.product_decision_events
 from public, anon, authenticated;
 
-grant all on public.master_products to service_role;
+revoke all on public.master_products from service_role;
+grant select, insert, update on public.master_products to service_role;
 
 -- Evidence and decisions are append-only. Historical observations and decisions
 -- cannot be rewritten or deleted by the application service role.
