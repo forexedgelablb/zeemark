@@ -1,0 +1,55 @@
+name: Intelligence database migration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "database/migrations/0022_intelligence_engine_data_foundation.sql"
+      - "database/tests/intelligence_engine_*.sql"
+      - ".github/workflows/intelligence-database-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "database/migrations/0022_intelligence_engine_data_foundation.sql"
+      - "database/tests/intelligence_engine_*.sql"
+      - ".github/workflows/intelligence-database-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  intelligence-migration:
+    name: Apply migration and verify database security
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: zeemark_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d zeemark_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: zeemark_test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Confirm PostgreSQL client
+        run: psql --version
+      - name: Create minimal ZEEMARK schema fixture
+        run: psql -v ON_ERROR_STOP=1 -f database/tests/intelligence_engine_setup.sql
+      - name: Apply intelligence migration
+        run: psql -v ON_ERROR_STOP=1 -f database/migrations/0022_intelligence_engine_data_foundation.sql
+      - name: Verify RLS, browser grants and append-only permissions
+        run: psql -v ON_ERROR_STOP=1 -f database/tests/intelligence_engine_security.sql
