@@ -30,12 +30,12 @@
 .previewHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
 .previewHead > span { color: #718087; font-size: 11px; }
 .tableWrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
-th { padding: 12px; color: #718087; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; background: #f5f7f2; }
-td { padding: 13px 12px; border-bottom: 1px solid #edf0e9; vertical-align: top; min-width: 90px; }
-td strong, td small { display: block; }
-td small { margin-top: 5px; color: #84918f; font-size: 9px; }
-td ul { margin: 8px 0 0; padding-left: 15px; color: #8b6c43; font-size: 9px; line-height: 1.6; min-width: 220px; }
+.table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: left; }
+.table th { padding: 12px; color: #718087; font-size: 9px; letter-spacing: .08em; text-transform: uppercase; background: #f5f7f2; }
+.table td { padding: 13px 12px; border-bottom: 1px solid #edf0e9; vertical-align: top; min-width: 90px; }
+.table td strong, .table td small { display: block; }
+.table td small { margin-top: 5px; color: #84918f; font-size: 9px; }
+.table td ul { margin: 8px 0 0; padding-left: 15px; color: #8b6c43; font-size: 9px; line-height: 1.6; min-width: 220px; }
 .candidate, .blocked, .clarify { display: inline-block; padding: 5px 8px; font-size: 9px; text-transform: uppercase; letter-spacing: .05em; }
 .candidate { background: #edf4e8; color: #526e3c; }
 .blocked { background: #f8e9e6; color: #9c443a; }
