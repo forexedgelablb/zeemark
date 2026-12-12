@@ -326,3 +326,6 @@ export type { GuestOrderRequestInput } from "./order-request";
 
 export { parseSupplierOfferCsv, summarizeSupplierOfferPreview } from "./supplier-offer-import";
 export type { SupplierOfferPreview, SupplierOfferRow } from "./supplier-offer-import";
+
+export { calculateSellingPrice } from "./selling-price";
+export type { SellingPriceInput, SellingPriceResult } from "./selling-price";
