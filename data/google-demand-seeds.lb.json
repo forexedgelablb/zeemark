@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "country_code": "LB",
+  "purpose": "Google Ads Keyword Planner seed phrases for category-level Lebanon discovery. These are research inputs only, not search-volume claims or proof of purchases.",
+  "collection_defaults": {
+    "language_codes": [
+      "ar",
+      "en",
+      "fr"
+    ],
+    "network": "GOOGLE_SEARCH",
+    "reporting_window": "last_12_complete_months",
+    "max_seed_keywords_per_request": 20,
+    "run_each_language_separately": true,
+    "preserve_raw_provider_metrics_and_geo_provenance": true
+  },
+  "categories": [
+    {
+      "category_key": "cosmetics",
+      "label": "Cosmetics & skincare",
+      "seed_keywords": {
+        "ar": [
+          "مستحضرات تجميل لبنان",
+          "مكياج لبنان",
+          "عناية بالبشرة لبنان",
+          "واقي شمس لبنان",
+          "عطور لبنان"
+        ],
+        "en": [
+          "cosmetics Lebanon",
+          "makeup Lebanon",
+          "skincare Lebanon",
+          "sunscreen Lebanon",
+          "perfume Lebanon"
+        ],
+        "fr": [
+          "cosmétiques Liban",
+          "maquillage Liban",
+          "soins de la peau Liban",
+          "crème solaire Liban",
+          "parfum Liban"
+        ]
+      }
+    },
+    {
+      "category_key": "jewelry",
+      "label": "Jewelry & bijouterie",
+      "seed_keywords": {
+        "ar": [
+          "اكسسوارات نسائية لبنان",
+          "مجوهرات لبنان",
+          "فضة لبنان",
+          "خواتم نسائية لبنان",
+          "سلاسل نسائية لبنان"
+        ],
+        "en": [
+          "jewelry Lebanon",
+          "fashion jewelry Lebanon",
+          "silver jewelry Lebanon",
+          "women rings Lebanon",
+          "women necklaces Lebanon"
+        ],
+        "fr": [
+          "bijoux Liban",
+          "bijoux fantaisie Liban",
+          "bijoux en argent Liban",
+          "bagues femme Liban",
+          "colliers femme Liban"
+        ]
+      }
+    },
+    {
+      "category_key": "fashion",
+      "label": "Clothing & fashion",
+      "seed_keywords": {
+        "ar": [
+          "ملابس نسائية لبنان",
+          "ملابس رجالية لبنان",
+          "فساتين نسائية لبنان",
+          "ملابس اونلاين لبنان",
+          "ملابس اطفال لبنان"
+        ],
+        "en": [
+          "women clothing Lebanon",
+          "men clothing Lebanon",
+          "women dresses Lebanon",
+          "online clothing Lebanon",
+          "kids clothing Lebanon"
+        ],
+        "fr": [
+          "vêtements femme Liban",
+          "vêtements homme Liban",
+          "robes femme Liban",
+          "vêtements en ligne Liban",
+          "vêtements enfants Liban"
+        ]
+      }
+    },
+    {
+      "category_key": "lingerie",
+      "label": "Lingerie & underwear",
+      "seed_keywords": {
+        "ar": [
+          "ملابس داخلية نسائية لبنان",
+          "لانجري لبنان",
+          "ملابس داخلية رجالية لبنان",
+          "بيجامات نسائية لبنان"
+        ],
+        "en": [
+          "women underwear Lebanon",
+          "lingerie Lebanon",
+          "men underwear Lebanon",
+          "women pajamas Lebanon"
+        ],
+        "fr": [
+          "sous vêtements femme Liban",
+          "lingerie Liban",
+          "sous vêtements homme Liban",
+          "pyjamas femme Liban"
+        ]
+      }
+    },
+    {
+      "category_key": "home_kitchen",
+      "label": "Home & kitchen",
+      "seed_keywords": {
+        "ar": [
+          "ادوات مطبخ لبنان",
+          "اغراض منزلية لبنان",
+          "منظمات منزلية لبنان",
+          "ادوات تنظيف المنزل لبنان",
+          "ديكور المنزل لبنان"
+        ],
+        "en": [
+          "kitchen tools Lebanon",
+          "home essentials Lebanon",
+          "home organizers Lebanon",
+          "cleaning supplies Lebanon",
+          "home decor Lebanon"
+        ],
+        "fr": [
+          "ustensiles cuisine Liban",
+          "articles maison Liban",
+          "rangement maison Liban",
+          "produits nettoyage maison Liban",
+          "décoration maison Liban"
+        ]
+      }
+    },
+    {
+      "category_key": "accessories",
+      "label": "Fashion accessories",
+      "seed_keywords": {
+        "ar": [
+          "شنط نسائية لبنان",
+          "نظارات شمسية لبنان",
+          "ساعات نسائية لبنان",
+          "اكسسوارات موبايل لبنان"
+        ],
+        "en": [
+          "women handbags Lebanon",
+          "sunglasses Lebanon",
+          "women watches Lebanon",
+          "phone accessories Lebanon"
+        ],
+        "fr": [
+          "sacs femme Liban",
+          "lunettes de soleil Liban",
+          "montres femme Liban",
+          "accessoires téléphone Liban"
+        ]
+      }
+    },
+    {
+      "category_key": "stainless_steel",
+      "label": "Stainless steel goods",
+      "seed_keywords": {
+        "ar": [
+          "اكسسوارات ستانلس ستيل لبنان",
+          "مجوهرات ستانلس ستيل لبنان",
+          "ادوات مطبخ ستانلس ستيل لبنان"
+        ],
+        "en": [
+          "stainless steel accessories Lebanon",
+          "stainless steel jewelry Lebanon",
+          "stainless steel kitchenware Lebanon"
+        ],
+        "fr": [
+          "accessoires acier inoxydable Liban",
+          "bijoux acier inoxydable Liban",
+          "ustensiles cuisine inox Liban"
+        ]
+      }
+    }
+  ],
+  "interpretation_rules": [
+    "Keep Arabic, English and French observations separate; do not sum overlapping language queries as unique people.",
+    "Keep country targeting set to Lebanon and search network set to Google Search.",
+    "Treat Keyword Planner averages as estimates, not confirmed transactions.",
+    "Compare exact product-intent phrases separately from broad category phrases.",
+    "Do not attribute related keyword ideas to a specific master product without an explicit product-keyword mapping review.",
+    "Do not use supplier sales, supplier catalogue popularity or global search metrics as Lebanese demand."
+  ]
+}
