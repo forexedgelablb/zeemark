@@ -1,6 +1,6 @@
 # ZEEMARK Intelligence Engine — database integration
 
-**Status:** Migration and security contract prepared on `feat/intelligence-engine-data-foundation`. Not applied to production.
+**Status:** Migration 0022 applied to ZEEMARK-LB-PRODUCTION on 12 December 2026 and verified.
 
 ## Existing catalogue mapping
 
@@ -37,16 +37,17 @@ A supplier-reported sales figure is stored as a supplier-offer observation. It i
 
 ## Rollout sequence
 
-1. Review migration and security test in PR.
-2. Apply to an isolated database that matches the current production migration history.
-3. Run `database/tests/intelligence_engine_security.sql` and the existing database security tests.
-4. Run Supabase security advisors and inspect all new grants, policies and foreign keys.
-5. Only after the isolated checks pass, prepare a production migration release and read-back verification.
-6. Add the staff-only intelligence API; the API must enforce role and country checks before using service-role access.
-7. Add supplier import and evidence capture, then connect the scoring engine.
+1. Review migration and security test in PR #51; standard and PostgreSQL 16 migration CI passed.
+2. Confirm production schema compatibility: `products(country_code,id)` has the required composite unique key; browser roles have no table-level SELECT on `products`.
+3. Apply migration 0022 to ZEEMARK-LB-PRODUCTION.
+4. Run `database/tests/intelligence_engine_security.sql` against production; it passed.
+5. Read back all five new tables: RLS enabled, zero rows, no browser access to intelligence tables or the master-product link, server read access present, and evidence update/delete privileges absent.
+6. Run Supabase security advisors. The new `RLS enabled, no policy` notices are intentional for server-only tables; existing auth and promotion-function advisories remain separately tracked.
+7. Deploy the staff-only Intelligence API after its deployment bundle is verified; enforce role and country checks before using service-role access.
+8. Add supplier import and evidence capture, then connect the scoring engine.
 
 ## Validation boundary
 
-The repository's standard GitHub CI runs TypeScript typecheck, Edge Function typecheck, unit tests and application builds. This PR adds a dedicated PostgreSQL 16 workflow that applies migration 0022 to a disposable minimal ZEEMARK schema fixture and executes `database/tests/intelligence_engine_security.sql`. This verifies SQL syntax, the referenced schema contracts, RLS enablement and grants. It does not reproduce the full Supabase production migration chain or validate Edge Function authorization against live Supabase Auth. Before production rollout, the migration still requires review against a full isolated Supabase environment and a fresh security-advisor run.
+The repository's standard GitHub CI runs TypeScript typecheck, Edge Function typecheck, unit tests and application builds. The dedicated PostgreSQL 16 workflow applies migration 0022 to a disposable minimal ZEEMARK schema fixture and executes `database/tests/intelligence_engine_security.sql`. Production read-back and the same security contract were also executed after migration application. The endpoint's live authorization and response behavior still require a staff-session test once the function is deployed.
 
 The production schema currently has zero product rows and supplier candidates remain pending review. This foundation creates no fake catalogue data and cannot produce genuine bestsellers until verified evidence exists.

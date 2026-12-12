@@ -1,5 +1,5 @@
 import { withSupabase } from "npm:@supabase/server";
-import { parseIntelligenceQuery } from "../../../packages/catalog-domain/src/intelligence-query.ts";
+import { parseIntelligenceQuery } from "./intelligence-query.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
