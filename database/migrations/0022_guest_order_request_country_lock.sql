@@ -1,14 +1,10 @@
--- Forward fix for databases where migration 0018 was already applied.
--- Keep the privileged guest order RPC pinned to this database's configured country.
--- Atomic guest order-request submission. Payment is deliberately not captured here.
+-- Forward fix for databases where migration 0018/0019 was already applied.
+-- Preserve the advisory-lock and transaction-consistent snapshot behavior from 0019.
+-- Pin the privileged guest order RPC to this database's configured country.
+-- Keep pricing and supplier-cost snapshots identical to the totals calculated in the same transaction.
 create or replace function public.create_guest_order_request(
-  p_country_code text,
-  p_customer_name text,
-  p_customer_email text,
-  p_customer_phone text,
-  p_shipping_address jsonb,
-  p_idempotency_key text,
-  p_lines jsonb
+  p_country_code text, p_customer_name text, p_customer_email text, p_customer_phone text,
+  p_shipping_address jsonb, p_idempotency_key text, p_lines jsonb
 ) returns jsonb
 language plpgsql
 security definer
@@ -26,10 +22,11 @@ declare
   v_product record;
   v_currency char(3);
   v_subtotal bigint := 0;
-  v_shipping bigint := 0;
   v_order_id uuid;
   v_reference text;
   v_existing jsonb;
+  v_snapshots jsonb := '[]'::jsonb;
+  v_line_total numeric;
 begin
   if p_country_code not in ('LB','EG') then raise exception 'Unsupported marketplace'; end if;
   v_country := p_country_code::char(2);
@@ -49,6 +46,7 @@ begin
     raise exception 'Your cart must contain between 1 and 20 products';
   end if;
 
+  perform pg_advisory_xact_lock(hashtextextended(v_country::text || ':' || v_key, 0));
   select jsonb_build_object('id',id,'order_reference',order_reference,'status',status,
     'currency',currency,'subtotal_minor',subtotal_minor,'total_minor',total_minor)
     into v_existing
@@ -62,6 +60,9 @@ begin
       v_quantity := (v_line->>'quantity')::integer;
     exception when others then raise exception 'Invalid product selection'; end;
     if v_quantity < 1 or v_quantity > 10 then raise exception 'Product quantity must be between 1 and 10'; end if;
+    if exists(select 1 from jsonb_array_elements(v_snapshots) x(value) where x.value->>'product_id'=v_product_id::text) then
+      raise exception 'Your cart contains a duplicate product';
+    end if;
     select p.id,p.title,p.currency,p.supplier_id,p.supplier_cost_minor,p.delivery_cost_minor,
            pr.customer_price_minor
       into v_product
@@ -82,41 +83,35 @@ begin
     end if;
     if v_currency is null then v_currency := v_product.currency;
     elsif v_currency <> v_product.currency then raise exception 'Please place separate requests for different currencies'; end if;
-    if v_product.customer_price_minor::numeric * v_quantity > 9000000000000000 then raise exception 'Order total is too large'; end if;
-    v_subtotal := v_subtotal + (v_product.customer_price_minor * v_quantity);
+    v_line_total := v_product.customer_price_minor::numeric * v_quantity;
+    if v_line_total <= 0 or v_subtotal::numeric + v_line_total > 9000000000000000 then
+      raise exception 'Order total is too large';
+    end if;
+    v_subtotal := v_subtotal + v_line_total::bigint;
+    v_snapshots := v_snapshots || jsonb_build_array(jsonb_build_object(
+      'product_id',v_product.id,'supplier_id',v_product.supplier_id,'title',v_product.title,
+      'quantity',v_quantity,'currency',v_product.currency,'supplier_cost_minor',v_product.supplier_cost_minor,
+      'retail_price_minor',v_product.customer_price_minor,'delivery_cost_minor',v_product.delivery_cost_minor
+    ));
   end loop;
 
   if v_subtotal <= 0 then raise exception 'Order total must be greater than zero'; end if;
   v_reference := 'ZM-' || v_country::text || '-' || upper(substr(replace(gen_random_uuid()::text,'-',''),1,10));
   insert into public.orders(country_code,order_reference,status,currency,subtotal_minor,shipping_minor,
     discount_minor,total_minor,customer_name,customer_email,customer_phone,shipping_address,idempotency_key)
-  values(v_country,v_reference,'awaiting_supplier_confirmation',v_currency,v_subtotal,v_shipping,0,
+  values(v_country,v_reference,'awaiting_supplier_confirmation',v_currency,v_subtotal,0,0,
     v_subtotal,v_name,v_email,v_phone,p_shipping_address,v_key)
   returning id into v_order_id;
 
-  for v_line in select value from jsonb_array_elements(p_lines)
+  for v_line in select value from jsonb_array_elements(v_snapshots)
   loop
-    v_product_id := (v_line->>'productId')::uuid;
-    v_quantity := (v_line->>'quantity')::integer;
-    select p.id,p.title,p.currency,p.supplier_id,p.supplier_cost_minor,p.delivery_cost_minor,pr.customer_price_minor
-      into v_product
-      from public.products p
-      join public.suppliers s on s.id=p.supplier_id and s.country_code=p.country_code
-      join lateral (
-        select customer_price_minor,currency from public.product_price_rules
-        where country_code=p.country_code and product_id=p.id and effective_from <= now()
-        order by effective_from desc, created_at desc limit 1
-      ) pr on pr.currency=p.currency
-      where p.id=v_product_id and p.country_code=v_country
-        and p.review_status='approved' and p.availability='in_stock'
-        and p.published_at is not null and s.status='approved'
-      for share of p,s;
     insert into public.order_items(country_code,order_id,product_id,supplier_id,product_title_snapshot,
       quantity,currency,supplier_unit_cost_minor,retail_unit_price_minor,delivery_cost_minor)
-    values(v_country,v_order_id,v_product.id,v_product.supplier_id,v_product.title,v_quantity,
-      v_product.currency,v_product.supplier_cost_minor,v_product.customer_price_minor,v_product.delivery_cost_minor);
+    values(v_country,v_order_id,(v_line->>'product_id')::uuid,(v_line->>'supplier_id')::uuid,
+      v_line->>'title',(v_line->>'quantity')::integer,v_line->>'currency',
+      (v_line->>'supplier_cost_minor')::bigint,(v_line->>'retail_price_minor')::bigint,
+      (v_line->>'delivery_cost_minor')::bigint);
   end loop;
-
   return jsonb_build_object('id',v_order_id,'order_reference',v_reference,
     'status','awaiting_supplier_confirmation','currency',v_currency,
     'subtotal_minor',v_subtotal,'total_minor',v_subtotal);
