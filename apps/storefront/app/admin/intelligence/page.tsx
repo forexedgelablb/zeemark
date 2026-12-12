@@ -54,7 +54,10 @@ export default function IntelligencePage() {
       setMessage(result.error ?? "Your session does not have intelligence access, or the service is unavailable.");
       setState("error"); return;
     }
-    const nextRecords = result.records ?? [];\n    const nextSuppliers = result.suppliers ?? [];\n    setSuppliers(nextSuppliers);\n    setSelectedSupplierId(current => current && nextSuppliers.some(supplier => supplier.id === current) ? current : nextSuppliers[0]?.id ?? "");
+    const nextRecords = result.records ?? [];
+    const nextSuppliers = result.suppliers ?? [];
+    setSuppliers(nextSuppliers);
+    setSelectedSupplierId(current => current && nextSuppliers.some(supplier => supplier.id === current) ? current : nextSuppliers[0]?.id ?? "");
     setCountry(result.country ?? countryCode);
     setRecords(nextRecords);
     setState(nextRecords.length ? "ready" : "empty");
