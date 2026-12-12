@@ -151,9 +151,9 @@ export default function IntelligencePage() {
       const { data, error } = await client.functions.invoke("staff-google-demand-csv-import", {
         body: { csv, file_name: demandFile.name, language_code: demandLanguage, geo_target_resource: demandGeoTarget.trim(), metric_window_start: demandWindowStart, metric_window_end: demandWindowEnd, category_key: demandCategory.trim() || null },
       });
-      const result = (data ?? {}) as { error?: string; stored_observations?: number; rejected_rows?: number; duplicate_rows?: number };
+      const result = (data ?? {}) as { error?: string; message?: string; stored_observations?: number; rejected_rows?: number; duplicate_rows?: number };
       if (error || result.error) {
-        setDemandFeedback(result.error ?? error?.message ?? "Google demand import failed.");
+        setDemandFeedback(result.message ?? result.error ?? error?.message ?? "Google demand import failed.");
       } else {
         setDemandFeedback("Imported " + (result.stored_observations ?? 0) + " observations; " + (result.rejected_rows ?? 0) + " rejected and " + (result.duplicate_rows ?? 0) + " duplicates skipped.");
         setDemandFile(null);
@@ -226,7 +226,7 @@ export default function IntelligencePage() {
         </select>
         <label htmlFor="demand-geo">Google country geo target resource</label>
         <input id="demand-geo" value={demandGeoTarget} onChange={event => setDemandGeoTarget(event.target.value)} placeholder="geoTargetConstants/123456" disabled={demandBusy} />
-        <p className={styles.helper}>Use the country-level criterion ID from the <a href="https://developers.google.com/google-ads/api/data/geotargets" target="_blank" rel="noreferrer">official Google Ads geo-target list</a>. Confirm it matches {country} and the export location before importing.</p>
+        <p className={styles.helper}>Use the country-level criterion ID from the <a href="https://developers.google.com/google-ads/api/data/geotargets" target="_blank" rel="noreferrer">official Google Ads geo-target list</a>. It must match {country} and the server-verified country configuration; if that configuration is missing, an administrator must set it before imports can run.</p>
         <label htmlFor="demand-window-start">Reporting period start</label>
         <input id="demand-window-start" type="date" value={demandWindowStart} onChange={event => setDemandWindowStart(event.target.value)} disabled={demandBusy} />
         <label htmlFor="demand-window-end">Reporting period end</label>
