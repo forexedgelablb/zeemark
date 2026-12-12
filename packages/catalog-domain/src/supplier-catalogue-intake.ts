@@ -123,10 +123,12 @@ function fingerprint(category: string, title: string): string {
  * approve suppliers, assert live stock, verify MOQ, merge duplicates, or publish.
  */
 export function parseSupplierCatalogueCsv(csv: string): SupplierCatalogueParseResult {
-  const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/).filter((line) => line.trim() !== "");
+  const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/)
+    .map((line, index) => ({ line, rowNumber: index + 1 }))
+    .filter((entry) => entry.line.trim() !== "");
   if (lines.length < 2) throw new Error("CSV must include a header and at least one product row");
 
-  const headers = parseCsvLine(lines[0], 1).map(normalizeHeader);
+  const headers = parseCsvLine(lines[0].line, lines[0].rowNumber).map(normalizeHeader);
   const columnIndexes = new Map<string, number>();
   for (const [field, aliases] of Object.entries(HEADER_ALIASES)) {
     const index = headers.findIndex((header) => aliases.includes(header));
@@ -139,9 +141,9 @@ export function parseSupplierCatalogueCsv(csv: string): SupplierCatalogueParseRe
   const rejected: SupplierCatalogueParseResult["rejected"] = [];
   const rows: SupplierCatalogueRow[] = [];
   for (let index = 1; index < lines.length; index += 1) {
-    const rowNumber = index + 1;
+    const rowNumber = lines[index].rowNumber;
     try {
-      const cells = parseCsvLine(lines[index], rowNumber);
+      const cells = parseCsvLine(lines[index].line, rowNumber);
       const get = (field: string) => {
         const column = columnIndexes.get(field);
         return column === undefined ? undefined : cells[column] ?? "";
