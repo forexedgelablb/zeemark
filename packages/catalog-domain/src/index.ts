@@ -187,3 +187,5 @@ export function canPublishProduct(product: CatalogProduct): boolean {
 }
 
 export * from "./non-binding-order-request.js";
+
+export * from "./supplier-offer-decision.js";
