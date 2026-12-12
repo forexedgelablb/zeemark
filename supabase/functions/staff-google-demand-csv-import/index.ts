@@ -1,5 +1,6 @@
 import { withSupabase } from "npm:@supabase/server";
 import {
+  isCountryGeoTargetConfigured,
   parseGoogleKeywordPlannerCsv,
   type GoogleDemandLanguage,
 } from "../../../packages/catalog-domain/src/google-search-demand.ts";
@@ -44,8 +45,25 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
   if (typeof body.language_code !== "string" || !LANGUAGES.has(body.language_code as GoogleDemandLanguage)) {
     return json({ error: "language_code must be ar, en or fr" }, 400);
   }
-  if (typeof body.geo_target_resource !== "string") {
-    return json({ error: "geo_target_resource is required; confirm the export was targeted to the staff country" }, 400);
+  const configuredGeoTarget = Deno.env.get(country === "LB"
+    ? "GOOGLE_ADS_LB_GEO_TARGET_RESOURCE"
+    : "GOOGLE_ADS_EG_GEO_TARGET_RESOURCE") ?? "";
+  if (!configuredGeoTarget) {
+    return json({
+      error: "google_geo_target_not_configured",
+      message: "The server has no verified Google country target configured for this staff account. Import is disabled until an administrator configures it.",
+      stored_observations: 0,
+    }, 503);
+  }
+  if (
+    typeof body.geo_target_resource !== "string" ||
+    !isCountryGeoTargetConfigured(country, body.geo_target_resource, configuredGeoTarget)
+  ) {
+    return json({
+      error: "google_geo_target_country_mismatch",
+      message: "The selected Google geo target does not match the server-verified target for your country.",
+      stored_observations: 0,
+    }, 400);
   }
 
   let parsed;
