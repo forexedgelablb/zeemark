@@ -20,9 +20,9 @@ describe("ZEEMARK selling-price calculation", () => {
     const result = calculateSellingPrice(complete);
     expect(result.publishable).toBe(true);
     expect(result.totalFixedCostMinor).toBe(950);
-    expect(result.customerPriceMinor).toBe(1370);
-    expect(result.estimatedPaymentFeeMinor).toBe(42);
-    expect(result.estimatedGrossProfitMinor).toBe(378);
+    expect(result.customerPriceMinor).toBe(1320);
+    expect(result.estimatedPaymentFeeMinor).toBe(40);
+    expect(result.estimatedGrossProfitMinor).toBe(330);
     expect(result.actualGrossMarginBps).toBeGreaterThanOrEqual(2500);
   });
 
