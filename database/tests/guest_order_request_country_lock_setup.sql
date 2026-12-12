@@ -1,5 +1,21 @@
 -- Disposable schema fixture for the guest-order database-country lock regression.
 -- This fixture is intentionally minimal and contains no production data.
+do $$
+begin
+  create role anon nologin;
+exception when duplicate_object then null;
+end $$;
+do $$
+begin
+  create role authenticated nologin;
+exception when duplicate_object then null;
+end $$;
+do $$
+begin
+  create role service_role nologin bypassrls;
+exception when duplicate_object then null;
+end $$;
+
 create extension if not exists pgcrypto;
 create schema if not exists private;
 
