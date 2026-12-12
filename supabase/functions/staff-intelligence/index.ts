@@ -86,7 +86,7 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
     supplierIds.length
       ? admin
           .from("suppliers")
-          .select("id,name,status,minimum_order_quantity,accepts_single_piece,ships_to_countries")
+          .select("id,name,status,minimum_order_quantity,ships_to_lebanon,supports_dropshipping,last_verified_at")
           .eq("country_code", country)
           .in("id", supplierIds)
       : Promise.resolve({ data: [], error: null }),
