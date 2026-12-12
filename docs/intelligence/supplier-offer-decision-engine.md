@@ -43,6 +43,7 @@ Any failed gate returns `blocked`, regardless of score:
 - applicable category compliance is cleared;
 - product image and resale rights are verified;
 - returns policy is verified;
+- supplier cost, shipping cost, handling cost, payment fee and local selling price are verified;
 - complete landed-cost inputs and local selling price exist.
 
 A score of 65 or higher with confidence of at least 0.60 may be marked `recommend_for_human_review`. This is not approval, purchase authorization or publication.
