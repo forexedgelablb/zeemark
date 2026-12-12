@@ -60,3 +60,11 @@
 .intakePanel select, .intakePanel input[type="file"] { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #dce4d9; background: #fbfcf9; color: #142d3a; font-size: 11px; }
 .intakePanel .primaryButton { max-width: 240px; }
 .importFeedback { margin: 0; color: #526d42; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+
+.reviewQueue { margin: 24px 0 34px; }
+.batchHistory { margin-top: 24px; padding: 18px; border: 1px solid #e0e7dd; background: #fff; }
+.batchHistory h3 { margin: 0 0 12px; color: #314b52; font-size: 12px; }
+.batchRow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 18px; padding: 10px 0; border-top: 1px solid #edf0ea; color: #66767b; font-size: 10px; }
+.batchRow small { display: block; margin-top: 4px; color: #9aa49d; }
+.batchRow strong { color: #314b52; font-size: 10px; }
+@media (max-width: 760px) { .batchRow { grid-template-columns: 1fr; gap: 5px; } }
