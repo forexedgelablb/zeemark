@@ -84,7 +84,8 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
     .eq("geo_target_resource", first.geo_target_resource)
     .eq("metric_window_start", first.metric_window_start)
     .eq("metric_window_end", first.metric_window_end)
-    .limit(5000);
+    .in("normalized_keyword", parsed.rows.map((row) => row.normalized_keyword))
+    .limit(1000);
 
   if (existingError) {
     console.error("Google demand CSV duplicate check failed", existingError);
