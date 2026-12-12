@@ -1,6 +1,7 @@
 export type SupplierCatalogueStock = "in_stock" | "out_of_stock" | "unknown";
 
 export interface SupplierCatalogueRow {
+  sourceRowNumber: number;
   supplierSku: string;
   title: string;
   category: string;
@@ -168,6 +169,7 @@ export function parseSupplierCatalogueCsv(csv: string): SupplierCatalogueParseRe
       }
 
       rows.push({
+        sourceRowNumber: rowNumber,
         supplierSku,
         title,
         category,
