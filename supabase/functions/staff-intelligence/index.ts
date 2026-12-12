@@ -45,7 +45,6 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
     .order("calculated_at", { ascending: false })
     .limit(1000);
 
-  if (filters.decision) scoresQuery = scoresQuery.eq("decision", filters.decision);
   const { data: scoreRows, error: scoreError } = await scoresQuery;
   if (scoreError) {
     console.error("Intelligence score query failed", scoreError);
@@ -59,7 +58,9 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
       latestScoreByProduct.set(score.product_id, score);
     }
   }
-  const latestScores = [...latestScoreByProduct.values()].slice(0, filters.limit);
+  const latestScores = [...latestScoreByProduct.values()]
+    .filter((score) => !filters.decision || score.decision === filters.decision)
+    .slice(0, filters.limit);
   const productIds = latestScores.map((score) => score.product_id);
   if (productIds.length === 0) return json({ country, records: [], count: 0 });
 
