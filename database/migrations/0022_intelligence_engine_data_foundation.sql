@@ -206,6 +206,12 @@ grant all on public.master_products to service_role;
 
 -- Evidence and decisions are append-only. Historical observations and decisions
 -- cannot be rewritten or deleted by the application service role.
+revoke all on public.supplier_offer_snapshots,
+  public.product_demand_signals,
+  public.product_opportunity_scores,
+  public.product_decision_events
+from service_role;
+
 grant select, insert on public.supplier_offer_snapshots to service_role;
 grant select, insert on public.product_demand_signals to service_role;
 grant select, insert on public.product_opportunity_scores to service_role;
