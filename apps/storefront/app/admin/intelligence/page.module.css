@@ -44,3 +44,11 @@
 .blockers ul { margin: 6px 0 0; padding-left: 18px; }
 .footer { margin-top: 14px; color: #9aa49d; font-size: 9px; }
 @media (max-width: 760px) { .header { padding: 0 5%; } .headerLabel { display: none; } .grid { grid-template-columns: 1fr; } .shell { padding-top: 28px; } .card { padding: 16px; } }
+
+.intakePanel { display: grid; gap: 10px; max-width: 760px; margin: 22px 0 30px; padding: 24px; border: 1px solid #dce5d8; background: #fff; }
+.intakePanel h2 { margin: 7px 0; color: #142d3a; font-size: 21px; letter-spacing: -.04em; }
+.intakePanel > div > p:last-child { max-width: 640px; color: #718087; font-size: 11px; line-height: 1.7; }
+.intakePanel label { margin-top: 4px; color: #53656b; font-size: 11px; }
+.intakePanel select, .intakePanel input[type="file"] { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #dce4d9; background: #fbfcf9; color: #142d3a; font-size: 11px; }
+.intakePanel .primaryButton { max-width: 240px; }
+.importFeedback { margin: 0; color: #526d42; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
