@@ -27,7 +27,12 @@ export default function IntelligencePage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [country, setCountry] = useState(countryCode);
-  const [records, setRecords] = useState<RecordItem[]>([]);\n  const [suppliers, setSuppliers] = useState<SupplierOption[]>([]);\n  const [selectedSupplierId, setSelectedSupplierId] = useState("");\n  const [importFile, setImportFile] = useState<File | null>(null);\n  const [importBusy, setImportBusy] = useState(false);\n  const [importFeedback, setImportFeedback] = useState("");
+  const [records, setRecords] = useState<RecordItem[]>([]);
+  const [suppliers, setSuppliers] = useState<SupplierOption[]>([]);
+  const [selectedSupplierId, setSelectedSupplierId] = useState("");
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [importBusy, setImportBusy] = useState(false);
+  const [importFeedback, setImportFeedback] = useState("");
 
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
