@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapGoogleKeywordIdea, normalizeGoogleKeyword, type GoogleDemandContext } from "./google-search-demand.js";
+import { isCountryGeoTargetConfigured, mapGoogleKeywordIdea, normalizeGoogleKeyword, type GoogleDemandContext } from "./google-search-demand.js";
 
 const context: GoogleDemandContext = {
   countryCode: "LB",
@@ -123,5 +123,22 @@ describe("Google Keyword Planner CSV import parsing", () => {
     const { parseGoogleKeywordPlannerCsv } = await import("./google-search-demand.js");
     expect(() => parseGoogleKeywordPlannerCsv('Keyword,Avg. monthly searches\n"shoes,100\n', csvContext))
       .toThrow("CSV contains malformed quoting");
+  });
+});
+
+
+describe("country-scoped Google geo-target validation", () => {
+  it("accepts only the server-configured geo target for the authenticated country", () => {
+    expect(isCountryGeoTargetConfigured("LB", "geoTargetConstants/123", "geoTargetConstants/123")).toBe(true);
+    expect(isCountryGeoTargetConfigured("EG", "geoTargetConstants/456", "geoTargetConstants/456")).toBe(true);
+  });
+
+  it("rejects a user-supplied target that differs from the server country configuration", () => {
+    expect(isCountryGeoTargetConfigured("LB", "geoTargetConstants/456", "geoTargetConstants/123")).toBe(false);
+  });
+
+  it("rejects missing or malformed server configuration", () => {
+    expect(isCountryGeoTargetConfigured("LB", "geoTargetConstants/123", "")).toBe(false);
+    expect(isCountryGeoTargetConfigured("LB", "geoTargetConstants/123", "123")).toBe(false);
   });
 });
