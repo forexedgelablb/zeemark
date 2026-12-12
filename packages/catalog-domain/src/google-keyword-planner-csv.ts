@@ -3,7 +3,7 @@ import {
   normalizeGoogleKeyword,
   type GoogleDemandLanguage,
   type GoogleDemandObservationRow,
-} from "./google-search-demand.js";
+} from "./google-search-demand.ts";
 
 export interface GoogleKeywordPlannerCsvContext {
   countryCode: "LB" | "EG";
