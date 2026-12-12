@@ -1,5 +1,6 @@
 export * from "./cart-validation.js";
 export * from "./supplier-qualification.js";
+export * from "./product-intelligence.js";
 export interface PricingInput {
   supplierCostMinor: number;
   deliveryCostMinor: number;
