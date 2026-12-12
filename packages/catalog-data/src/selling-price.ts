@@ -97,19 +97,19 @@ export function calculateSellingPrice(input: SellingPriceInput): SellingPriceRes
 
   const denominator = BigInt(10_000 - input.paymentFeeBps - input.targetMarginBps);
   const fixedCost = BigInt(totalFixedCostMinor);
-  const price = (fixedCost * 10_000n + denominator - 1n) / denominator;
+  const price = (fixedCost * BigInt(10_000) + denominator - BigInt(1)) / denominator;
   if (price > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new Error("Calculated customer price exceeds the safe integer range.");
   }
   const customerPriceMinor = Number(price);
 
   const estimatedPaymentFeeMinor = Number(
-    (price * BigInt(input.paymentFeeBps) + 9_999n) / 10_000n,
+    (price * BigInt(input.paymentFeeBps) + BigInt(9_999)) / BigInt(10_000),
   );
   const estimatedGrossProfitMinor =
     customerPriceMinor - totalFixedCostMinor - estimatedPaymentFeeMinor;
   const actualGrossMarginBps = Number(
-    (BigInt(estimatedGrossProfitMinor) * 10_000n) / price,
+    (BigInt(estimatedGrossProfitMinor) * BigInt(10_000)) / price,
   );
 
   return {
