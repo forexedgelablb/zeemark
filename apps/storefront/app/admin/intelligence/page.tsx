@@ -13,7 +13,8 @@ type RecordItem = {
   latest_supplier_evidence: { source_kind?: string; verification_status?: string; currency?: string | null; supplier_cost_minor?: number | null; stock_status?: string; units_sold?: number | null; sales_window_days?: number | null; evidence_url?: string | null } | null;
   market_demand_evidence: DemandSignal[];
 };
-type ApiResult = { country?: string; records?: RecordItem[]; error?: string };
+type SupplierOption = { id: string; name: string; status: string };
+type ApiResult = { country?: string; records?: RecordItem[]; suppliers?: SupplierOption[]; error?: string };
 type State = "loading" | "configuration" | "login" | "ready" | "empty" | "error";
 const countryCode = process.env.NEXT_PUBLIC_ZEEMARKT_COUNTRY === "EG" ? "EG" : "LB";
 const labels: Record<Decision, string> = { recommend_for_human_review: "Review recommended", watchlist: "Watchlist", insufficient_evidence: "Insufficient evidence", blocked: "Blocked by qualification gate" };
@@ -26,7 +27,7 @@ export default function IntelligencePage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [country, setCountry] = useState(countryCode);
-  const [records, setRecords] = useState<RecordItem[]>([]);
+  const [records, setRecords] = useState<RecordItem[]>([]);\n  const [suppliers, setSuppliers] = useState<SupplierOption[]>([]);\n  const [selectedSupplierId, setSelectedSupplierId] = useState("");\n  const [importFile, setImportFile] = useState<File | null>(null);\n  const [importBusy, setImportBusy] = useState(false);\n  const [importFeedback, setImportFeedback] = useState("");
 
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -53,7 +54,7 @@ export default function IntelligencePage() {
       setMessage(result.error ?? "Your session does not have intelligence access, or the service is unavailable.");
       setState("error"); return;
     }
-    const nextRecords = result.records ?? [];
+    const nextRecords = result.records ?? [];\n    const nextSuppliers = result.suppliers ?? [];\n    setSuppliers(nextSuppliers);\n    setSelectedSupplierId(current => current && nextSuppliers.some(supplier => supplier.id === current) ? current : nextSuppliers[0]?.id ?? "");
     setCountry(result.country ?? countryCode);
     setRecords(nextRecords);
     setState(nextRecords.length ? "ready" : "empty");
@@ -65,6 +66,38 @@ export default function IntelligencePage() {
     const { error } = await client.auth.signInWithPassword({ email: email.trim(), password });
     if (error) { setMessage("We could not sign you in. Check your credentials and try again."); setState("login"); setBusy(false); return; }
     await loadIntelligence(client); setBusy(false);
+  }
+
+  async function handleCatalogueImport() {
+    if (!client || !selectedSupplierId || !importFile) return;
+    if (!importFile.name.toLowerCase().endsWith(".csv")) {
+      setImportFeedback("Please choose a CSV file.");
+      return;
+    }
+    if (importFile.size > 1_000_000) {
+      setImportFeedback("The CSV must be 1 MB or smaller.");
+      return;
+    }
+    setImportBusy(true);
+    setImportFeedback("");
+    try {
+      const csv = await importFile.text();
+      const { data, error } = await client.functions.invoke("staff-supplier-catalogue-import", {
+        body: { supplier_id: selectedSupplierId, csv, source_filename: importFile.name },
+      });
+      const result = (data ?? {}) as { error?: string; accepted_rows?: number; rejected_rows?: number; batch_id?: string };
+      if (error || result.error) {
+        setImportFeedback(result.error ?? error?.message ?? "Catalogue import failed.");
+      } else {
+        setImportFeedback(`Saved ${result.accepted_rows ?? 0} candidates for review; ${result.rejected_rows ?? 0} rows rejected. Batch: ${result.batch_id ?? "recorded"}.`);
+        setImportFile(null);
+        await loadIntelligence(client);
+      }
+    } catch {
+      setImportFeedback("Catalogue import failed. Please check the file and try again.");
+    } finally {
+      setImportBusy(false);
+    }
   }
 
   async function handleLogout() {
@@ -96,6 +129,25 @@ export default function IntelligencePage() {
       </form>}
       {state === "loading" && <div className={styles.notice}>Verifying country staff access and loading opportunity evidence…</div>}
       {state === "error" && <div className={styles.notice}><strong>Intelligence access could not be confirmed</strong><p>{message}</p><button className={styles.secondaryButton} onClick={handleLogout}>Return to sign in</button></div>}
+      {(state === "ready" || state === "empty") && <section className={styles.intakePanel}>
+        <div>
+          <p className={styles.eyebrow}>SUPPLIER DATA INTAKE</p>
+          <h2>Import a supplier catalogue</h2>
+          <p>Upload a supplier-provided CSV. Imported rows are stored as pending-review candidates only; no products are published and supplier sales remain labelled as reported.</p>
+        </div>
+        <label htmlFor="catalogue-supplier">Supplier</label>
+        <select id="catalogue-supplier" value={selectedSupplierId} onChange={event => setSelectedSupplierId(event.target.value)} disabled={!suppliers.length || importBusy}>
+          {suppliers.map(supplier => <option key={supplier.id} value={supplier.id}>{supplier.name} · {supplier.status.replaceAll("_", " ")}</option>)}
+        </select>
+        <label htmlFor="catalogue-file">CSV file (maximum 1 MB, 1,000 product rows)</label>
+        <input id="catalogue-file" type="file" accept=".csv,text/csv" onChange={event => setImportFile(event.target.files?.[0] ?? null)} disabled={importBusy} />
+        <button className={styles.primaryButton} type="button" onClick={handleCatalogueImport} disabled={importBusy || !selectedSupplierId || !importFile}>
+          {importBusy ? "Importing catalogue…" : "Import for review"}
+        </button>
+        {importFeedback && <p className={styles.importFeedback}>{importFeedback}</p>}
+        {!suppliers.length && <p className={styles.helper}>No pending-review or approved suppliers are available in this country yet.</p>}
+        <p className={styles.helper}>Required CSV columns: SKU, title, category, currency and supplier cost. Supplier sales, stock, MOQ and image rights are not independently verified by importing.</p>
+      </section>}
       {state === "empty" && <div className={styles.notice}>
         <strong>The intelligence service is connected, but no scores exist yet.</strong>
         <p>Once verified supplier offers and country demand evidence are collected, the engine will rank qualified opportunities here. No popularity or sales figures are fabricated.</p>
