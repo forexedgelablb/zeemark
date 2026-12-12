@@ -269,3 +269,21 @@ export function parseGoogleKeywordPlannerCsv(
     rejected_rows: rejectedRows,
   };
 }
+
+
+/**
+ * A request may state a geo target, but only a server-side country-specific
+ * configuration can authorize it. This prevents a staff user from importing
+ * another country's search evidence into their own country partition.
+ */
+export function isCountryGeoTargetConfigured(
+  countryCode: "LB" | "EG",
+  requestedResource: string,
+  configuredResource: string,
+): boolean {
+  const validResource = /^geoTargetConstants\\/\\d+$/;
+  return validResource.test(requestedResource) &&
+    validResource.test(configuredResource) &&
+    requestedResource === configuredResource &&
+    (countryCode === "LB" || countryCode === "EG");
+}
