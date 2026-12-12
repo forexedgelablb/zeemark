@@ -76,11 +76,22 @@ describe("Google Search demand evidence mapping", () => {
 });
 
 
+const csvContext = {
+  countryCode: "LB" as const,
+  languageCode: "ar" as const,
+  geoTargetResource: "geoTargetConstants/1234",
+  metricWindowStart: "2025-12-01",
+  metricWindowEnd: "2026-11-30",
+  categoryKey: "cosmetics",
+  fileName: "keyword-ideas.csv",
+};
+
 describe("Google Keyword Planner CSV import parsing", () => {
   it("parses quoted commas and preserves the keyword text", async () => {
     const { parseGoogleKeywordPlannerCsv } = await import("./google-search-demand.js");
     const result = parseGoogleKeywordPlannerCsv(
       'Keyword,Avg. monthly searches,Competition\r\n"makeup, Lebanon","1,200",Medium\r\n',
+      csvContext,
     );
     expect(result.rows).toHaveLength(1);
     expect(result.rows[0]).toMatchObject({
@@ -92,7 +103,7 @@ describe("Google Keyword Planner CSV import parsing", () => {
 
   it("rejects files without the required Google Keyword Planner columns", async () => {
     const { parseGoogleKeywordPlannerCsv } = await import("./google-search-demand.js");
-    expect(() => parseGoogleKeywordPlannerCsv("Search term,Volume\nshoes,200\n"))
+    expect(() => parseGoogleKeywordPlannerCsv("Search term,Volume\nshoes,200\n", csvContext))
       .toThrow("CSV must contain Keyword and Avg. monthly searches columns");
   });
 
@@ -100,6 +111,7 @@ describe("Google Keyword Planner CSV import parsing", () => {
     const { parseGoogleKeywordPlannerCsv } = await import("./google-search-demand.js");
     const result = parseGoogleKeywordPlannerCsv(
       'Keyword,Avg. monthly searches\nshoes,\nboots,"1K–10K"\nsandals,250\n',
+      csvContext,
     );
     expect(result.rows).toHaveLength(1);
     expect(result.rows[0].keyword_text).toBe("sandals");
@@ -109,7 +121,7 @@ describe("Google Keyword Planner CSV import parsing", () => {
 
   it("rejects malformed CSV quoting instead of silently shifting columns", async () => {
     const { parseGoogleKeywordPlannerCsv } = await import("./google-search-demand.js");
-    expect(() => parseGoogleKeywordPlannerCsv('Keyword,Avg. monthly searches\n"shoes,100\n'))
+    expect(() => parseGoogleKeywordPlannerCsv('Keyword,Avg. monthly searches\n"shoes,100\n', csvContext))
       .toThrow("CSV contains malformed quoting");
   });
 });
