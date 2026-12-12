@@ -88,7 +88,7 @@ BEGIN
       USING ERRCODE = '23514';
   END IF;
   IF p_supplier_cost_minor <= 0 OR EXISTS (
-    SELECT 1 FROM unnest(v_costs) AS cost_value WHERE cost_value < 0
+    SELECT 1 FROM unnest(v_costs) AS costs(value) WHERE value < 0
   ) THEN
     RAISE EXCEPTION 'Supplier cost must be positive and all other costs non-negative'
       USING ERRCODE = '23514';
@@ -232,10 +232,10 @@ BEGIN
   );
 
   v_markup_basis_points := LEAST(
-    2147483647,
+    2147483647::numeric,
     floor(v_pricing.estimated_gross_profit_minor::numeric * 10000::numeric
-      / v_product.supplier_cost_minor)::integer
-  );
+      / v_product.supplier_cost_minor)
+  )::integer;
 
   INSERT INTO public.product_price_rules (
     country_code, product_id, markup_basis_points, platform_fee_basis_points,
