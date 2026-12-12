@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { createZeemarktCatalogClient } from "@zeemarkt/catalog-data";
+import { calculateSellingPrice, createZeemarktCatalogClient } from "@zeemarkt/catalog-data";
 import base from "../suppliers/page.module.css";
 import styles from "./page.module.css";
 
@@ -19,6 +19,20 @@ const countryCode = process.env.NEXT_PUBLIC_ZEEMARKT_COUNTRY === "EG" ? "EG" : "
 function digits(currency: string) {
   try { return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2; }
   catch { return 2; }
+}
+function toMinor(value: string, currency: string): number | null {
+  if (!value.trim()) return null;
+  const amount = Number(value);
+  if (!Number.isFinite(amount) || amount < 0) return null;
+  const minor = Math.round(amount * 10 ** digits(currency));
+  return Number.isSafeInteger(minor) ? minor : null;
+}
+function percentToBasisPoints(value: string): number | null {
+  if (!value.trim()) return null;
+  const percent = Number(value);
+  if (!Number.isFinite(percent) || percent < 0 || percent >= 100) return null;
+  const basisPoints = Math.round(percent * 100);
+  return Number.isSafeInteger(basisPoints) ? basisPoints : null;
 }
 function money(minor: number | string, currency: string) {
   const places = digits(currency);
@@ -39,31 +53,75 @@ function productBlockers(product: Product): string[] {
 }
 
 function ReviewCard({ client, product, onDone }: { client: Client; product: Product; onDone: (message: string) => void }) {
-  const [markup, setMarkup] = useState("3500");
-  const [platformFee, setPlatformFee] = useState("500");
+  const [internationalFreight, setInternationalFreight] = useState("");
+  const [customsDuties, setCustomsDuties] = useState("");
+  const [packagingCost, setPackagingCost] = useState("");
+  const [handlingCost, setHandlingCost] = useState("");
+  const [localDeliveryCost, setLocalDeliveryCost] = useState(
+    Number(product.delivery_cost_minor) > 0
+      ? (Number(product.delivery_cost_minor) / 10 ** digits(product.currency)).toFixed(digits(product.currency))
+      : "",
+  );
+  const [fixedPaymentFee, setFixedPaymentFee] = useState("");
+  const [returnsReserve, setReturnsReserve] = useState("");
+  const [paymentFeePercent, setPaymentFeePercent] = useState("");
+  const [targetMarginPercent, setTargetMarginPercent] = useState("");
   const [stockConfirmed, setStockConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const blockers = productBlockers(product);
-  const supplierCost = Number(product.supplier_cost_minor);
-  const deliveryCost = Number(product.delivery_cost_minor);
-  const markupBps = Number(markup);
-  const feeBps = Number(platformFee);
-  const validPricing = Number.isSafeInteger(markupBps) && markupBps >= 0 && markupBps <= 100000
-    && Number.isSafeInteger(feeBps) && feeBps >= 0 && feeBps < 10000;
-  let preview: number | null = null;
-  if (validPricing && supplierCost > 0 && Number.isSafeInteger(supplierCost + deliveryCost)) {
-    preview = Math.ceil(((supplierCost + deliveryCost) * (10000 + markupBps) / 10000) / (1 - feeBps / 10000));
-    if (!Number.isSafeInteger(preview)) preview = null;
+
+  const supplierCostMinor = Number(product.supplier_cost_minor);
+  const costValues = {
+    internationalFreightMinor: toMinor(internationalFreight, product.currency),
+    customsDutiesMinor: toMinor(customsDuties, product.currency),
+    packagingMinor: toMinor(packagingCost, product.currency),
+    handlingMinor: toMinor(handlingCost, product.currency),
+    localDeliveryMinor: toMinor(localDeliveryCost, product.currency),
+    fixedPaymentFeeMinor: toMinor(fixedPaymentFee, product.currency),
+    returnsReserveMinor: toMinor(returnsReserve, product.currency),
+  };
+  const paymentFeeBps = percentToBasisPoints(paymentFeePercent);
+  const targetMarginBps = percentToBasisPoints(targetMarginPercent);
+  let preview: ReturnType<typeof calculateSellingPrice> | null = null;
+
+  if (
+    Number.isSafeInteger(supplierCostMinor) &&
+    supplierCostMinor > 0 &&
+    Object.values(costValues).every((value): value is number => value !== null) &&
+    paymentFeeBps !== null &&
+    targetMarginBps !== null
+  ) {
+    try {
+      preview = calculateSellingPrice({
+        currency: product.currency,
+        supplierCostMinor,
+        ...costValues,
+        paymentFeeBps,
+        targetMarginBps,
+      });
+    } catch {
+      preview = null;
+    }
   }
 
+  const pricingComplete = preview?.publishable === true;
+  const canApprove = stockConfirmed && blockers.length === 0 && pricingComplete && !busy;
+
   async function approve() {
-    if (!stockConfirmed || blockers.length || !validPricing || !client) return;
+    if (!canApprove || !client || !preview) return;
     setBusy(true); setMessage("");
-    const { data, error } = await client.rpc("staff_approve_product_and_publish", {
+    const { data, error } = await client.rpc("staff_approve_product_with_landed_pricing", {
       p_product_id: product.id,
-      p_markup_basis_points: markupBps,
-      p_platform_fee_basis_points: feeBps,
+      p_international_freight_minor: costValues.internationalFreightMinor,
+      p_customs_duties_minor: costValues.customsDutiesMinor,
+      p_packaging_cost_minor: costValues.packagingMinor,
+      p_handling_cost_minor: costValues.handlingMinor,
+      p_local_delivery_cost_minor: costValues.localDeliveryMinor,
+      p_fixed_payment_fee_minor: costValues.fixedPaymentFeeMinor,
+      p_returns_reserve_minor: costValues.returnsReserveMinor,
+      p_payment_fee_basis_points: paymentFeeBps,
+      p_target_margin_basis_points: targetMarginBps,
       p_stock_confirmed: true,
     });
     if (error) {
@@ -72,7 +130,9 @@ function ReviewCard({ client, product, onDone }: { client: Client; product: Prod
       return;
     }
     const row = Array.isArray(data) ? data[0] : data;
-    onDone(`${product.title} approved and published at ${money(row.customer_price_minor, row.currency)}.`);
+    onDone(
+      `${product.title} approved and published at ${money(row.customer_price_minor, row.currency)} with ${(Number(row.actual_gross_margin_basis_points) / 100).toFixed(2)}% gross margin.`,
+    );
     setBusy(false);
   }
 
@@ -102,22 +162,36 @@ function ReviewCard({ client, product, onDone }: { client: Client; product: Prod
     </div>
     <div className={styles.costGrid}>
       <div><span>Supplier cost</span><strong>{money(product.supplier_cost_minor, product.currency)}</strong></div>
-      <div><span>Delivery estimate</span><strong>{money(product.delivery_cost_minor, product.currency)}</strong></div>
-      <div><span>Estimated landed cost</span><strong>{money(supplierCost + deliveryCost, product.currency)}</strong></div>
+      <div><span>Previously entered delivery estimate</span><strong>{money(product.delivery_cost_minor, product.currency)}</strong></div>
+      <div><span>Currency</span><strong>{product.currency}</strong></div>
     </div>
     {blockers.length > 0 && <div className={styles.warning}><strong>Approval blocked</strong><ul>{blockers.map(item => <li key={item}>{item}</li>)}</ul></div>}
     <div className={styles.pricing}>
-      <p className={base.eyebrow}>RETAIL PRICING RULE</p>
+      <p className={base.eyebrow}>COMPLETE LANDED COSTS · {product.currency}</p>
+      <p className={styles.subline}>Enter verified amounts for this exact product and delivery route. Enter 0 only when a cost is confirmed not applicable. No tax, freight or processor rate is guessed.</p>
       <div className={styles.pricingInputs}>
-        <label>Markup (basis points)<input type="number" min="0" max="100000" step="100" value={markup} onChange={e => setMarkup(e.target.value)} /></label>
-        <label>Platform fee (basis points)<input type="number" min="0" max="9999" step="25" value={platformFee} onChange={e => setPlatformFee(e.target.value)} /></label>
-        <div className={styles.preview}><span>Indicative customer price</span><strong>{preview === null ? "—" : money(preview, product.currency)}</strong><small>Taxes, COD fees, returns and other costs are not included.</small></div>
+        <label>International freight ({product.currency})<input type="number" min="0" step="0.01" value={internationalFreight} onChange={e => setInternationalFreight(e.target.value)} /></label>
+        <label>Customs / import duties ({product.currency})<input type="number" min="0" step="0.01" value={customsDuties} onChange={e => setCustomsDuties(e.target.value)} /></label>
+        <label>Packaging ({product.currency})<input type="number" min="0" step="0.01" value={packagingCost} onChange={e => setPackagingCost(e.target.value)} /></label>
+        <label>Handling ({product.currency})<input type="number" min="0" step="0.01" value={handlingCost} onChange={e => setHandlingCost(e.target.value)} /></label>
+        <label>Local delivery ({product.currency})<input type="number" min="0" step="0.01" value={localDeliveryCost} onChange={e => setLocalDeliveryCost(e.target.value)} /></label>
+        <label>Fixed payment fee ({product.currency})<input type="number" min="0" step="0.01" value={fixedPaymentFee} onChange={e => setFixedPaymentFee(e.target.value)} /></label>
+        <label>Returns / failed-delivery reserve ({product.currency})<input type="number" min="0" step="0.01" value={returnsReserve} onChange={e => setReturnsReserve(e.target.value)} /></label>
+        <label>Payment processing fee (%)<input type="number" min="0" max="99.99" step="0.01" value={paymentFeePercent} onChange={e => setPaymentFeePercent(e.target.value)} /></label>
+        <label>Target gross margin (%)<input type="number" min="0" max="99.99" step="0.01" value={targetMarginPercent} onChange={e => setTargetMarginPercent(e.target.value)} /></label>
+        <div className={styles.preview}>
+          <span>Customer price</span>
+          <strong>{preview?.publishable ? money(preview.customerPriceMinor!, product.currency) : "Complete all cost fields"}</strong>
+          {preview?.publishable
+            ? <small>Total costs {money(preview.totalFixedCostMinor!, product.currency)} · Payment fee {money(preview.estimatedPaymentFeeMinor!, product.currency)} · Gross profit {money(preview.estimatedGrossProfitMinor!, product.currency)} · Actual margin {(preview.actualGrossMarginBps! / 100).toFixed(2)}%.</small>
+            : <small>All costs, payment fee and target margin are required. The combined fee and margin must be below 100%.</small>}
+        </div>
       </div>
       <label className={styles.stockCheck}><input type="checkbox" checked={stockConfirmed} onChange={e => setStockConfirmed(e.target.checked)} /> I checked with the supplier and independently confirmed this exact SKU/variant is currently in stock.</label>
     </div>
     {message && <p className={base.error}>{message}</p>}
     <div className={styles.actions}>
-      <button className={base.primaryButton} type="button" disabled={busy || blockers.length > 0 || !stockConfirmed || !validPricing || preview === null} onClick={approve}>{busy ? "Processing…" : "Approve & publish"}</button>
+      <button className={base.primaryButton} type="button" disabled={!canApprove} onClick={approve}>{busy ? "Processing…" : "Approve & publish with calculated price"}</button>
       <button className={styles.rejectButton} type="button" disabled={busy} onClick={reject}>Reject product</button>
     </div>
   </article>;
