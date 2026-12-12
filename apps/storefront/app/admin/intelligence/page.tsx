@@ -35,7 +35,9 @@ export default function IntelligencePage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [country, setCountry] = useState(countryCode);
-  const [records, setRecords] = useState<RecordItem[]>([]);\n  const [candidates, setCandidates] = useState<CatalogueCandidate[]>([]);\n  const [importBatches, setImportBatches] = useState<ImportBatch[]>([]);
+  const [records, setRecords] = useState<RecordItem[]>([]);
+  const [candidates, setCandidates] = useState<CatalogueCandidate[]>([]);
+  const [importBatches, setImportBatches] = useState<ImportBatch[]>([]);
   const [suppliers, setSuppliers] = useState<SupplierOption[]>([]);
   const [selectedSupplierId, setSelectedSupplierId] = useState("");
   const [importFile, setImportFile] = useState<File | null>(null);
@@ -69,7 +71,9 @@ export default function IntelligencePage() {
     }
     const nextRecords = result.records ?? [];
     const nextSuppliers = result.suppliers ?? [];
-    setSuppliers(nextSuppliers);\n    setCandidates(result.catalogue_candidates ?? []);\n    setImportBatches(result.import_batches ?? []);
+    setSuppliers(nextSuppliers);
+    setCandidates(result.catalogue_candidates ?? []);
+    setImportBatches(result.import_batches ?? []);
     setSelectedSupplierId(current => current && nextSuppliers.some(supplier => supplier.id === current) ? current : nextSuppliers[0]?.id ?? "");
     setCountry(result.country ?? countryCode);
     setRecords(nextRecords);
