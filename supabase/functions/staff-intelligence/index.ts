@@ -50,6 +50,33 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
     console.error("Intelligence supplier selector query failed", importSuppliersError);
     return json({ error: "Unable to load supplier list" }, 500);
   }
+
+  const [candidateRowsResult, importBatchesResult] = await Promise.all([
+    admin
+      .from("supplier_catalogue_import_rows")
+      .select("id,batch_id,supplier_id,source_row_number,supplier_sku,title,category,description,currency,supplier_cost_minor,minimum_order_quantity,stock_status,reported_units_sold,sales_window_days,source_url,image_url,duplicate_fingerprint,evidence_status,review_status,created_at")
+      .eq("country_code", country)
+      .eq("review_status", "pending_review")
+      .order("created_at", { ascending: false })
+      .limit(100),
+    admin
+      .from("supplier_catalogue_import_batches")
+      .select("id,supplier_id,source_filename,status,total_rows,accepted_rows,rejected_rows,created_at,completed_at")
+      .eq("country_code", country)
+      .order("created_at", { ascending: false })
+      .limit(20),
+  ]);
+
+  if (candidateRowsResult.error || importBatchesResult.error) {
+    console.error("Supplier catalogue review queue query failed", candidateRowsResult.error ?? importBatchesResult.error);
+    return json({ error: "Unable to load supplier catalogue review queue" }, 500);
+  }
+
+  const supplierNamesById = new Map((importSuppliers ?? []).map((supplier) => [supplier.id, supplier.name]));
+  const catalogueCandidates = (candidateRowsResult.data ?? []).map((candidate) => ({
+    ...candidate,
+    supplier_name: supplierNamesById.get(candidate.supplier_id) ?? "Supplier not found",
+  }));
   let scoresQuery = admin
     .from("product_opportunity_scores")
     .select("id,country_code,product_id,model_version,opportunity_score,confidence,decision,component_scores,blockers,calculated_at")
@@ -74,7 +101,7 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
     .filter((score) => !filters.decision || score.decision === filters.decision)
     .slice(0, filters.limit);
   const productIds = latestScores.map((score) => score.product_id);
-  if (productIds.length === 0) return json({ country, records: [], count: 0, suppliers: importSuppliers ?? [] });
+  if (productIds.length === 0) return json({ country, records: [], count: 0, suppliers: importSuppliers ?? [], catalogue_candidates: catalogueCandidates, import_batches: importBatchesResult.data ?? [] });
 
   const { data: products, error: productsError } = await admin
     .from("products")
@@ -160,7 +187,7 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
     }];
   });
 
-  return json({ country, count: records.length, records, suppliers: importSuppliers ?? [] });
+  return json({ country, count: records.length, records, suppliers: importSuppliers ?? [], catalogue_candidates: catalogueCandidates, import_batches: importBatchesResult.data ?? [] });
 });
 
 Deno.serve(async (req: Request) => {
