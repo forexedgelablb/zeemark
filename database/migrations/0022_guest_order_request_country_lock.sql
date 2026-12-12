@@ -33,7 +33,7 @@ declare
 begin
   if p_country_code not in ('LB','EG') then raise exception 'Unsupported marketplace'; end if;
   v_country := p_country_code::char(2);
-  if v_country is distinct from public.zeemarkt_marketplace_country() then
+  if v_country is distinct from private.zeemarkt_marketplace_country() then
     raise exception 'Marketplace country does not match this database';
   end if;
   if length(v_name) < 2 or length(v_name) > 120 then raise exception 'Enter your full name'; end if;
