@@ -14,7 +14,15 @@ type RecordItem = {
   market_demand_evidence: DemandSignal[];
 };
 type SupplierOption = { id: string; name: string; status: string };
-type ApiResult = { country?: string; records?: RecordItem[]; suppliers?: SupplierOption[]; error?: string };
+type CatalogueCandidate = {
+  id: string; batch_id: string; supplier_id: string; supplier_name: string; source_row_number: number;
+  supplier_sku: string; title: string; category: string; currency: string; supplier_cost_minor: number;
+  minimum_order_quantity: number | null; stock_status: string; reported_units_sold: number | null;
+  sales_window_days: number | null; source_url: string | null; image_url: string | null;
+  duplicate_fingerprint: string; evidence_status: string; review_status: string; created_at: string;
+};
+type ImportBatch = { id: string; supplier_id: string; source_filename: string; status: string; total_rows: number; accepted_rows: number; rejected_rows: number; created_at: string };
+type ApiResult = { country?: string; records?: RecordItem[]; suppliers?: SupplierOption[]; catalogue_candidates?: CatalogueCandidate[]; import_batches?: ImportBatch[]; error?: string };
 type State = "loading" | "configuration" | "login" | "ready" | "empty" | "error";
 const countryCode = process.env.NEXT_PUBLIC_ZEEMARKT_COUNTRY === "EG" ? "EG" : "LB";
 const labels: Record<Decision, string> = { recommend_for_human_review: "Review recommended", watchlist: "Watchlist", insufficient_evidence: "Insufficient evidence", blocked: "Blocked by qualification gate" };
@@ -27,7 +35,7 @@ export default function IntelligencePage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [country, setCountry] = useState(countryCode);
-  const [records, setRecords] = useState<RecordItem[]>([]);
+  const [records, setRecords] = useState<RecordItem[]>([]);\n  const [candidates, setCandidates] = useState<CatalogueCandidate[]>([]);\n  const [importBatches, setImportBatches] = useState<ImportBatch[]>([]);
   const [suppliers, setSuppliers] = useState<SupplierOption[]>([]);
   const [selectedSupplierId, setSelectedSupplierId] = useState("");
   const [importFile, setImportFile] = useState<File | null>(null);
@@ -61,7 +69,7 @@ export default function IntelligencePage() {
     }
     const nextRecords = result.records ?? [];
     const nextSuppliers = result.suppliers ?? [];
-    setSuppliers(nextSuppliers);
+    setSuppliers(nextSuppliers);\n    setCandidates(result.catalogue_candidates ?? []);\n    setImportBatches(result.import_batches ?? []);
     setSelectedSupplierId(current => current && nextSuppliers.some(supplier => supplier.id === current) ? current : nextSuppliers[0]?.id ?? "");
     setCountry(result.country ?? countryCode);
     setRecords(nextRecords);
@@ -155,6 +163,46 @@ export default function IntelligencePage() {
         {importFeedback && <p className={styles.importFeedback}>{importFeedback}</p>}
         {!suppliers.length && <p className={styles.helper}>No pending-review or approved suppliers are available in this country yet.</p>}
         <p className={styles.helper}>Required CSV columns: SKU, title, category, currency and supplier cost. Supplier sales, stock, MOQ and image rights are not independently verified by importing.</p>
+      </section>}
+      {(state === "ready" || state === "empty") && <section className={styles.reviewQueue}>
+        <div className={styles.toolbar}>
+          <div><span className={styles.eyebrow}>SUPPLIER CATALOGUE REVIEW</span><strong>{candidates.length} pending candidates · {country}</strong></div>
+          <button className={styles.secondaryButton} onClick={() => loadIntelligence()}>Refresh queue</button>
+        </div>
+        {candidates.length === 0
+          ? <div className={styles.notice}><strong>No imported product candidates yet.</strong><p>Upload a supplier catalogue above. Imported products will appear here for evidence review before any ZEEMARK listing is created.</p></div>
+          : <div className={styles.grid}>{candidates.map(candidate => {
+              const duplicateCount = candidates.filter(item => item.duplicate_fingerprint === candidate.duplicate_fingerprint).length;
+              return <article className={styles.card} key={candidate.id}>
+                <div className={styles.cardTop}>
+                  <span className={styles.decision}>Pending review</span>
+                  <span className={styles.footer}>CSV row {candidate.source_row_number}</span>
+                </div>
+                <h2>{candidate.title}</h2>
+                <p className={styles.subline}>{candidate.supplier_name} · SKU {candidate.supplier_sku} · {candidate.category}</p>
+                <div className={styles.meta}>
+                  <span>Supplier cost<strong>{formatMinorCurrency(candidate.supplier_cost_minor, candidate.currency, country === "EG" ? "en-EG" : "en-LB")}</strong></span>
+                  <span>MOQ<strong>{candidate.minimum_order_quantity ?? "Unknown"}</strong></span>
+                  <span>Stock<strong>{candidate.stock_status.replaceAll("_", " ")}</strong></span>
+                  <span>Supplier sales<strong>{candidate.reported_units_sold === null ? "Unknown" : `${candidate.reported_units_sold} reported${candidate.sales_window_days ? ` / ${candidate.sales_window_days} days` : ""}`}</strong></span>
+                </div>
+                <div className={styles.evidence}>
+                  <h3>Evidence status</h3>
+                  <p>{candidate.evidence_status === "reported" ? "Supplier-reported popularity — not independently verified." : "No supplier sales figures supplied."}</p>
+                  <p>{duplicateCount > 1 ? `Possible duplicate: ${duplicateCount} matching catalogue rows.` : "No matching title/category candidate in this import queue."}</p>
+                  {candidate.source_url && <a href={candidate.source_url} target="_blank" rel="noreferrer">Open supplier source ↗</a>}
+                </div>
+              </article>;
+            })}</div>}
+        {importBatches.length > 0 && <div className={styles.batchHistory}>
+          <h3>Recent import history</h3>
+          {importBatches.slice(0, 5).map(batch => <div className={styles.batchRow} key={batch.id}>
+            <span>{batch.source_filename}<small>{new Date(batch.created_at).toLocaleString(country === "EG" ? "en-EG" : "en-LB")}</small></span>
+            <strong>{batch.accepted_rows} accepted · {batch.rejected_rows} rejected</strong>
+            <span>{batch.status.replaceAll("_", " ")}</span>
+          </div>)}
+        </div>}
+        <p className={styles.helper}>This queue is read-only. Review candidates are not live products, and no supplier sales, stock claims or product images are treated as verified evidence.</p>
       </section>}
       {state === "empty" && <div className={styles.notice}>
         <strong>The intelligence service is connected, but no scores exist yet.</strong>
