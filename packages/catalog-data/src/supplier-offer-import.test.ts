@@ -49,7 +49,7 @@ describe("supplier offer CSV preview", () => {
 
   it("rejects missing headers and malformed quoted fields", () => {
     expect(() => parseSupplierOfferCsv("country_code,supplier_name\nLB,One", "LB")).toThrow("Missing required columns");
-    expect(() => parseSupplierOfferCsv(`${headers}\n${valid.slice(0, -2)}`, "LB")).toThrow("unclosed quoted");
+    expect(() => parseSupplierOfferCsv(`${headers}\n"unterminated`, "LB")).toThrow("unclosed quoted");
   });
 
   it("summarizes preview states", () => {
