@@ -19,7 +19,7 @@ Google documents Keyword Planner as a source of keyword ideas and estimated sear
 - Staff must explicitly provide the language, geo-target resource, and reporting start/end dates.
 - The CSV must contain `Keyword` and `Avg. monthly searches` columns.
 - Only exact non-negative integer values are imported. Blank cells and rounded ranges such as `1K–10K` are rejected, not converted into guessed numbers.
-- Imports are limited to 1 MB. Repeated keywords for the same country, language, geo target, and reporting period are skipped.
+- Imports are limited to 1 MB and 1,000 data rows. Repeated keywords for the same country, language, geo target, and reporting period are skipped.
 - Imported rows are marked `estimated`, use the Google Search network, and remain unlinked to master products until reviewed. They are decision-support evidence only.
 - Arabic, English, and French rows remain separate. Do not add their volumes together.
 
