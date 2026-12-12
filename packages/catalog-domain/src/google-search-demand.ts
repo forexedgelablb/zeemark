@@ -200,6 +200,7 @@ export function parseGoogleKeywordPlannerCsv(
 
   const records = parseCsvRecords(csv.replace(/^\uFEFF/, ""));
   if (records.length < 2) throw new Error("CSV must contain a header and at least one data row");
+  if (records.length > 1001) throw new Error("CSV exceeds the 1,000-row limit");
 
   const headers = records[0].map(normalizeHeader);
   const keywordIndex = headers.indexOf("keyword");
@@ -213,8 +214,12 @@ export function parseGoogleKeywordPlannerCsv(
   if (!/^geoTargetConstants\/\d+$/.test(context.geoTargetResource)) {
     throw new Error("A verified Google geo target resource is required");
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(context.metricWindowStart) ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(context.metricWindowEnd) ||
+  const validDate = (value: string) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    !Number.isNaN(Date.parse(value)) &&
+    new Date(value).toISOString().slice(0, 10) === value;
+  if (!validDate(context.metricWindowStart) ||
+      !validDate(context.metricWindowEnd) ||
       context.metricWindowStart > context.metricWindowEnd) {
     throw new Error("A valid reporting period is required");
   }
