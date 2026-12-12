@@ -1,5 +1,5 @@
 import { withSupabase } from "npm:@supabase/server";
-import { parseSupplierCatalogueCsv } from "../../../packages/catalog-domain/src/supplier-catalogue-intake.ts";
+import { parseSupplierCatalogueCsv } from "./supplier-catalogue-intake.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
