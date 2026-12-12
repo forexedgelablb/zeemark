@@ -132,6 +132,7 @@ export default function AdminPage() {
           <a href="/admin/suppliers" style={{ display: "inline-block", marginTop: 16, marginLeft: 16, color: "#657e50", fontSize: 12, fontWeight: 700 }}>Open supplier intake →</a>
           <a href="/admin/orders" style={{ display: "inline-block", marginTop: 16, marginLeft: 16, color: "#657e50", fontSize: 12, fontWeight: 700 }}>Open order requests →</a>
           <a href="/admin/intelligence" style={{ display: "inline-block", marginTop: 10, color: "#657e50", fontSize: 12, fontWeight: 700 }}>Open product intelligence →</a>
+          <a href="/admin/supplier-import" style={{ display: "inline-block", marginTop: 10, marginLeft: 16, color: "#657e50", fontSize: 12, fontWeight: 700 }}>Open supplier CSV import →</a>
           <a href="/admin/products" style={{ display: "inline-block", marginTop: 10, color: "#657e50", fontSize: 12, fontWeight: 700 }}>Open product intake →</a>
           <a href="/admin/review" style={{ display: "inline-block", marginTop: 10, marginLeft: 16, color: "#657e50", fontSize: 12, fontWeight: 700 }}>Open product review →</a>
         </div>
