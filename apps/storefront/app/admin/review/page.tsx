@@ -96,7 +96,13 @@ function ReviewCard({ client, product, onDone }: { client: Client; product: Prod
       preview = calculateSellingPrice({
         currency: product.currency,
         supplierCostMinor,
-        ...costValues,
+        internationalFreightMinor: costValues.internationalFreightMinor!,
+        customsDutiesMinor: costValues.customsDutiesMinor!,
+        packagingMinor: costValues.packagingMinor!,
+        handlingMinor: costValues.handlingMinor!,
+        localDeliveryMinor: costValues.localDeliveryMinor!,
+        fixedPaymentFeeMinor: costValues.fixedPaymentFeeMinor!,
+        returnsReserveMinor: costValues.returnsReserveMinor!,
         paymentFeeBps,
         targetMarginBps,
       });
