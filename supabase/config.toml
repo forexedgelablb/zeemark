@@ -14,4 +14,6 @@ verify_jwt = true
 # The claim action performs its own Supabase Auth JWT verification in the handler.
 [functions.admin-bootstrap]
 verify_jwt = false
-\n[functions.staff-intelligence]\nverify_jwt = true\n
+
+[functions.staff-intelligence]
+verify_jwt = true

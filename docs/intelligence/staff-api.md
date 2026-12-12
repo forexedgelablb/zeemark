@@ -3,7 +3,7 @@
 **Endpoint:** `staff-intelligence` (Supabase Edge Function)  
 **Method:** `GET`  
 **Authentication:** Supabase user JWT required; `verify_jwt = true`  
-**Status:** Implemented in GitHub branch; not deployed.
+**Status:** Deployed to ZEEMARK-LB-PRODUCTION on 12 December 2026; function status ACTIVE, version 1, gateway JWT verification enabled.
 
 ## Authorization
 
@@ -38,7 +38,7 @@ Supplier sales snapshots and market-demand signals remain separate fields and ar
 - Internal supplier costs and evidence are returned only to authorized staff through the server-side Supabase admin client.
 - Service-role credentials never reach the browser.
 - Country scope is enforced from the signed JWT claim, not from query parameters.
-- Endpoint deployment is intentionally held until migration 0022 is installed and verified in an isolated Supabase environment. Deploying it earlier would make its new-table queries fail.
+- Migration 0022 is installed in production. The function is deployed with `verify_jwt=true`. A signed-in `catalog_admin` or `supplier_manager` session is still required for an end-to-end response test; unauthenticated invocation is rejected by the Supabase gateway.
 
 ## Verification
 
