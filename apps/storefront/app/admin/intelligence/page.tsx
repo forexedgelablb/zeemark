@@ -226,7 +226,7 @@ export default function IntelligencePage() {
         </select>
         <label htmlFor="demand-geo">Google country geo target resource</label>
         <input id="demand-geo" value={demandGeoTarget} onChange={event => setDemandGeoTarget(event.target.value)} placeholder="geoTargetConstants/123456" disabled={demandBusy} />
-        <p className={styles.helper}>Use the country-level criterion ID from the official Google Ads geo-target list. Confirm it matches {country} and the export location before importing.</p>
+        <p className={styles.helper}>Use the country-level criterion ID from the <a href="https://developers.google.com/google-ads/api/data/geotargets" target="_blank" rel="noreferrer">official Google Ads geo-target list</a>. Confirm it matches {country} and the export location before importing.</p>
         <label htmlFor="demand-window-start">Reporting period start</label>
         <input id="demand-window-start" type="date" value={demandWindowStart} onChange={event => setDemandWindowStart(event.target.value)} disabled={demandBusy} />
         <label htmlFor="demand-window-end">Reporting period end</label>
