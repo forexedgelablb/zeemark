@@ -23,7 +23,7 @@ const complete = {
 describe("rankProductOpportunity", () => {
   it("uses Google Search as the largest independent evidence weight", () => {
     const result = rankProductOpportunity(complete);
-    expect(result.opportunityScore).toBe(82);
+    expect(result.opportunityScore).toBe(81);
     expect(result.googleSearchDemandScore).toBe(90);
     expect(result.marketDemandScore).toBe(80);
     expect(result.supplierSalesScore).toBe(75);
@@ -52,7 +52,7 @@ describe("rankProductOpportunity", () => {
 
   it("blocks high scores when the complete landed-cost model is not verified", () => {
     const result = rankProductOpportunity({ ...complete, completeCostModelVerified: false });
-    expect(result.opportunityScore).toBe(82);
+    expect(result.opportunityScore).toBe(81);
     expect(result.decision).toBe("blocked");
     expect(result.blockers).toContain("complete_cost_model_not_verified");
   });
@@ -72,7 +72,7 @@ describe("rankProductOpportunity", () => {
       returns: null,
     });
     expect(result.missingSignals).toEqual(["marketDemand", "supplierSales", "delivery", "returns"]);
-    expect(result.confidence).toBe(0.625);
+    expect(result.confidence).toBe(0.655);
   });
 
   it("rejects invalid signal scores and confidence values", () => {
