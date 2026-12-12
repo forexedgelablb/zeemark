@@ -17,10 +17,10 @@
 .warning { margin: 14px 0; padding: 14px; border: 1px solid #eadbd4; background: #fffaf7; color: #8b4d3e; font-size: 10px; line-height: 1.7; }
 .warning ul { margin: 8px 0 0; padding-left: 18px; }
 .pricing { margin-top: 18px; padding-top: 18px; border-top: 1px solid #edf0ea; }
-.pricingInputs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) minmax(200px,1.2fr); gap: 12px; margin: 12px 0; }
+.pricingInputs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 12px 0; }
 .pricingInputs label { color: #53656b; font-size: 10px; }
 .pricingInputs input { display: block; width: 100%; min-height: 40px; margin-top: 7px; padding: 8px 10px; border: 1px solid #dce4d9; background: #fbfcf9; color: #142d3a; font: inherit; font-size: 12px; }
-.preview { padding: 10px 12px; background: #f2f5ee; }
+.preview { grid-column: 1 / -1; padding: 10px 12px; background: #f2f5ee; }
 .preview strong { display: block; margin: 6px 0; color: #142d3a; font-size: 18px; }
 .preview small { color: #89958f; font-size: 9px; line-height: 1.5; }
 .stockCheck { display: flex; align-items: flex-start; gap: 9px; color: #53656b; font-size: 10px; line-height: 1.7; }
