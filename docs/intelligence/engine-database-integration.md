@@ -47,6 +47,6 @@ A supplier-reported sales figure is stored as a supplier-offer observation. It i
 
 ## Validation boundary
 
-The repository's current GitHub CI runs TypeScript typecheck, Edge Function typecheck, unit tests and application builds. It does not execute the SQL files under `database/tests`. A green GitHub CI run therefore does not prove this SQL migration is safe. The migration must remain unmerged/unapplied until it has been executed and tested in an isolated PostgreSQL/Supabase environment.
+The repository's standard GitHub CI runs TypeScript typecheck, Edge Function typecheck, unit tests and application builds. This PR adds a dedicated PostgreSQL 16 workflow that applies migration 0022 to a disposable minimal ZEEMARK schema fixture and executes `database/tests/intelligence_engine_security.sql`. This verifies SQL syntax, the referenced schema contracts, RLS enablement and grants. It does not reproduce the full Supabase production migration chain or validate Edge Function authorization against live Supabase Auth. Before production rollout, the migration still requires review against a full isolated Supabase environment and a fresh security-advisor run.
 
 The production schema currently has zero product rows and supplier candidates remain pending review. This foundation creates no fake catalogue data and cannot produce genuine bestsellers until verified evidence exists.
