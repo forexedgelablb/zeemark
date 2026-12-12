@@ -26,6 +26,31 @@ BEGIN
     RAISE EXCEPTION 'Rounded payment fee reduced actual margin below target: %', row_to_json(v_result);
   END IF;
 
+  IF has_function_privilege(
+       'authenticated',
+       'public.staff_approve_product_and_publish(uuid,integer,integer,boolean)',
+       'EXECUTE'
+     ) THEN
+    RAISE EXCEPTION 'Legacy markup-only publication function must not remain executable';
+  END IF;
+
+  IF NOT has_function_privilege(
+       'authenticated',
+       'public.staff_approve_product_with_landed_pricing(uuid,bigint,bigint,bigint,bigint,bigint,bigint,bigint,integer,integer,boolean)',
+       'EXECUTE'
+     ) THEN
+    RAISE EXCEPTION 'Authenticated catalogue staff must be able to call the landed-cost approval function';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public'
+      AND table_name = 'products'
+      AND column_name = 'pricing_ready_at'
+  ) THEN
+    RAISE EXCEPTION 'Products must carry the trusted pricing-ready marker';
+  END IF;
+
   BEGIN
     PERFORM * FROM private.calculate_landed_price(
       500, NULL, 0, 0, 0, 0, 0, 0, 300, 2500
