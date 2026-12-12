@@ -281,7 +281,7 @@ export function isCountryGeoTargetConfigured(
   requestedResource: string,
   configuredResource: string,
 ): boolean {
-  const validResource = /^geoTargetConstants\\/\\d+$/;
+  const validResource = /^geoTargetConstants\/\d+$/;
   return validResource.test(requestedResource) &&
     validResource.test(configuredResource) &&
     requestedResource === configuredResource &&
