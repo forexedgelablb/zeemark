@@ -22,6 +22,7 @@ const strongOffer = {
   handlingCostMinor: 50,
   paymentFeeBasisPoints: 300,
   localSellingPriceMinor: 1500,
+  googleSearchDemand: { score: 95, confidence: 0.95, source: "google_keyword_planner" as const },
   marketDemand: { score: 90, confidence: 0.9, source: "observed_market_orders" as const },
   supplierSales: { score: 80, confidence: 0.7, source: "supplier_reported_orders" as const },
   deliveryDays: 4,
@@ -39,6 +40,7 @@ describe("compareSupplierOffer", () => {
     expect(result.netProfitMinor).toBe(705);
     expect(result.netMarginPercent).toBe(47);
     expect(result.components).toMatchObject({
+      googleSearchDemand: 95,
       marketDemand: 90,
       supplierSales: 80,
       profitability: 90,
@@ -46,7 +48,7 @@ describe("compareSupplierOffer", () => {
       reliability: 85,
       returns: 85,
     });
-    expect(result.opportunityScore).toBe(88);
+    expect(result.opportunityScore).toBe(91);
     expect(result.decision).toBe("recommend_for_human_review");
     expect(result.blockers).toEqual([]);
   });
@@ -110,17 +112,31 @@ describe("compareSupplierOffer", () => {
   it("keeps supplier-reported popularity separate from independent market demand", () => {
     const result = compareSupplierOffer({
       ...strongOffer,
+      googleSearchDemand: null,
       marketDemand: null,
       supplierSales: { score: 100, confidence: 0.5, source: "supplier_reported_orders" },
     });
+    expect(result.components.googleSearchDemand).toBeNull();
     expect(result.components.marketDemand).toBeNull();
     expect(result.components.supplierSales).toBe(100);
     expect(result.decision).toBe("insufficient_evidence");
   });
 
+  it("requires Google Search demand before recommending an offer for human review", () => {
+    const result = compareSupplierOffer({
+      ...strongOffer,
+      googleSearchDemand: null,
+      marketDemand: { score: 100, confidence: 1, source: "observed_market_orders" },
+      supplierSales: { score: 100, confidence: 1, source: "verified_supplier_order_data" },
+    });
+    expect(result.decision).toBe("insufficient_evidence");
+    expect(result.components.googleSearchDemand).toBeNull();
+  });
+
   it("does not recommend an offer without demand evidence even when the margin is high", () => {
     const result = compareSupplierOffer({
       ...strongOffer,
+      googleSearchDemand: null,
       marketDemand: null,
       supplierSales: null,
     });

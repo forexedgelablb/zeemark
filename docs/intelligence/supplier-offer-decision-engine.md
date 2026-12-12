@@ -23,14 +23,15 @@ Taxes, refunds, discounts, failed-delivery costs and any other material per-orde
 
 | Component | Weight | Evidence |
 |---|---:|---|
-| Target-market demand | 30% | Independent country demand signals |
-| Supplier sales | 10% | Supplier-reported or independently verified sales, kept separate |
-| Profitability | 25% | Derived from net margin |
+| **Google Search demand** | **35%** | Primary signal: Lebanon-specific Google Keyword Planner estimates and Google Trends direction/seasonality |
+| Other local-market demand | 10% | Marketplace rankings, observed market orders and ZEEMARK customer behaviour |
+| Supplier sales | 5% | Supplier-reported or independently verified sales, kept separate |
+| Profitability | 25% | Derived from verified net margin |
 | Delivery | 10% | Verified delivery estimate and confidence |
-| Supplier reliability | 15% | Fulfilment / defect / cancellation evidence |
-| Returns | 10% | Observed return rate and confidence |
+| Supplier reliability | 10% | Fulfilment / defect / cancellation evidence |
+| Returns | 5% | Observed return rate and confidence |
 
-Weights are normalized over available components. Confidence is calculated separately; missing signals are listed and never filled with invented values. Supplier sales alone cannot be described as Lebanese or Egyptian market demand.
+Weights total 100% and are normalized over available components. Google Search is the largest individual component and is mandatory before an offer can be recommended for human review. Google Trends is a relative index (not absolute search volume); Keyword Planner estimates must retain their geography, language, date range and source metadata. Confidence is calculated separately; missing signals are listed and never filled with invented values. Supplier sales alone cannot be described as Lebanese or Egyptian market demand.
 
 ## Hard qualification gates
 
@@ -54,4 +55,4 @@ Droparabia is a supplier/fulfilment candidate for ZEEMARK-LB with status **Pendi
 
 ## Current limitation
 
-The function is implemented as pure domain logic with unit tests. It is not yet wired to live supplier records or product cards, and no supplier, offer, product or customer-facing listing is changed by running it. Production supplier evidence must be ingested through the staff-only intake and reviewed before the engine can produce meaningful live rankings.
+The function is implemented as pure domain logic with unit tests. It is not yet wired to live supplier records or product cards, and no supplier, offer, product or customer-facing listing is changed by running it. Google data is not yet automatically collected; evidence must be captured with country, query/category, language, date range, source, metric and confidence before staff can use it in a ranking.
