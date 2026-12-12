@@ -11,6 +11,7 @@ describe("parseSupplierCatalogueCsv", () => {
     expect(result.rejected).toEqual([]);
     expect(result.rows).toHaveLength(1);
     expect(result.rows[0]).toMatchObject({
+      sourceRowNumber: 2,
       supplierSku: "BR-01",
       title: "Gold, stainless bracelet",
       supplierCostMinor: 425,
@@ -30,6 +31,7 @@ describe("parseSupplierCatalogueCsv", () => {
       "A1,Bracelet,Jewelry,USD,2.50,500,30",
     ].join("\n"));
     expect(result.rows[0].evidenceStatus).toBe("reported");
+    expect(result.rows[0].sourceRowNumber).toBe(2);
   });
 
   it("rejects MOQ greater than one only as a qualification fact, not as a parse error", () => {
