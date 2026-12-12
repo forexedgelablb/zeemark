@@ -122,7 +122,7 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
       .filter((id): id is string => typeof id === "string"),
   )];
 
-  const [suppliersResult, snapshotsResult, demandResult] = await Promise.all([
+  const [suppliersResult, snapshotsResult, demandResult, googleDemandResult] = await Promise.all([
     supplierIds.length
       ? admin
           .from("suppliers")
@@ -146,12 +146,21 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
           .order("observed_at", { ascending: false })
           .limit(1000)
       : Promise.resolve({ data: [], error: null }),
+    masterProductIds.length
+      ? admin
+          .from("google_search_demand_observations")
+          .select("id,master_product_id,keyword_text,source_provider,metric_type,language_code,geo_target_resource,search_network,average_monthly_searches,monthly_search_volumes,trend_index,metric_window_start,metric_window_end,confidence,verification_status,observed_at,source_reference")
+          .eq("country_code", country)
+          .in("master_product_id", masterProductIds)
+          .order("observed_at", { ascending: false })
+          .limit(1000)
+      : Promise.resolve({ data: [], error: null }),
   ]);
 
-  if (suppliersResult.error || snapshotsResult.error || demandResult.error) {
+  if (suppliersResult.error || snapshotsResult.error || demandResult.error || googleDemandResult.error) {
     console.error(
       "Intelligence evidence query failed",
-      suppliersResult.error ?? snapshotsResult.error ?? demandResult.error,
+      suppliersResult.error ?? snapshotsResult.error ?? demandResult.error ?? googleDemandResult.error,
     );
     return json({ error: "Unable to load intelligence evidence" }, 500);
   }
@@ -171,6 +180,12 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
     existing.push(signal);
     demandByMasterProduct.set(signal.master_product_id, existing);
   }
+  const googleDemandByMasterProduct = new Map<string, unknown[]>();
+  for (const observation of googleDemandResult.data ?? []) {
+    const existing = googleDemandByMasterProduct.get(observation.master_product_id) ?? [];
+    existing.push(observation);
+    googleDemandByMasterProduct.set(observation.master_product_id, existing);
+  }
   const productsById = new Map(productRows.map((product) => [product.id, product]));
 
   const records = latestScores.flatMap((score) => {
@@ -183,6 +198,9 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
       latest_supplier_evidence: latestSnapshotByProduct.get(product.id) ?? null,
       market_demand_evidence: product.master_product_id
         ? demandByMasterProduct.get(product.master_product_id) ?? []
+        : [],
+      google_search_demand_evidence: product.master_product_id
+        ? googleDemandByMasterProduct.get(product.master_product_id) ?? []
         : [],
     }];
   });

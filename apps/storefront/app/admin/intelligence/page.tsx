@@ -12,7 +12,9 @@ type RecordItem = {
   supplier: { name: string; status: string; minimum_order_quantity: number | null; ships_to_lebanon: boolean | null; supports_dropshipping: boolean | null; last_verified_at: string | null } | null;
   latest_supplier_evidence: { source_kind?: string; verification_status?: string; currency?: string | null; supplier_cost_minor?: number | null; stock_status?: string; units_sold?: number | null; sales_window_days?: number | null; evidence_url?: string | null } | null;
   market_demand_evidence: DemandSignal[];
+  google_search_demand_evidence: GoogleDemandEvidence[];
 };
+type GoogleDemandEvidence = { id: string; keyword_text: string; source_provider: string; metric_type: string; language_code: string; geo_target_resource: string; search_network: string | null; average_monthly_searches: number | null; monthly_search_volumes: Array<{ year: number; month: string; monthly_searches: number }>; trend_index: number | null; metric_window_start: string; metric_window_end: string; confidence: number; verification_status: string; observed_at: string; source_reference: string | null };
 type SupplierOption = { id: string; name: string; status: string };
 type CatalogueCandidate = {
   id: string; batch_id: string; supplier_id: string; supplier_name: string; source_row_number: number;
@@ -240,6 +242,16 @@ export default function IntelligencePage() {
                 <p>Observed cost: {record.latest_supplier_evidence.supplier_cost_minor === null || record.latest_supplier_evidence.supplier_cost_minor === undefined ? "Unknown" : formatMinorCurrency(record.latest_supplier_evidence.supplier_cost_minor, record.latest_supplier_evidence.currency ?? record.product.currency, country === "EG" ? "en-EG" : "en-LB")}</p>
                 {record.latest_supplier_evidence.evidence_url && <a href={record.latest_supplier_evidence.evidence_url} target="_blank" rel="noreferrer">Open source evidence ↗</a>}
               </> : <p>No supplier snapshot recorded.</p>}
+            </div>
+            <div className={styles.evidence}>
+              <h3>Google Search demand · {country}</h3>
+              {record.google_search_demand_evidence?.length ? record.google_search_demand_evidence.map(signal => <p key={signal.id}>
+                <strong>{signal.keyword_text}</strong> · {signal.source_provider.replaceAll("_", " ")} · {signal.metric_type === "trend_index"
+                  ? `relative Trends index ${signal.trend_index ?? "—"}/100 (not search volume)`
+                  : `${signal.average_monthly_searches?.toLocaleString() ?? "—"} average monthly searches`}
+                · {signal.language_code} · {signal.metric_window_start} to {signal.metric_window_end} · {signal.verification_status}
+                {signal.source_reference && <> · <a href={signal.source_reference} target="_blank" rel="noreferrer">source</a></>}
+              </p>) : <p>No Google Search evidence collected for this product yet.</p>}
             </div>
             <div className={styles.evidence}>
               <h3>Market demand · {country}</h3>
