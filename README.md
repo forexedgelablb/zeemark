@@ -13,8 +13,8 @@ ZEEMARK is a curated, supplier-connected marketplace platform for independent co
 - Public catalogue: https://zeemark-lb.onrender.com/catalogue
 - Hosting: Render, Free plan, Frankfurt region; service `zeemark-lb`, connected to `forexedgelablb/zeemark` on `main`.
 - Production database: Supabase project **ZEEMARK-LB-PRODUCTION**, ref `dkjjxhpxrpomehizbskj`, region `eu-central-1`, status `ACTIVE_HEALTHY`.
-- Catalogue data: six active Lebanon categories, 61 supplier leads pending review, zero products and zero customer orders.
-- One trusted Lebanon `catalog_admin` Auth identity is provisioned with `country_code=LB`.
+- Catalogue data: six active Lebanon categories; latest production read-back in `docs/operations/status.md` reports 72 supplier leads (all pending review), zero approved suppliers, zero products, zero price rules and zero orders.
+- First-administrator readiness is not confirmed: repository records conflict on Auth-user counts and project access; require a fresh owner-authorized production verification before claiming staff sign-in is ready.
 - Active Edge Functions include public non-payment `order-request` and authenticated staff order review/status endpoints.
 - One-piece customer ordering is supported by the request validation (quantity 1–10); products must still pass the supplier's exact-SKU one-piece, stock, delivery, image-rights and landed-cost gates before publication.
 - No card payment capture, paid checkout, refunds, supplier purchases, or supplier settlements are active.
