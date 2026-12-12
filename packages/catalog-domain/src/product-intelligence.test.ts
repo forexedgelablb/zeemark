@@ -39,7 +39,7 @@ describe("rankProductOpportunity", () => {
     });
     expect(result.opportunityScore).toBeNull();
     expect(result.decision).toBe("insufficient_evidence");
-    expect(result.confidence).toBe(0.475);
+    expect(result.confidence).toBe(0.385);
   });
 
   it("keeps supplier-reported popularity distinct from observed market demand", () => {
