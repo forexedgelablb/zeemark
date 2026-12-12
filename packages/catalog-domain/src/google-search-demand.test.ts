@@ -78,7 +78,7 @@ describe("Google Search demand evidence mapping", () => {
 
 describe("Google Keyword Planner CSV import parsing", () => {
   it("parses quoted commas and preserves the keyword text", async () => {
-    const { parseGoogleKeywordPlannerCsv } = await import("./google-keyword-planner-csv.js");
+    const { parseGoogleKeywordPlannerCsv } = await import("./google-search-demand.js");
     const result = parseGoogleKeywordPlannerCsv(
       'Keyword,Avg. monthly searches,Competition\r\n"makeup, Lebanon","1,200",Medium\r\n',
     );
@@ -91,13 +91,13 @@ describe("Google Keyword Planner CSV import parsing", () => {
   });
 
   it("rejects files without the required Google Keyword Planner columns", async () => {
-    const { parseGoogleKeywordPlannerCsv } = await import("./google-keyword-planner-csv.js");
+    const { parseGoogleKeywordPlannerCsv } = await import("./google-search-demand.js");
     expect(() => parseGoogleKeywordPlannerCsv("Search term,Volume\nshoes,200\n"))
       .toThrow("CSV must contain Keyword and Avg. monthly searches columns");
   });
 
   it("does not turn blank or rounded-range values into fabricated exact volumes", async () => {
-    const { parseGoogleKeywordPlannerCsv } = await import("./google-keyword-planner-csv.js");
+    const { parseGoogleKeywordPlannerCsv } = await import("./google-search-demand.js");
     const result = parseGoogleKeywordPlannerCsv(
       'Keyword,Avg. monthly searches\nshoes,\nboots,"1K–10K"\nsandals,250\n',
     );
@@ -108,7 +108,7 @@ describe("Google Keyword Planner CSV import parsing", () => {
   });
 
   it("rejects malformed CSV quoting instead of silently shifting columns", async () => {
-    const { parseGoogleKeywordPlannerCsv } = await import("./google-keyword-planner-csv.js");
+    const { parseGoogleKeywordPlannerCsv } = await import("./google-search-demand.js");
     expect(() => parseGoogleKeywordPlannerCsv('Keyword,Avg. monthly searches\n"shoes,100\n'))
       .toThrow("CSV contains malformed quoting");
   });
