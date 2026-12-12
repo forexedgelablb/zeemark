@@ -30,7 +30,7 @@ describe("parseSupplierCatalogueCsv", () => {
       "sku,title,category,currency,cost",
       "",
       "A1,Bracelet,Jewelry,USD,2.50",
-    ].join("\\n"));
+    ].join("\n"));
     expect(result.rows[0].sourceRowNumber).toBe(3);
   });
 
@@ -89,7 +89,7 @@ describe("parseSupplierCatalogueCsv", () => {
     const result = parseSupplierCatalogueCsv([
       "sku,title,category,currency,cost",
       `A1,${"x".repeat(301)},Jewelry,USD,2.50`,
-    ].join("\\n"));
+    ].join("\n"));
     expect(result.rows).toHaveLength(0);
     expect(result.rejected[0].reason).toContain("title must be 300 characters or fewer");
   });
