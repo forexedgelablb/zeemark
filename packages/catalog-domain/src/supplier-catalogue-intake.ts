@@ -152,6 +152,10 @@ export function parseSupplierCatalogueCsv(csv: string): SupplierCatalogueParseRe
       if (!supplierSku || !title || !category) {
         throw new Error("supplier_sku, title and category are required");
       }
+      if (supplierSku.length > 180) throw new Error("supplier_sku must be 180 characters or fewer");
+      if (title.length > 300) throw new Error("title must be 300 characters or fewer");
+      if (category.length > 180) throw new Error("category must be 180 characters or fewer");
+      if ((get("description") ?? "").length > 8000) throw new Error("description must be 8000 characters or fewer");
       const currency = (get("currency") ?? "").trim().toUpperCase();
       if (!/^[A-Z]{3}$/.test(currency)) throw new Error("currency must be a 3-letter ISO code");
 
