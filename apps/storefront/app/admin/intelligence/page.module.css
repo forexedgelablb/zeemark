@@ -1,0 +1,46 @@
+.page { min-height: 100vh; background: #f5f6f1; color: #142d3a; }
+.header { min-height: 72px; padding: 0 6%; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e1e7df; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: #142d3a; font-size: 13px; font-weight: 800; letter-spacing: .15em; text-decoration: none; }
+.mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #142d3a; color: #c6e5a4; font: italic 20px Georgia,serif; }
+.headerLabel, .eyebrow { color: #78915f; font-size: 9px; font-weight: 800; letter-spacing: .16em; }
+.logout, .secondaryButton { border: 1px solid #d4ddd0; background: transparent; padding: 9px 14px; color: #52646b; font-size: 11px; cursor: pointer; }
+.shell { width: min(1180px, 90%); margin: 0 auto; padding: 36px 0 100px; }
+.backLink { color: #66796e; font-size: 11px; text-decoration: none; }
+.heading { max-width: 700px; margin: 34px 0; }
+.heading h1 { margin: 14px 0; font-size: clamp(38px, 5vw, 58px); letter-spacing: -.06em; line-height: 1.05; }
+.heading h1 em { font-family: Georgia,serif; font-weight: 500; }
+.heading > p:last-child { max-width: 620px; color: #718087; font-size: 12px; line-height: 1.8; }
+.loginCard, .notice { border: 1px solid #e0e7dd; background: #fff; padding: 28px; margin-bottom: 24px; }
+.loginCard { width: min(430px, 100%); }
+.loginCard h2 { margin: 8px 0 22px; font-size: 22px; letter-spacing: -.04em; }
+.loginCard label { display: block; margin: 0 0 7px; color: #53656b; font-size: 11px; }
+.loginCard input { width: 100%; min-height: 42px; margin-bottom: 14px; padding: 10px 12px; border: 1px solid #dce4d9; background: #fbfcf9; color: #142d3a; }
+.primaryButton { width: 100%; min-height: 44px; border: 0; background: #142d3a; color: #fff; padding: 0 20px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.primaryButton:disabled { opacity: .55; cursor: wait; }
+.helper { color: #89958f; font-size: 10px; line-height: 1.7; }
+.error { color: #a04436; font-size: 11px; line-height: 1.6; }
+.notice { max-width: 700px; color: #65767a; font-size: 12px; line-height: 1.8; }
+.notice strong { color: #142d3a; font-size: 14px; }
+.notice p { margin: 8px 0 0; }
+.secondaryButton { margin-top: 12px; }
+.toolbar { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: 1px solid #e0e7dd; }
+.toolbar strong { display: block; margin-top: 7px; font-size: 15px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 22px 0; }
+.card { min-width: 0; padding: 22px; border: 1px solid #e0e7dd; background: #fff; }
+.cardTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.decision { display: inline-block; padding: 6px 8px; background: #edf2e8; color: #657e50; font-size: 9px; font-weight: 700; }
+.score { color: #142d3a; font-size: 29px; font-weight: 800; letter-spacing: -.06em; }
+.score small { color: #89958f; font-size: 10px; font-weight: 500; }
+.card h2 { margin: 14px 0 4px; font-size: 19px; letter-spacing: -.04em; }
+.subline { margin: 0 0 16px; color: #89958f; font-size: 10px; overflow-wrap: anywhere; }
+.meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px 0; border-top: 1px solid #edf0ea; border-bottom: 1px solid #edf0ea; }
+.meta span { color: #89958f; font-size: 10px; }
+.meta strong { display: block; margin-top: 4px; color: #314b52; font-size: 11px; }
+.evidence { margin-top: 15px; padding: 12px; background: #f7f8f4; color: #66767b; font-size: 10px; line-height: 1.7; overflow-wrap: anywhere; }
+.evidence h3 { margin: 0 0 6px; color: #314b52; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+.evidence p { margin: 4px 0; }
+.evidence a { color: #657e50; text-decoration: underline; }
+.blockers { margin-top: 14px; padding: 12px; border: 1px solid #ead8d3; background: #fff9f7; color: #985347; font-size: 10px; line-height: 1.7; }
+.blockers ul { margin: 6px 0 0; padding-left: 18px; }
+.footer { margin-top: 14px; color: #9aa49d; font-size: 9px; }
+@media (max-width: 760px) { .header { padding: 0 5%; } .headerLabel { display: none; } .grid { grid-template-columns: 1fr; } .shell { padding-top: 28px; } .card { padding: 16px; } }
