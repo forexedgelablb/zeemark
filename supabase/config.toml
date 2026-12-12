@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.staff-intelligence]
 verify_jwt = true
+
+[functions.staff-supplier-catalogue-import]
+verify_jwt = true

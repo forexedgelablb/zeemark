@@ -21,6 +21,14 @@ create table auth.users (
   id uuid primary key
 );
 
+create table public.suppliers (
+  id uuid primary key default gen_random_uuid(),
+  country_code character(2) not null check (country_code in ('LB','EG')),
+  name text not null,
+  status text not null default 'pending_review',
+  unique (country_code, id)
+);
+
 create table public.products (
   id uuid primary key default gen_random_uuid(),
   country_code character(2) not null check (country_code in ('LB','EG')),

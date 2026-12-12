@@ -38,6 +38,18 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
   }
 
   const admin = ctx.supabaseAdmin;
+  const { data: importSuppliers, error: importSuppliersError } = await admin
+    .from("suppliers")
+    .select("id,name,status")
+    .eq("country_code", country)
+    .in("status", ["pending_review", "approved"])
+    .order("name", { ascending: true })
+    .limit(200);
+
+  if (importSuppliersError) {
+    console.error("Intelligence supplier selector query failed", importSuppliersError);
+    return json({ error: "Unable to load supplier list" }, 500);
+  }
   let scoresQuery = admin
     .from("product_opportunity_scores")
     .select("id,country_code,product_id,model_version,opportunity_score,confidence,decision,component_scores,blockers,calculated_at")
@@ -62,7 +74,7 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
     .filter((score) => !filters.decision || score.decision === filters.decision)
     .slice(0, filters.limit);
   const productIds = latestScores.map((score) => score.product_id);
-  if (productIds.length === 0) return json({ country, records: [], count: 0 });
+  if (productIds.length === 0) return json({ country, records: [], count: 0, suppliers: importSuppliers ?? [] });
 
   const { data: products, error: productsError } = await admin
     .from("products")
@@ -148,7 +160,7 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
     }];
   });
 
-  return json({ country, count: records.length, records });
+  return json({ country, count: records.length, records, suppliers: importSuppliers ?? [] });
 });
 
 Deno.serve(async (req: Request) => {

@@ -9,7 +9,9 @@ declare
     'public.supplier_offer_snapshots',
     'public.product_demand_signals',
     'public.product_opportunity_scores',
-    'public.product_decision_events'
+    'public.product_decision_events',
+    'public.supplier_catalogue_import_batches',
+    'public.supplier_catalogue_import_rows'
   ];
 begin
   foreach v_table in array v_tables loop
@@ -41,6 +43,14 @@ begin
   if has_column_privilege('anon', 'public.products', 'master_product_id', 'SELECT')
      or has_column_privilege('authenticated', 'public.products', 'master_product_id', 'SELECT') then
     raise exception 'FAIL: browser role can read internal master-product linkage';
+  end if;
+
+  if not has_table_privilege('service_role', 'public.supplier_catalogue_import_batches', 'INSERT')
+     or not has_table_privilege('service_role', 'public.supplier_catalogue_import_batches', 'UPDATE')
+     or not has_table_privilege('service_role', 'public.supplier_catalogue_import_rows', 'INSERT')
+     or has_table_privilege('service_role', 'public.supplier_catalogue_import_rows', 'UPDATE')
+     or has_table_privilege('service_role', 'public.supplier_catalogue_import_rows', 'DELETE') then
+    raise exception 'FAIL: supplier catalogue import access is not restricted';
   end if;
 
   if not has_table_privilege('service_role', 'public.master_products', 'INSERT')
