@@ -23,8 +23,14 @@ begin
     end if;
 
     if has_table_privilege('anon', v_table, 'SELECT')
-       or has_table_privilege('authenticated', v_table, 'SELECT') then
-      raise exception 'FAIL: browser role can read internal intelligence table %', v_table;
+       or has_table_privilege('authenticated', v_table, 'SELECT')
+       or has_table_privilege('anon', v_table, 'INSERT')
+       or has_table_privilege('authenticated', v_table, 'INSERT')
+       or has_table_privilege('anon', v_table, 'UPDATE')
+       or has_table_privilege('authenticated', v_table, 'UPDATE')
+       or has_table_privilege('anon', v_table, 'DELETE')
+       or has_table_privilege('authenticated', v_table, 'DELETE') then
+      raise exception 'FAIL: browser role has direct access to internal intelligence table %', v_table;
     end if;
 
     if not has_table_privilege('service_role', v_table, 'SELECT') then
@@ -37,8 +43,13 @@ begin
     raise exception 'FAIL: browser role can read internal master-product linkage';
   end if;
 
-  if has_table_privilege('service_role', 'public.supplier_offer_snapshots', 'UPDATE')
+  if not has_table_privilege('service_role', 'public.supplier_offer_snapshots', 'INSERT')
+     or not has_table_privilege('service_role', 'public.product_demand_signals', 'INSERT')
+     or not has_table_privilege('service_role', 'public.product_opportunity_scores', 'INSERT')
+     or not has_table_privilege('service_role', 'public.product_decision_events', 'INSERT')
+     or has_table_privilege('service_role', 'public.supplier_offer_snapshots', 'UPDATE')
      or has_table_privilege('service_role', 'public.supplier_offer_snapshots', 'DELETE')
+     or has_table_privilege('service_role', 'public.supplier_offer_snapshots', 'TRUNCATE')
      or has_table_privilege('service_role', 'public.product_demand_signals', 'UPDATE')
      or has_table_privilege('service_role', 'public.product_demand_signals', 'DELETE')
      or has_table_privilege('service_role', 'public.product_opportunity_scores', 'UPDATE')
