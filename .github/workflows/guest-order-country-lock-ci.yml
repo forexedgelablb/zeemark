@@ -1,0 +1,50 @@
+name: Guest order country-lock migration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "database/migrations/0024_guest_order_request_country_lock.sql"
+      - "database/tests/guest_order_request_country_lock.sql"
+      - "database/tests/guest_order_request_country_lock_setup.sql"
+      - ".github/workflows/guest-order-country-lock-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  country-lock-migration:
+    name: Apply migration and reject cross-country guest order
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: zeemark_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d zeemark_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: zeemark_test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Confirm PostgreSQL client
+        run: psql --version
+      - name: Create disposable ZEEMARK order schema
+        run: psql -v ON_ERROR_STOP=1 -f database/tests/guest_order_request_country_lock_setup.sql
+      - name: Apply country-lock migration
+        run: psql -v ON_ERROR_STOP=1 -f database/migrations/0024_guest_order_request_country_lock.sql
+      - name: Verify cross-country request is rejected before writes
+        run: psql -v ON_ERROR_STOP=1 -f database/tests/guest_order_request_country_lock.sql
