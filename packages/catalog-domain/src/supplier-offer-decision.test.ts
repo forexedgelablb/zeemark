@@ -11,17 +11,22 @@ const strongOffer = {
   complianceCleared: true,
   imageRightsVerified: true,
   returnsPolicyVerified: true,
+  supplierCostVerified: true,
+  shippingCostVerified: true,
+  handlingCostVerified: true,
+  paymentFeeVerified: true,
+  localPriceVerified: true,
   currency: "USD",
   supplierCostMinor: 500,
   shippingCostMinor: 200,
   handlingCostMinor: 50,
   paymentFeeBasisPoints: 300,
   localSellingPriceMinor: 1500,
-  marketDemand: { score: 90, confidence: 0.9 },
-  supplierSales: { score: 80, confidence: 0.7 },
+  marketDemand: { score: 90, confidence: 0.9, source: "observed_market_orders" as const },
+  supplierSales: { score: 80, confidence: 0.7, source: "supplier_reported_orders" as const },
   deliveryDays: 4,
   deliveryConfidence: 0.8,
-  supplierReliability: { score: 85, confidence: 0.9 },
+  supplierReliability: { score: 85, confidence: 0.9, source: "verified_fulfillment_history" as const },
   returnRatePercent: 3,
   returnsConfidence: 0.8,
 };
@@ -56,12 +61,23 @@ describe("compareSupplierOffer", () => {
     expect(result.blockers).toContain("one_piece_not_confirmed");
   });
 
+  it("keeps a pending supplier blocked even when its product economics look attractive", () => {
+    const result = compareSupplierOffer({ ...strongOffer, supplierApproved: false });
+    expect(result.decision).toBe("blocked");
+    expect(result.blockers).toContain("supplier_not_approved");
+  });
+
   it("blocks offers with unverified delivery, stock, returns, compliance or image rights", () => {
     const result = compareSupplierOffer({
       ...strongOffer,
       destinationShippingVerified: false,
       stockConfirmed: false,
       returnsPolicyVerified: false,
+      supplierCostVerified: false,
+      shippingCostVerified: false,
+      handlingCostVerified: false,
+      paymentFeeVerified: false,
+      localPriceVerified: false,
       complianceCleared: false,
       imageRightsVerified: false,
     });
@@ -70,6 +86,11 @@ describe("compareSupplierOffer", () => {
       "destination_shipping_not_verified",
       "stock_not_confirmed",
       "returns_policy_not_verified",
+      "supplier_cost_not_verified",
+      "shipping_cost_not_verified",
+      "handling_cost_not_verified",
+      "payment_fee_not_verified",
+      "local_selling_price_not_verified",
       "category_compliance_not_cleared",
       "image_rights_not_verified",
     ]));
@@ -90,7 +111,7 @@ describe("compareSupplierOffer", () => {
     const result = compareSupplierOffer({
       ...strongOffer,
       marketDemand: null,
-      supplierSales: { score: 100, confidence: 0.5 },
+      supplierSales: { score: 100, confidence: 0.5, source: "supplier_reported_orders" },
     });
     expect(result.components.marketDemand).toBeNull();
     expect(result.components.supplierSales).toBe(100);
@@ -118,7 +139,7 @@ describe("compareSupplierOffer", () => {
     })).toThrow("Return rate must be between 0 and 100");
     expect(() => compareSupplierOffer({
       ...strongOffer,
-      marketDemand: { score: 120, confidence: 1 },
+      marketDemand: { score: 120, confidence: 1, source: "observed_market_orders" },
     })).toThrow("Signal score must be between 0 and 100");
   });
 });
