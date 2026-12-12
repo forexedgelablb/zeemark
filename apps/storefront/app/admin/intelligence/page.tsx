@@ -136,7 +136,7 @@ export default function IntelligencePage() {
       setDemandFeedback("Choose a CSV file no larger than 1 MB.");
       return;
     }
-    if (!/^geoTargetConstants\\/\\d+$/.test(demandGeoTarget.trim())) {
+    if (!/^geoTargetConstants\/\d+$/.test(demandGeoTarget.trim())) {
       setDemandFeedback("Enter the verified Google country geo target resource, for example geoTargetConstants/123456.");
       return;
     }
