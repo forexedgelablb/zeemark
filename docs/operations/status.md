@@ -598,3 +598,29 @@ No supplier was contacted, no product was published, and no financial or custome
 3. Obtain written confirmation of per-order fulfilment, shipping cost and SLA, neutral packaging, image rights, returns/defects, and payment timing.
 4. Only then approve a supplier and move exact SKUs into product import/review; no supplier email alone qualifies a product for publication.
 5. Continue filling the lingerie gap beyond these two exploratory leads and investigate the 15 other/unclear records before treating the 108-record pool as complete.
+
+# Supplier qualification expansion — 13 December 2026 (latest read-back)
+
+## Live register
+- Production Supabase read-back after this update: **112 Lebanon supplier leads; all 112 remain `pending_review`; zero approved; 14 records contain a public contact-email field.**
+- The three previously identified duplicate-name pairs remain untouched. Current working distinct-name count is 109; no records were merged or deleted.
+- Four additional lingerie/underwear leads were added as pending research candidates: **Feitrouni Confection Sarl** (Baabda manufacturer/wholesaler; +961 5 463 936), **Haddad Trading Co. Ltd. / Ellina** (clothes and underwear; ellinalingerie.com; directory phone +961 1 352 629), **Retail Systems SAL / Nai Lingerie** (men's, women's and children's underwear/nightwear; nailingerie.com; directory phone +961 4 916 624), and **Maison du Cotton** (Bauchrieh lingerie/nightwear manufacturer/distributor; no verified direct contact found in this pass).
+- These four are directory-supported leads, not approved suppliers. Their contact channels, current operating status, wholesale prices, MOQ one, live stock, direct dispatch, neutral packaging, image rights, returns and payment timing still require direct confirmation. No email was sent to them because a reliable email address was not established.
+
+## Supplier mailbox and outreach
+- Inbox review found no supplier replies to the 12 ZEEMARK partnership enquiries as of this check. The 12 sent messages remain confirmed in Sent.
+- Do not send to placeholder or malformed email fields. In particular, the public Sernay email is masked in available directory output; obtain a working address or use its verified contact form/phone rather than guessing.
+- 2H Metals remains a component/tool lead, not a confirmed finished retail supplier, and was not emailed.
+- All suppliers remain `pending_review`; no product rows, price rules, or orders were created.
+
+## Commercial priority and launch economics
+- **First local test candidate: Poshewix jewellery.** Its official pages advertise single-piece sales and wholesale offers to shops/resellers in Lebanon. Its contact FAQ currently states USD 3 delivery in Beirut and USD 4 outside Beirut, free above USD 50; its homepage separately advertises free delivery above USD 40 and different delivery wording. Treat the conflicting public terms as provisional and obtain one written, destination-specific quote. Public retail prices are not ZEEMARK reseller costs. Sources: https://poshewix.com/ and https://poshewix.com/pages/contact.
+- This means low-priced single-item orders are unlikely to absorb a USD 3–4 delivery charge profitably unless the customer pays delivery separately or the basket is large enough. Prioritise multi-item baskets, bundles and add-ons; do not subsidise free delivery until the full basket contribution is modelled.
+- **Lingerie sourcing priority:** Feitrouni, Ellina/Haddad, Nai Lingerie and Doucette have the strongest documented category fit in this expansion. Ask first for their current wholesale catalogue and size/colour matrix, then MOQ one, stock reservation, order-level dispatch, packaging, image rights, returns and post-order settlement. Fox Lingerie remains a brand/contact lead only until it confirms wholesale supply.
+- **Pricing engine:** the merged `calculateSellingPrice` domain function and its CI tests are present on main. It blocks publication when any landed-cost input is missing and calculates against fixed landed costs, percentage payment fees and a target gross margin. Real supplier quotes, customs/duty, courier rates, payment fees, refunds/returns reserve and any tax treatment must be supplied; the engine does not infer them.
+- No supplier agreement or product is yet proven profitable. Keep all leads pending until written commercial terms and SKU-level contribution margins pass review.
+
+## Current verified engineering state
+- Latest mainline GitHub Actions CI runs for the supplier README and operations-status updates completed successfully.
+- Earlier feature-branch CI failures on the selling-price calculator were followed by successful runs and a successful merge to main; do not treat those superseded failures as current mainline failures.
+- Render deployment for the newest documentation commits must still be checked before claiming these documentation updates are live.
