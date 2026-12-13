@@ -624,3 +624,12 @@ No supplier was contacted, no product was published, and no financial or custome
 - Latest mainline GitHub Actions CI runs for the supplier README and operations-status updates completed successfully.
 - Earlier feature-branch CI failures on the selling-price calculator were followed by successful runs and a successful merge to main; do not treat those superseded failures as current mainline failures.
 - Render deployment for the newest documentation commits must still be checked before claiming these documentation updates are live.
+
+## Lebanon courier economics and quotation outreach — 13 December 2026
+- Public courier research identified three relevant merchant-delivery candidates:
+  - **MIK Express** — official pages advertise delivery starting at USD 4/order, 24–48-hour service, daily pickups and daily COD payouts; exact rates depend on parcel and volume. Contact: Info@mikexpress.com. Sources: https://mikexpress.com/delivery-services-lebanon/ and https://mikexpress.com/contact/.
+  - **Wakilni** — official e-commerce page describes COD/card-on-delivery, Lebanon coverage and weekly or twice-monthly collection payouts; published range is USD 6–15+, subject to quote. Contact: frontdesk@wakilni.com. Source: https://www.wakilni.com/e-commerce.
+  - **PickApp** — official site describes nationwide delivery and logistics for businesses; contact info@getpickapp.com. Source: https://getpickapp.com/.
+- Three separate non-binding quotation emails were sent from the ZEEMARK Gmail account. They ask whether the courier can collect individual orders from multiple supplier locations, deliver directly to customers, handle COD and settlement, manage failed deliveries/returns, provide tracking/API and quote volume tiers. No volume, exclusivity, payment or service commitment was made.
+- Critical fit test: the ZEEMARK supplier-direct model requires pickup from third-party supplier locations. A courier that only collects from one merchant warehouse may not fit without changing the operating model. Do not assume a public starting rate includes remote supplier pickups, COD fees, returns or failed-delivery charges.
+- Courier prices are not yet confirmed for ZEEMARK. Keep them as provisional benchmarks only and obtain written quotes before finalising basket thresholds or product pricing.
