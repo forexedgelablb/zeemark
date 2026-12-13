@@ -45,10 +45,13 @@ The founder reports that **M.E.M. SARL** is an existing Lebanese company with im
 - `apps/storefront` — public storefront and staff console
 - `packages/catalog-data` — Supabase catalogue access and validation
 - `packages/catalog-domain` — catalogue, pricing and order workflow domain logic
+- `packages/catalog-data/src/order-contribution.ts` — tested order-level contribution calculation (not yet wired into the live UI/order records)
 - `agents/zeemark` — specialist role instructions (not autonomous workers)
 - `docs/architecture` — system boundaries and workflow specifications
 - `docs/operations/status.md` — project verification history
+- `docs/suppliers/` — Lebanon supplier qualification, shortlist and profitability gates
+- `docs/payments/` — Lebanon payment gateway options and fee comparison
 
 ## Not yet live
 
-Supplier feeds and direct integrations, automated supplier purchasing, paid checkout and payment orchestration, refunds, live fulfillment, autonomous AI agents and ZEEMARK-EGY deployment are not active.
+Supplier feeds and direct integrations, automated supplier purchasing, paid checkout and payment orchestration, refunds, live fulfillment, autonomous AI agents and ZEEMARK-EGY deployment are not active. The order-level contribution calculator is merged but not yet connected to the staff/order interface or persisted order data.
