@@ -106,7 +106,7 @@ export default function SupplierOperationsPage() {
     setMessage("");
     const { data, error } = await supabase
       .from("suppliers")
-      .select("id,name,supplier_type,source_marketplace,website_url,country_of_origin,ships_to_lebanon,supports_dropshipping,minimum_order_quantity,estimated_dispatch_days,payment_terms,contact_email,contact_url,shipping_methods,return_policy,verification_notes,status,created_at")
+      .select("id,name,supplier_type,source_marketplace,website_url,country_of_origin,ships_to_lebanon,supports_dropshipping,minimum_order_quantity,estimated_dispatch_days,payment_terms,contact_email,contact_url,shipping_methods,return_policy,verification_notes,last_verified_at,status,created_at")
       .eq("country_code", countryCode)
       .order("created_at", { ascending: false });
     if (!active) return;
