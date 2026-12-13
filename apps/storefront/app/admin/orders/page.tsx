@@ -145,7 +145,7 @@ export default function OrderOperationsPage() {
         <label htmlFor="staff-password">Password</label><input id="staff-password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} />
         {message && <p className={styles.error}>{message}</p>}
         <button className={styles.primaryButton} type="submit" disabled={busy || !client}>{busy ? "Signing in…" : "Sign in securely"}</button>
-        <p className={styles.helper}>Only provisioned ZEEMARKT staff accounts can access customer order details.</p>
+        <p className={styles.helper}>Only provisioned ZEEMARK staff accounts can access customer order details.</p>
       </form>}
       {state === "loading" && <div className={styles.notice}>Verifying staff access and loading order requests…</div>}
       {state === "error" && <div className={styles.notice}><strong>Order access could not be confirmed</strong><p>{message}</p><button className={styles.secondaryButton} onClick={handleLogout}>Return to sign in</button></div>}
