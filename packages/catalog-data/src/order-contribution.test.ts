@@ -53,7 +53,7 @@ describe("ZEEMARK order contribution calculation", () => {
     expect(() => calculateOrderContribution({ ...complete, merchandiseRevenueMinor: Number.MAX_SAFE_INTEGER + 1 })).toThrow("safe integer");
   });
 
-  it("rejects discounts greater than gross merchandise and shipping revenue", () => {
+  it("rejects discounts greater than merchandise revenue", () => {
     expect(() => calculateOrderContribution({
       ...complete,
       discountsMinor: 9000,
