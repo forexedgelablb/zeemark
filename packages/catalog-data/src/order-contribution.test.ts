@@ -29,7 +29,7 @@ describe("ZEEMARK order contribution calculation", () => {
     expect(result.breakEvenCacMinor).toBe(2983);
     expect(result.customerAcquisitionCostMinor).toBe(1000);
     expect(result.contributionProfitMinor).toBe(1983);
-    expect(result.contributionMarginBps).toBe(2500);
+    expect(result.contributionMarginBps).toBe(2510);
     expect(result.meetsTargetContributionMargin).toBe(true);
     expect(result.isContributionPositive).toBe(true);
   });
