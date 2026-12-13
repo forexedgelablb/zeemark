@@ -652,3 +652,11 @@ No supplier was contacted, no product was published, and no financial or custome
 - MontyPay's official 21 October 2026 gateway KFS lists USD 150 setup/domain, USD 35 monthly/domain, 2% local-card fee, 3.5% international-card fee, 1.5% digital-wallet fee and USD 0.30 per transaction; settlement is T+2 in USD/LBP depending on account, with weekly digital-wallet payouts. At low volume the fixed fees are a meaningful per-order burden. This is a published benchmark, not an approved provider or final negotiated quote.
 - BDL Decision 13790 Article 39 requires prior BDL licensing and PCI DSS for non-bank payment facilitators. The ZEEMARK marketplace/funds flow must be confirmed with the licensed provider and Lebanese counsel; do not treat a standard merchant wallet as escrow or split-settlement authorization.
 - Detailed comparison and sources: `docs/payments/lebanon-gateway-options.md`.
+
+## Order-level profitability engine — 13 December 2026
+- PR #78, `feat/order-contribution-profitability`, was merged to main as `f1b204e39fc4b8e4635a87096f24e498eac45d47` after CI passed typecheck, Supabase Edge Function typecheck, tests and application builds.
+- Added `calculateOrderContribution` in `packages/catalog-data/src/order-contribution.ts` and exported it from the package.
+- The function calculates merchandise contribution after discounts, supplier cost, supplier dispatch, duties/taxes absorbed, packaging/handling, courier cost net of customer shipping recovery, payment fees, returns/failed-delivery reserve and customer-acquisition cost. It returns contribution before/after CAC, break-even CAC, contribution margin and target-margin status; it blocks calculation when required inputs are missing.
+- Customer-paid delivery is excluded from merchandise revenue and offsets courier cost only up to the actual courier cost. Percentage payment fees are calculated on the full checkout amount, including shipping.
+- This is a domain helper only. It is not yet wired into the staff/order UI, live order records or database fields, and it does not include allocated fixed overhead. Do not claim the live product automatically blocks unprofitable orders until that integration is built and tested.
+- Updated operating rules: `docs/suppliers/profitability-gates.md`.
