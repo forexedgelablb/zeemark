@@ -7,7 +7,7 @@ ZEEMARK is a curated, supplier-connected marketplace platform for independent co
 - **ZEEMARK-LB** — Lebanon; first live pilot.
 - **ZEEMARK-EGY** — Egypt; next rollout using the shared codebase and independent country infrastructure.
 
-## Current Lebanon pilot — verified 11 December 2026
+## Current Lebanon pilot — verified 13 December 2026
 
 - Public storefront: https://zeemark-lb.onrender.com
 - Public catalogue: https://zeemark-lb.onrender.com/catalogue
