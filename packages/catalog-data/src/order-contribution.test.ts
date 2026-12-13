@@ -23,13 +23,15 @@ describe("ZEEMARK order contribution calculation", () => {
     const result = calculateOrderContribution(complete);
 
     expect(result.calculable).toBe(true);
-    expect(result.netRevenueMinor).toBe(7900);
+    expect(result.netRevenueMinor).toBe(7500);
+    expect(result.shippingRecoveryMinor).toBe(400);
+    expect(result.netCourierCostMinor).toBe(0);
     expect(result.estimatedPaymentFeeMinor).toBe(267);
     expect(result.contributionBeforeCacMinor).toBe(2983);
     expect(result.breakEvenCacMinor).toBe(2983);
     expect(result.customerAcquisitionCostMinor).toBe(1000);
     expect(result.contributionProfitMinor).toBe(1983);
-    expect(result.contributionMarginBps).toBe(2510);
+    expect(result.contributionMarginBps).toBe(2644);
     expect(result.meetsTargetContributionMargin).toBe(true);
     expect(result.isContributionPositive).toBe(true);
   });
@@ -67,7 +69,9 @@ describe("ZEEMARK order contribution calculation", () => {
       paymentFeeBps: 200,
     });
 
-    expect(result.netRevenueMinor).toBe(9000);
+    expect(result.netRevenueMinor).toBe(8500);
+    expect(result.shippingRecoveryMinor).toBe(400);
+    expect(result.netCourierCostMinor).toBe(0);
     expect(result.estimatedPaymentFeeMinor).toBe(210);
   });
 
