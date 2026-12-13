@@ -18,12 +18,12 @@ Keep customer shipping charged separately where the courier cost is a pass-throu
 
 ## 2. Separate product margin from order economics
 
-The `calculateSellingPrice` function calculates a gross-margin price after its captured landed-cost inputs and payment fees; it does not include customer-acquisition cost (CAC) or allocated fixed overhead. The new `calculateOrderContribution` domain function in `packages/catalog-data/src/order-contribution.ts` evaluates order/basket contribution after discounts, supplier costs, shipping recovery, payment fees, returns/failed-delivery reserve and CAC. It does not include allocated fixed company overhead and is not yet wired into the live order/staff UI or persisted as an order record. Therefore:
+The `calculateSellingPrice` function calculates a gross-margin price after its captured landed-cost inputs and payment fees; it does not include customer-acquisition cost (CAC) or allocated fixed overhead. The new `calculateOrderContribution` domain function in `packages/catalog-data/src/order-contribution.ts` evaluates order/basket contribution after discounts, supplier costs, shipping recovery, payment fees, returns/failed-delivery reserve and CAC. It does not include allocated fixed company overhead. A staff-only manual scenario planner is available at `/admin/profitability`; it does not read or persist live order records. Therefore:
 - A selling-price result is a **gross-margin price**, not a guarantee of net profit.
 - Use `calculateOrderContribution` with actual basket/order data before describing an order as profitable.
 - Keep CAC as an order-level input; one ad conversion may generate a multi-item basket.
 - Record actual order outcomes later so expected returns, failed-delivery and CAC assumptions can be calibrated.
-- Do not treat the new domain helper as a production UI or automatic approval gate until the integration and data fields are implemented and tested.
+- The manual planner is a scenario tool, not an automated order approval gate. Do not label live orders profitable until order-cost data is integrated and persisted.
 
 ## 3. Basket and delivery rules
 
