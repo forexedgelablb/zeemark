@@ -21,6 +21,8 @@ export interface OrderContributionResult {
   blockers: string[];
   netRevenueMinor: number | null;
   estimatedPaymentFeeMinor: number | null;
+  shippingRecoveryMinor: number | null;
+  netCourierCostMinor: number | null;
   totalVariableCostMinor: number | null;
   contributionBeforeCacMinor: number | null;
   breakEvenCacMinor: number | null;
@@ -102,6 +104,8 @@ export function calculateOrderContribution(
       blockers,
       netRevenueMinor: null,
       estimatedPaymentFeeMinor: null,
+      shippingRecoveryMinor: null,
+      netCourierCostMinor: null,
       totalVariableCostMinor: null,
       contributionBeforeCacMinor: null,
       breakEvenCacMinor: null,
@@ -114,28 +118,40 @@ export function calculateOrderContribution(
     };
   }
 
-  const grossRevenue = BigInt(input.merchandiseRevenueMinor!) + BigInt(input.shippingChargedMinor!);
+  const merchandiseRevenue = BigInt(input.merchandiseRevenueMinor!);
   const discounts = BigInt(input.discountsMinor!);
-  if (discounts > grossRevenue) {
-    throw new Error("Discounts cannot exceed merchandise revenue plus shipping charged.");
+  if (discounts > merchandiseRevenue) {
+    throw new Error("Discounts cannot exceed merchandise revenue.");
   }
 
-  const netRevenue = grossRevenue - discounts;
+  // Customer-paid delivery is treated as a pass-through, not merchandise
+  // revenue. It can offset courier expense up to the actual courier cost.
+  const netRevenue = merchandiseRevenue - discounts;
   if (netRevenue <= BigInt(0)) {
-    throw new Error("Net revenue must be greater than zero.");
+    throw new Error("Net merchandise revenue must be greater than zero.");
   }
 
+  // Payment processors generally charge on the full amount collected,
+  // including shipping charged to the customer.
+  const transactionAmount = netRevenue + BigInt(input.shippingChargedMinor!);
   const percentagePaymentFee = (
-    netRevenue * BigInt(input.paymentFeeBps) + BigInt(9_999)
+    transactionAmount * BigInt(input.paymentFeeBps) + BigInt(9_999)
   ) / BigInt(10_000);
   const paymentFee = percentagePaymentFee + BigInt(input.fixedPaymentFeeMinor!);
+
+  const courierCost = BigInt(input.courierCostMinor!);
+  const shippingRecovery = [
+    BigInt(input.shippingChargedMinor!),
+    courierCost,
+  ].reduce((left, right) => left < right ? left : right);
+  const netCourierCost = courierCost - shippingRecovery;
 
   const fixedVariableCosts =
     BigInt(input.supplierCostMinor!) +
     BigInt(input.supplierDispatchMinor!) +
     BigInt(input.importDutyTaxMinor!) +
     BigInt(input.packagingHandlingMinor!) +
-    BigInt(input.courierCostMinor!) +
+    netCourierCost +
     paymentFee +
     BigInt(input.returnsFailedDeliveryReserveMinor!);
 
@@ -162,6 +178,8 @@ export function calculateOrderContribution(
     blockers: [],
     netRevenueMinor: asSafeNumber(netRevenue, "Net revenue"),
     estimatedPaymentFeeMinor: asSafeNumber(paymentFee, "Payment fee"),
+    shippingRecoveryMinor: asSafeNumber(shippingRecovery, "Shipping recovery"),
+    netCourierCostMinor: asSafeNumber(netCourierCost, "Net courier cost"),
     totalVariableCostMinor: asSafeNumber(totalVariableCosts, "Total variable cost"),
     contributionBeforeCacMinor,
     breakEvenCacMinor: Math.max(0, contributionBeforeCacMinor),
