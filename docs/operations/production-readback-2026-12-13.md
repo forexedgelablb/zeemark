@@ -13,7 +13,7 @@ This note records a read-only verification of the connected production systems. 
 ## Current production data
 
 - Lebanon categories: 6 active.
-- Lebanon supplier records: 106, all `pending_review`; zero approved suppliers.
+- Lebanon supplier records: 116, all `pending_review`; zero approved suppliers.
 - Products: zero.
 - Customer orders: zero.
 - The public order-request function is active, but no approved product exists to exercise a real-item order journey.
