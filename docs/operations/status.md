@@ -557,3 +557,20 @@ The Render Free deployment is a pilot environment, not a certification of public
 - Desktop Commander currently reports no connected computers. Tailscale connectivity alone does not provide ChatGPT with Windows shell or desktop access.
 
 No supplier was contacted, no product was published, and no financial or customer-facing production behavior was changed during this verification.
+
+
+# Production verification addendum — 13 December 2026, 06:50 Lebanon time
+
+## First-admin and privileged product review path
+- Rechecked production `auth.users` without retrieving identity or email fields: exactly one Auth user exists, with trusted `raw_app_meta_data.role=catalog_admin` and `raw_app_meta_data.country_code=LB`. The first-admin claim check is now verified; this does not by itself prove the browser login works end-to-end.
+- Read-only inspection of `public.staff_approve_product_with_landed_pricing` confirms it is `SECURITY DEFINER`, has a fixed `search_path`, and checks `auth.uid()`, trusted app-metadata role (`catalog_admin` or `supplier_manager`), marketplace country, pending/unpublished state, source and image URLs, approved/verified supplier, Lebanon shipping, explicit stock confirmation, and complete landed-cost inputs before it creates a price rule and publishes.
+- The product-review page intentionally calls this RPC using the authenticated staff session. Its migration revokes `PUBLIC` and `anon` execution and grants only `authenticated`; the RPC is therefore a deliberate staff action, not an anonymous endpoint. Do not revoke the authenticated grant or switch to `SECURITY INVOKER` without redesigning the review flow. Continue to keep the trusted app-metadata claim issuance restricted to administrators.
+- The separate `staff_review_promotion` function is also authenticated-callable and `SECURITY DEFINER`; its body checks identity, trusted staff role and country, but its current application call path has not yet been traced. Leave its ACL unchanged until that trace is complete.
+
+## RLS advisor interpretation
+- Current advisors report 19 public tables with RLS enabled and no policies (INFO), plus the two authenticated-callable `SECURITY DEFINER` functions (WARN) and leaked-password protection disabled (WARN).
+- RLS-enabled tables with no policies fail closed for API roles, but the current privilege matrix includes some explicit grants to `anon` or `authenticated` (including promotions and internal media-campaign tables). Do not add generic policies or broad grants. Review each table against its intended service-role, staff, and public access paths before changing it.
+- No production grants, policies, function ACLs, Auth settings, supplier records, product records, or customer-facing behavior were changed during this check.
+
+## Deployment status
+- Render deployment for documentation commit `0201ba2f585a2b1e47695b75337d1017686e60cf` was still `update_in_progress` at the latest check. The preceding README update commit `e50956194c32fcf4c5c1027dd835e5072e82a7fc` had reached `live`. Do not describe the newest status-document update as live until Render reports `live`.
