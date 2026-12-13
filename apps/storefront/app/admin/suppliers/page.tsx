@@ -22,6 +22,7 @@ type Supplier = {
   shipping_methods: string[];
   return_policy: string | null;
   verification_notes: string | null;
+  last_verified_at: string | null;
   status: string;
   created_at: string;
 };
