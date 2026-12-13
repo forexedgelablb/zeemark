@@ -670,3 +670,10 @@ No supplier was contacted, no product was published, and no financial or custome
 - `payments.processor_fee_minor` is available for actual captured processor fees. Supplier unit cost is snapshotted on order items. Product/order item `delivery_cost_minor` exists but its exact business meaning must be confirmed before mapping it to courier or supplier-dispatch cost.
 - Supplier payment terms are structurally designed for settlement after customer funds clear, but there are no approved terms or records yet.
 - Integration mapping and safe next steps: `docs/architecture/order-profitability-integration.md`.
+
+## Staff profitability scenario planner — 13 December 2026
+- Added `/admin/profitability`, linked from the operations overview. It is restricted to the trusted country `catalog_admin` account.
+- The planner uses the merged `calculateOrderContribution` function. Staff can manually enter a basket's merchandise revenue, shipping recovery, discounts, supplier/dispatch/duty/packaging/courier costs, processor fees, returns reserve, CAC and target margin.
+- Missing required inputs block the calculation; shipping charged is not treated as merchandise revenue; it offsets courier cost only up to actual courier cost. The tool reports contribution before/after CAC and break-even CAC.
+- Scenario values are not saved or sent to Supabase. The planner does not read live orders, create orders, approve suppliers, publish products or collect payment.
+- GitHub CI for the planner route and admin navigation passed typecheck, Edge Function typecheck, tests and app build. Render deployment for commit `fdec5d2348263b4872918685e6a971e655266e35` was still updating at the latest check; verify the route after Render reports live.
