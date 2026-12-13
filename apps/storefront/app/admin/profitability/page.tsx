@@ -219,12 +219,12 @@ export default function ProfitabilityPlannerPage() {
           <div className={styles.sectionHead}>
             <div><p className={styles.eyebrow}>SCENARIO INPUTS</p><h2>Basket and costs</h2></div>
             <label>Currency
-              <select value={currency} onChange={event => setCurrency(event.target.value as "USD" | "LBP")}>
+              <select value={currency} onChange={event => { setCurrency(event.target.value as "USD" | "LBP"); setValues(initialValues); }}>
                 <option value="USD">USD</option><option value="LBP">LBP</option>
               </select>
             </label>
           </div>
-          <p className={styles.helper}>Enter every amount, including 0 where a cost genuinely does not apply. Values are not saved or sent to Supabase.</p>
+          <p className={styles.helper}>Enter every amount, including 0 where a cost genuinely does not apply. Do not enter the same delivery cost in both supplier dispatch and courier cost. Values are not saved or sent to Supabase.</p>
           <div className={styles.formGrid}>
             {amountFields.map(field => <label key={field.key}>
               {field.label}
