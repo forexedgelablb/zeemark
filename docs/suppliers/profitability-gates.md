@@ -6,7 +6,9 @@ Status: operating standard for the Lebanon pilot. This document is a decision fr
 
 A product is not profitable merely because its retail price is higher than its supplier price. Calculate the economics at the order/basket level:
 
-`Order contribution = merchandise revenue + shipping collected - discounts - supplier item cost - supplier dispatch/freight - duties/taxes absorbed - packaging/handling - courier cost paid by ZEEMARK - payment fees - expected returns/failed-delivery cost - variable customer-acquisition cost.`
+`Order contribution = merchandise revenue - merchandise discounts - supplier item cost - supplier dispatch/freight - duties/taxes absorbed - packaging/handling - max(0, courier cost - customer shipping collected) - payment fees on the full checkout amount - expected returns/failed-delivery cost - variable customer-acquisition cost.`
+
+Customer-paid shipping is treated as a pass-through, not merchandise revenue. It offsets courier cost only up to the actual courier cost; any excess is not counted as product contribution. Percentage payment fees are calculated on the full amount charged, including shipping.
 
 Then:
 
@@ -16,11 +18,12 @@ Keep customer shipping charged separately where the courier cost is a pass-throu
 
 ## 2. Separate product margin from order economics
 
-The current `calculateSellingPrice` function calculates a gross margin after the captured landed-cost inputs and payment fees. It does not yet include customer-acquisition cost (CAC), campaign discounts, or allocated fixed overhead. Therefore:
-- Its result is a **gross-margin price**, not a guarantee of net profit.
-- Do not describe a SKU as profitable until its expected basket contribution and CAC are included.
-- Keep CAC as an order-level input where practical; a single ad conversion may generate a multi-item basket.
+The `calculateSellingPrice` function calculates a gross-margin price after its captured landed-cost inputs and payment fees; it does not include customer-acquisition cost (CAC) or allocated fixed overhead. The new `calculateOrderContribution` domain function in `packages/catalog-data/src/order-contribution.ts` evaluates order/basket contribution after discounts, supplier costs, shipping recovery, payment fees, returns/failed-delivery reserve and CAC. It does not include allocated fixed company overhead and is not yet wired into the live order/staff UI or persisted as an order record. Therefore:
+- A selling-price result is a **gross-margin price**, not a guarantee of net profit.
+- Use `calculateOrderContribution` with actual basket/order data before describing an order as profitable.
+- Keep CAC as an order-level input; one ad conversion may generate a multi-item basket.
 - Record actual order outcomes later so expected returns, failed-delivery and CAC assumptions can be calibrated.
+- Do not treat the new domain helper as a production UI or automatic approval gate until the integration and data fields are implemented and tested.
 
 ## 3. Basket and delivery rules
 
