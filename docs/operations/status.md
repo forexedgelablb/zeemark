@@ -635,3 +635,13 @@ No supplier was contacted, no product was published, and no financial or custome
 - Courier prices are not yet confirmed for ZEEMARK. Keep them as provisional benchmarks only and obtain written quotes before finalising basket thresholds or product pricing.
 
 - Follow-up clarification sent in all three courier threads: ZEEMARK's intended customer flow is online prepayment through ZEEMARK checkout and a licensed payment provider. COD is not the planned primary payment method; courier quotes should focus on prepaid parcel collection/delivery and failed-delivery/return costs. COD rates were requested for comparison only.
+
+# Jewellery lead expansion — 13 December 2026 (latest read-back)
+
+- Production Supabase read-back: **116 Lebanon supplier leads, all 116 pending_review, zero approved, and 19 with a public contact-email field**.
+- Duplicate check still returns only three duplicate-name pairs: Kallas Wholesale Jewelry, R1 Outlet and Silver City Jewellery. No merges or deletions were performed; working distinct-name count is 113.
+- Working research-note classification now totals 17 beauty/cosmetics, 25 fashion/apparel, 6 home/lifestyle, 47 jewellery/accessories, 6 lingerie/underwear and 15 other/unclear.
+- The 2025 Watch & Jewellery Middle East Show exhibitor catalogue provided public contact emails for additional Lebanon jewellery leads. 2M Silver Jewellery's record was enriched; Davio Jewelry, GP Luka, Rora Jewellery and VHP Jewelry were added as pending leads. Individual category-specific partnership enquiries were sent to all five contacts. Exhibitor-listing evidence does not prove current operating status, wholesale access, MOQ one, stock, direct fulfilment, image rights or payment terms.
+- Latest 13 December supplier outreach total: **17 individual partnership enquiries** (the earlier 12 plus these five). Supplier replies have not been verified. All leads remain pending review.
+- No products, product price rules, customer orders or supplier approvals were created.
+- Source for the additional jewellery contacts: 56th Watch & Jewellery Middle East Show exhibitor catalogue, September 2025, Lebanon entries pp. 82–85: https://mideastjewellery.com/wp-content/uploads/2025/10/WJ-Catalog.pdf.
