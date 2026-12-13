@@ -662,3 +662,11 @@ No supplier was contacted, no product was published, and no financial or custome
 - Updated operating rules: `docs/suppliers/profitability-gates.md`.
 
 - Whish Money acknowledged the merchant/marketplace enquiry with support ticket **2456733** and stated it is under review. This is an acknowledgement only; no merchant eligibility, fees, integration or marketplace approval has been confirmed.
+
+## Order profitability integration schema review — 13 December 2026
+- Production schema read-back confirmed zero rows in `orders`, `order_items`, `payments` and `supplier_payment_terms`.
+- Order/payment/supplier settlement tables remain RLS-enabled and service-role-only; no browser grants were added.
+- The existing `create_guest_order_request` creates a request in `awaiting_supplier_confirmation`; it deliberately does not capture payment. No paid checkout is live.
+- `payments.processor_fee_minor` is available for actual captured processor fees. Supplier unit cost is snapshotted on order items. Product/order item `delivery_cost_minor` exists but its exact business meaning must be confirmed before mapping it to courier or supplier-dispatch cost.
+- Supplier payment terms are structurally designed for settlement after customer funds clear, but there are no approved terms or records yet.
+- Integration mapping and safe next steps: `docs/architecture/order-profitability-integration.md`.
