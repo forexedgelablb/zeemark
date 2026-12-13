@@ -574,3 +574,27 @@ No supplier was contacted, no product was published, and no financial or custome
 
 ## Deployment status
 - Render deployment for documentation commit `0201ba2f585a2b1e47695b75337d1017686e60cf` was still `update_in_progress` at the latest check. The preceding README update commit `e50956194c32fcf4c5c1027dd835e5072e82a7fc` had reached `live`. Do not describe the newest status-document update as live until Render reports `live`.
+
+
+# Supplier qualification and outreach — 13 December 2026
+
+## Live register reconciliation
+- The Lebanon supplier register now contains 108 records, all still `pending_review`. No supplier was approved and no product was created or published.
+- Two additional lingerie/underwear leads were added after checking their public business pages: Doucette (official wholesale page for underwear, clothing, sleepwear and socks) and Fox Lingerie (brand owner/contact details confirmed, but wholesale capability is not yet established).
+- Working classification from the current verification notes (one primary bucket per record): 17 beauty/cosmetics, 25 fashion/apparel, 6 home/lifestyle, 43 jewellery/accessories, 2 lingerie/underwear, 15 other/unclear. This is a research-note classification, not a final catalogue taxonomy.
+- Three duplicate-name pairs were identified and deliberately left untouched pending reconciliation: Kallas Wholesale Jewelry, R1 Outlet and Silver City Jewellery. There are 105 distinct names after accounting for those three duplicate rows; records were not deleted or merged.
+- No supplier currently has verified ZEEMARK-ready one-piece dropshipping, direct-to-customer dispatch, stock sync, image licence, returns/defect handling and post-customer-order payment terms. Public retail or wholesale claims do not establish these terms.
+
+## Partnership outreach sent
+- Twelve individual, category-specific emails were sent from the ZEEMARK Gmail account on 13 December 2026: Poshewix, JLC Atelier, Adourian Jewelry, Armanor, Abdul Ghani Trading (AGT), Mains Câlines, BYCOP, Romex, Ste. Assaad Gabriel & Fils, Maison Khatib, Doucette and Fox Lingerie.
+- The messages requested catalogue and reseller pricing, MOQ, stock confirmation, one-piece supply, direct-to-customer fulfilment, neutral packaging, image/content permission, delivery, returns/defect handling and payment/settlement terms. They did not promise exclusivity, order volumes, or payment commitments.
+- The emails are sent; supplier replies have not yet been verified. Outreach is not supplier approval. All corresponding supplier records remain `pending_review`.
+- Public email/contact fields were enriched in the existing supplier records where a reliable public address was found. Adourian and Armanor contact emails came from the public World Jewellery exhibitor catalogue; other updated addresses were taken from the respective official business pages or public authority listing. These contacts still require response and business verification.
+- 2H Metals was not emailed because the available evidence points to jewellery-making materials/tools rather than finished retail products; its contact details were recorded, but it remains a lower-priority referral/component lead.
+
+## Next qualification gates
+1. Triage replies by category and verify legal business identity, current catalogue and product-level price/stock.
+2. Reject or deprioritize suppliers that require inventory pre-purchase or batch MOQs incompatible with the launch model, unless a small test batch is explicitly approved.
+3. Obtain written confirmation of per-order fulfilment, shipping cost and SLA, neutral packaging, image rights, returns/defects, and payment timing.
+4. Only then approve a supplier and move exact SKUs into product import/review; no supplier email alone qualifies a product for publication.
+5. Continue filling the lingerie gap beyond these two exploratory leads and investigate the 15 other/unclear records before treating the 108-record pool as complete.
