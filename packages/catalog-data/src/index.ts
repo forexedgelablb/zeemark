@@ -329,3 +329,6 @@ export type { SupplierOfferPreview, SupplierOfferRow } from "./supplier-offer-im
 
 export { calculateSellingPrice } from "./selling-price";
 export type { SellingPriceInput, SellingPriceResult } from "./selling-price";
+
+export { calculateOrderContribution } from "./order-contribution";
+export type { OrderContributionInput, OrderContributionResult } from "./order-contribution";
