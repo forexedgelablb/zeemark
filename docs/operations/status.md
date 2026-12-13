@@ -660,3 +660,5 @@ No supplier was contacted, no product was published, and no financial or custome
 - Customer-paid delivery is excluded from merchandise revenue and offsets courier cost only up to the actual courier cost. Percentage payment fees are calculated on the full checkout amount, including shipping.
 - This is a domain helper only. It is not yet wired into the staff/order UI, live order records or database fields, and it does not include allocated fixed overhead. Do not claim the live product automatically blocks unprofitable orders until that integration is built and tested.
 - Updated operating rules: `docs/suppliers/profitability-gates.md`.
+
+- Whish Money acknowledged the merchant/marketplace enquiry with support ticket **2456733** and stated it is under review. This is an acknowledgement only; no merchant eligibility, fees, integration or marketplace approval has been confirmed.
