@@ -73,7 +73,7 @@ export function calculateOrderContribution(
   input: OrderContributionInput,
 ): OrderContributionResult {
   if (!/^[A-Z]{3}$/.test(input.currency)) {
-    throw new Error("Currency must be a three-letter uppercase ISO code.");
+    throw new Error("Currency must be a three-letter uppercase code.");
   }
 
   for (const [field, label] of requiredCosts) {
