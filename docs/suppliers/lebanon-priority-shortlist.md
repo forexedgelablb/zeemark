@@ -47,3 +47,16 @@ A lead is not a partner until written terms prove: one-piece supply for exact SK
 - Canivro: https://canivro.com/collections/accessories
 - AGT: https://www.abdulghanitrading.com/
 - JLC Atelier: https://www.jlcatelier.com/
+
+## Additional jewellery leads — 13 December 2026
+
+The 2025 Watch & Jewellery Middle East Show exhibitor catalogue lists these Beirut/Lebanon exhibitors and public contact emails. They are useful outreach leads, but the catalogue does not establish their current operating status, reseller access or low-ticket assortment:
+- **2M Silver Jewellery** — mahermokahal77@gmail.com; catalogue phone is an international +971 number and must be confirmed.
+- **Davio Jewelry** — daviojewelry@hotmail.com; catalogue places the business in Beirut/Bourj Hammoud.
+- **GP Luka** — info@lukajewellery.com; website listed as lukajewellery.com.
+- **Rora Jewellery** — rorajewellery@gmail.com.
+- **VHP Jewelry** — hagop@vpapazian.com; website listed as vpapazian.com.
+
+ZEEMARK partnership enquiries were sent to all five addresses on 13 December 2026. No replies or commercial terms are verified yet. Keep all records pending_review and do not infer wholesale MOQ, one-piece dispatch, stock, image rights or payment-after-order terms from exhibitor status alone.
+
+Source: 56th Watch & Jewellery Middle East Show exhibitor catalogue, September 2025: https://mideastjewellery.com/wp-content/uploads/2025/10/WJ-Catalog.pdf (Lebanon exhibitor entries, pp. 82–85).
