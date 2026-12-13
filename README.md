@@ -7,14 +7,14 @@ ZEEMARK is a curated, supplier-connected marketplace platform for independent co
 - **ZEEMARK-LB** — Lebanon; first live pilot.
 - **ZEEMARK-EGY** — Egypt; next rollout using the shared codebase and independent country infrastructure.
 
-## Current Lebanon pilot — verified 11 December 2026
+## Current Lebanon pilot — verified 13 December 2026
 
 - Public storefront: https://zeemark-lb.onrender.com
 - Public catalogue: https://zeemark-lb.onrender.com/catalogue
 - Hosting: Render, Free plan, Frankfurt region; service `zeemark-lb`, connected to `forexedgelablb/zeemark` on `main`.
 - Production database: Supabase project **ZEEMARK-LB-PRODUCTION**, ref `dkjjxhpxrpomehizbskj`, region `eu-central-1`, status `ACTIVE_HEALTHY`.
-- Catalogue data: six active Lebanon categories, 72 supplier leads pending review, zero products and zero customer orders.
-- First-administrator provisioning is blocked: the production Auth project is reported to have zero users, and owner-level access is required before any first-user provisioning or trusted-role verification. Do not treat historical identity claims as current proof.
+- Catalogue data: six active Lebanon categories, 106 supplier leads pending review, zero approved suppliers, zero products and zero customer orders.
+- First-administrator bootstrap is claimed: production has one email-confirmed Auth identity whose invited email matches the bootstrap record, whose user ID matches the claimed bootstrap user, and whose trusted app metadata is `country_code=LB` and `role=catalog_admin`. Browser sign-in and staff-console workflows still require end-to-end verification.
 - Active Edge Functions include public non-payment `order-request` and authenticated staff order review/status endpoints.
 - One-piece customer ordering is supported by the request validation (quantity 1–10); products must still pass the supplier's exact-SKU one-piece, stock, delivery, image-rights and landed-cost gates before publication.
 - No card payment capture, paid checkout, refunds, supplier purchases, or supplier settlements are active.
