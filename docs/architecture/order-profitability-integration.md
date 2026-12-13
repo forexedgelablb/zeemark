@@ -1,6 +1,6 @@
 # Order profitability integration plan
 
-Status: schema review complete; implementation not yet started. This document maps the merged `calculateOrderContribution` domain helper to the existing Lebanon order model.
+Status: schema review complete; domain calculator and a staff-only manual scenario planner are implemented. Live order persistence/integration remains outstanding. This document maps the merged `calculateOrderContribution` domain helper to the existing Lebanon order model.
 
 ## Verified production state
 
@@ -28,6 +28,13 @@ Status: schema review complete; implementation not yet started. This document ma
 | Returns/failed-delivery reserve | Not stored | Add a nullable order-level reserve or approved country/category rule. |
 | Customer-acquisition cost | Not stored | Add a nullable order-level CAC; zero only when verified organic/no paid acquisition. |
 | Target contribution margin | Country/category policy | Keep as an explicit versioned rule, not a hardcoded guess. |
+
+## Available manual planning tool
+
+- Staff-only route: `/admin/profitability`.
+- Requires the trusted `catalog_admin` role for the configured country.
+- Accepts manually entered scenario inputs, blocks missing costs, and displays contribution before/after CAC and break-even CAC.
+- Inputs are not persisted or sent to Supabase. It does not read or change live orders, approve suppliers, publish products or collect payment.
 
 ## Required next implementation
 
