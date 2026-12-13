@@ -677,3 +677,5 @@ No supplier was contacted, no product was published, and no financial or custome
 - Missing required inputs block the calculation; shipping charged is not treated as merchandise revenue; it offsets courier cost only up to actual courier cost. The tool reports contribution before/after CAC and break-even CAC.
 - Scenario values are not saved or sent to Supabase. The planner does not read live orders, create orders, approve suppliers, publish products or collect payment.
 - GitHub CI for the planner route and admin navigation passed typecheck, Edge Function typecheck, tests and app build. Render deployment for commit `fdec5d2348263b4872918685e6a971e655266e35` was still updating at the latest check; verify the route after Render reports live.
+
+- Live route check: unauthenticated access to `/admin/profitability` is redirected by the existing staff-access proxy to `/admin?auth=required`. The route is therefore behind the expected country-staff session gate. A signed-in browser test was not performed.
