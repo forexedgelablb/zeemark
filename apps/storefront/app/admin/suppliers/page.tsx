@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createZeemarktCatalogClient } from "@zeemarkt/catalog-data";
 import styles from "./page.module.css";
-import { assessSupplierQualification } from "./supplier-qualification.js";
+import { assessSupplierQualification } from "./supplier-qualification";
 
 type Supplier = {
   id: string;
