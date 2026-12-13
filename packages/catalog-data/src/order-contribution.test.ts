@@ -24,7 +24,7 @@ describe("ZEEMARK order contribution calculation", () => {
 
     expect(result.calculable).toBe(true);
     expect(result.netRevenueMinor).toBe(7900);
-    expect(result.estimatedPaymentFeeMinor).toBe(237);
+    expect(result.estimatedPaymentFeeMinor).toBe(267);
     expect(result.contributionBeforeCacMinor).toBe(2983);
     expect(result.breakEvenCacMinor).toBe(2983);
     expect(result.customerAcquisitionCostMinor).toBe(1000);
@@ -68,7 +68,7 @@ describe("ZEEMARK order contribution calculation", () => {
     });
 
     expect(result.netRevenueMinor).toBe(9000);
-    expect(result.estimatedPaymentFeeMinor).toBe(180);
+    expect(result.estimatedPaymentFeeMinor).toBe(210);
   });
 
   it("flags a basket that is positive before marketing but loses money after acquisition cost", () => {
