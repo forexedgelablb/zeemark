@@ -532,3 +532,28 @@ The Render Free deployment is a pilot environment, not a certification of public
 - [ ] None of these retail prices is a ZEEMARK wholesale cost. No reseller discount, image-use licence, direct fulfilment, neutral packaging, stock reservation, post-order payment or B2B defect/return agreement has been confirmed.
 - [ ] No product row was created, no supplier status changed, and no supplier was contacted or purchased from. Do not publish until all mandatory gates are documented and approved.
 - [ ] This commit is documentation-only; Render deployment and CI must be checked separately before describing it as live.
+
+
+# Production verification — 13 December 2026
+
+## Live checks
+- Supabase project `ZEEMARK-LB-PRODUCTION` (`dkjjxhpxrpomehizbskj`) reports `ACTIVE_HEALTHY` on PostgreSQL 17.12.
+- Live supplier query: 106 Lebanon supplier records; all 106 are `pending_review`. No supplier is approved.
+- Live operational counts: 0 products, 0 product price rules, 0 customer orders, 0 supplier catalogue import rows, 0 Google demand observations and 0 product opportunity scores.
+- Supabase Auth contains one user. Its trusted `app_metadata` role and country claims have not yet been verified; staff-console readiness remains unconfirmed.
+- Render service `zeemark-lb` is on the Free plan in Frankfurt, auto-deploys from `main`, and its latest observed deployment `dep-dcf0t6p5efls73e78p9g` is `live` for commit `4f38f5437051a74f6414bca2d1acb2c53dba28d9`. Runtime logs show Next.js became ready and Render reported the service live.
+
+## Security review findings requiring owner-level review
+- Supabase Security Advisors currently report leaked-password protection disabled.
+- Advisors also report two authenticated-callable `SECURITY DEFINER` functions: `staff_approve_product_with_landed_pricing` and `staff_review_promotion`. Do not change grants or function security mode until trusted staff call paths and function bodies have been reviewed.
+- Advisors report several RLS-enabled tables without policies. Review each table's intended access model and whether it is in an exposed schema before adding policies or grants; do not apply blanket policies.
+
+## Current launch blockers
+- Supplier verification and written one-piece fulfilment/returns/image-rights/payment evidence remain outstanding; 106 pending leads are not approved partners.
+- No real SKU is approved or published, so a real-item customer order journey cannot yet be completed.
+- No payment capture, refunds, supplier purchases, settlements or automated supplier ordering are active.
+- Google Keyword Planner CSV import code exists, but no demand evidence has been imported; provider credentials and country geo-target configuration still need confirmation.
+- Nanobrowser remains a documented supervised research workflow; installation, 9Router connection and CSV smoke test are not verified.
+- Desktop Commander currently reports no connected computers. Tailscale connectivity alone does not provide ChatGPT with Windows shell or desktop access.
+
+No supplier was contacted, no product was published, and no financial or customer-facing production behavior was changed during this verification.
