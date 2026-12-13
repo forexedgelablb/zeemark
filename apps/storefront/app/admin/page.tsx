@@ -125,7 +125,7 @@ export default function AdminPage() {
 
       <section className={styles.shell}>
         <div className={styles.heading}>
-          <p className={styles.eyebrow}>ZEEMARKT INTERNAL</p>
+          <p className={styles.eyebrow}>ZEEMARK INTERNAL</p>
           <h1>Catalogue <em>operations.</em></h1>
           <p>Supplier review, product quality and internal pricing — restricted to authorized country staff.</p>
           <a href="/admin/media" style={{ display: "inline-block", marginTop: 16, color: "#657e50", fontSize: 12, fontWeight: 700 }}>Open Creative & Growth Studio →</a>
