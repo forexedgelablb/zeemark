@@ -51,7 +51,7 @@ test("research endpoint refuses execution until explicitly enabled and configure
 test("research endpoint rejects requests without the service access token", async () => {
   await start({
     ZEEMARK_AGENT_ENABLED: "true",
-    ZEEMARK_AGENT_ACCESS_TOKEN: "correct-token",
+    ZEEMARK_AGENT_ACCESS_TOKEN: "correct-token-12345678901234567890",
     OPENAI_API_KEY: "server-key",
     OPENAI_MODEL: "configured-model",
     ZEEMARK_AGENT_COUNTRY: "LB",
@@ -69,7 +69,7 @@ test("research endpoint rejects requests without the service access token", asyn
 test("authenticated research uses server-bound Lebanon country and never accepts client country", async () => {
   await start({
     ZEEMARK_AGENT_ENABLED: "true",
-    ZEEMARK_AGENT_ACCESS_TOKEN: "correct-token",
+    ZEEMARK_AGENT_ACCESS_TOKEN: "correct-token-12345678901234567890",
     OPENAI_API_KEY: "server-key",
     OPENAI_MODEL: "configured-model",
     ZEEMARK_AGENT_COUNTRY: "LB",
@@ -97,7 +97,7 @@ test("agent task intake creates a country-bound specialist task without a paid A
   const store = new InMemoryAgentTaskStore();
   await start({
     ZEEMARK_AGENT_QUEUE_ENABLED: "true",
-    ZEEMARK_AGENT_ACCESS_TOKEN: "intake-token",
+    ZEEMARK_AGENT_ACCESS_TOKEN: "intake-token-123456789012345678901234",
     ZEEMARK_AGENT_COUNTRY: "LB",
   }, store);
   const response = await fetch(`${baseUrl}/v1/agent/tasks`, {
@@ -117,7 +117,7 @@ test("agent task intake creates a country-bound specialist task without a paid A
 test("agent task intake fails closed when durable queue is not configured", async () => {
   await start({
     ZEEMARK_AGENT_QUEUE_ENABLED: "true",
-    ZEEMARK_AGENT_ACCESS_TOKEN: "intake-token",
+    ZEEMARK_AGENT_ACCESS_TOKEN: "intake-token-123456789012345678901234",
     ZEEMARK_AGENT_COUNTRY: "LB",
   });
   const response = await fetch(`${baseUrl}/v1/agent/tasks`, {
@@ -134,8 +134,8 @@ test("worker claims and completes a country-scoped task with the matching lease 
   await start({
     ZEEMARK_AGENT_QUEUE_ENABLED: "true",
     ZEEMARK_AGENT_WORKER_ENABLED: "true",
-    ZEEMARK_AGENT_ACCESS_TOKEN: "intake-token",
-    ZEEMARK_AGENT_WORKER_TOKEN: "worker-token",
+    ZEEMARK_AGENT_ACCESS_TOKEN: "intake-token-123456789012345678901234",
+    ZEEMARK_AGENT_WORKER_TOKEN: "worker-token-123456789012345678901234",
     ZEEMARK_AGENT_COUNTRY: "LB",
   }, store);
   const intake = await fetch(`${baseUrl}/v1/agent/tasks`, {
@@ -182,7 +182,7 @@ test("worker endpoints reject an incorrect token and never cross country queues"
   });
   await start({
     ZEEMARK_AGENT_WORKER_ENABLED: "true",
-    ZEEMARK_AGENT_WORKER_TOKEN: "worker-token",
+    ZEEMARK_AGENT_WORKER_TOKEN: "worker-token-123456789012345678901234",
     ZEEMARK_AGENT_COUNTRY: "LB",
   }, store);
   const denied = await fetch(`${baseUrl}/v1/worker/tasks/next`, {
@@ -200,7 +200,7 @@ test("task owner can inspect status and result through the country-scoped endpoi
   const store = new InMemoryAgentTaskStore();
   await start({
     ZEEMARK_AGENT_QUEUE_ENABLED: "true",
-    ZEEMARK_AGENT_ACCESS_TOKEN: "intake-token",
+    ZEEMARK_AGENT_ACCESS_TOKEN: "intake-token-123456789012345678901234",
     ZEEMARK_AGENT_COUNTRY: "LB",
   }, store);
   const intake = await fetch(`${baseUrl}/v1/agent/tasks`, {
@@ -216,5 +216,44 @@ test("task owner can inspect status and result through the country-scoped endpoi
   assert.equal(status.status, 200);
   assert.equal(body.status, "pending");
   assert.equal(body.countryCode, "LB");
+  await stop();
+});
+
+test("agent task intake enforces a per-client request rate limit", async () => {
+  const store = new InMemoryAgentTaskStore();
+  await start({
+    ZEEMARK_AGENT_QUEUE_ENABLED: "true",
+    ZEEMARK_AGENT_ACCESS_TOKEN: "intake-token-123456789012345678901234",
+    ZEEMARK_AGENT_COUNTRY: "LB",
+  }, store);
+  let lastResponse;
+  for (let i = 0; i < 21; i += 1) {
+    lastResponse = await fetch(`${baseUrl}/v1/agent/tasks`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: "Bearer intake-token-123456789012345678901234",
+      },
+      body: JSON.stringify({ objective: "Create a safe project work plan" }),
+    });
+  }
+  assert.equal(lastResponse.status, 429);
+  assert.equal(await store.count(), 20);
+  await stop();
+});
+
+test("agent APIs reject weak bearer secrets", async () => {
+  const store = new InMemoryAgentTaskStore();
+  await start({
+    ZEEMARK_AGENT_QUEUE_ENABLED: "true",
+    ZEEMARK_AGENT_ACCESS_TOKEN: "short",
+    ZEEMARK_AGENT_COUNTRY: "LB",
+  }, store);
+  const response = await fetch(`${baseUrl}/v1/agent/tasks`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer short" },
+    body: JSON.stringify({ objective: "Plan the launch" }),
+  });
+  assert.equal(response.status, 503);
   await stop();
 });
