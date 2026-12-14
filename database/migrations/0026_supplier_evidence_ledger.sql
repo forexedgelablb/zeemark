@@ -163,6 +163,34 @@ CREATE TRIGGER supplier_evidence_review_events_append_only
   BEFORE UPDATE OR DELETE ON public.supplier_evidence_review_events
   FOR EACH ROW EXECUTE FUNCTION public.reject_supplier_evidence_mutation();
 
+-- Estimates are planning-only and can never be promoted to verified evidence.
+CREATE OR REPLACE FUNCTION public.guard_supplier_evidence_review_decision()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog
+AS $function$
+BEGIN
+  IF NEW.decision = 'accepted_as_verified'
+     AND EXISTS (
+       SELECT 1
+       FROM public.supplier_evidence_observations AS observation
+       WHERE observation.id = NEW.evidence_observation_id
+         AND observation.country_code = NEW.country_code
+         AND observation.supplier_id = NEW.supplier_id
+         AND observation.evidence_class = 'estimated'
+     ) THEN
+    RAISE EXCEPTION 'Estimated supplier evidence cannot be accepted as verified'
+      USING ERRCODE = '23514';
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER supplier_evidence_review_events_estimate_guard
+  BEFORE INSERT ON public.supplier_evidence_review_events
+  FOR EACH ROW EXECUTE FUNCTION public.guard_supplier_evidence_review_decision();
+
 -- Capture runs may only transition once from running to completed/failed.
 -- Their identity, source, mode and idempotency key remain immutable.
 CREATE OR REPLACE FUNCTION public.guard_supplier_evidence_capture_run_update()
@@ -220,6 +248,8 @@ GRANT SELECT, INSERT ON public.supplier_evidence_review_events TO service_role;
 REVOKE ALL ON FUNCTION public.reject_supplier_evidence_mutation()
   FROM PUBLIC, anon, authenticated, service_role;
 REVOKE ALL ON FUNCTION public.guard_supplier_evidence_capture_run_update()
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION public.guard_supplier_evidence_review_decision()
   FROM PUBLIC, anon, authenticated, service_role;
 
 COMMENT ON TABLE public.supplier_evidence_capture_runs IS
