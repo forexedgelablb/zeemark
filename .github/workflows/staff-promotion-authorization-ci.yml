@@ -7,6 +7,7 @@ on:
       - "database/migrations/0015_hot_deals_promotions.sql"
       - "database/migrations/0027_staff_review_promotion_null_role_guard.sql"
       - "database/tests/staff_review_promotion_authorization_*.sql"
+      - "supabase/migrations/**"
       - ".github/workflows/staff-promotion-authorization-ci.yml"
 
 permissions:
@@ -14,7 +15,7 @@ permissions:
 
 jobs:
   promotion-authorization:
-    name: Verify promotion RPC authorization on PostgreSQL 16
+    name: Generate Supabase migration and verify promotion RPC authorization
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -38,14 +39,41 @@ jobs:
       PGDATABASE: zeemark_security_test
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Confirm PostgreSQL client
-        run: psql --version
+        uses: actions/checkout@v6
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: ^3
+      - name: Confirm tool versions
+        run: |
+          psql --version
+          supabase --version
+      - name: Generate the production migration with Supabase CLI
+        id: create-migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase migration new staff_review_promotion_null_role_guard
+          migration_file="$(find supabase/migrations -maxdepth 1 -type f -name '*_staff_review_promotion_null_role_guard.sql' -print | sort | tail -n 1)"
+          test -n "$migration_file"
+          test -f "$migration_file"
+          cp database/migrations/0027_staff_review_promotion_null_role_guard.sql "$migration_file"
+          echo "path=$migration_file" >> "$GITHUB_OUTPUT"
+          echo "Generated production migration: $migration_file"
       - name: Create disposable ZEEMARK auth and marketplace fixture
         run: psql -v ON_ERROR_STOP=1 -f database/tests/staff_review_promotion_authorization_setup.sql
       - name: Apply existing promotion RPC definition
         run: psql -v ON_ERROR_STOP=1 -f database/migrations/0015_hot_deals_promotions.sql
-      - name: Apply NULL-safe promotion RPC hardening
-        run: psql -v ON_ERROR_STOP=1 -f database/migrations/0027_staff_review_promotion_null_role_guard.sql
+      - name: Apply the CLI-generated production migration
+        env:
+          MIGRATION_FILE: ${{ steps.create-migration.outputs.path }}
+        run: psql -v ON_ERROR_STOP=1 -f "$MIGRATION_FILE"
       - name: Verify role and country authorization
         run: psql -v ON_ERROR_STOP=1 -f database/tests/staff_review_promotion_authorization_regression.sql
+      - name: Upload the CLI-generated production migration
+        uses: actions/upload-artifact@v7
+        with:
+          name: zeemark-production-migration
+          path: ${{ steps.create-migration.outputs.path }}
+          if-no-files-found: error
+          retention-days: 7
