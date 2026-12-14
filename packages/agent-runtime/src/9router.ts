@@ -2,6 +2,8 @@ export interface NineRouterTask {
   taskId: string;
   countryCode: "LB" | "EG";
   objective: string;
+  roleId?: string;
+  roleInstructions?: string;
 }
 
 export interface NineRouterClientConfig {
@@ -55,7 +57,8 @@ export async function run9RouterChatCompletionTask(
   }
   if (typeof task.taskId !== "string" || !task.taskId.trim()
     || typeof task.objective !== "string" || !task.objective.trim()
-    || task.objective.length > 2000) {
+    || task.objective.length > 2000
+    || (task.roleInstructions !== undefined && (typeof task.roleInstructions !== "string" || task.roleInstructions.length > 6000))) {
     throw new Error("Invalid 9Router task");
   }
 
@@ -81,6 +84,9 @@ export async function run9RouterChatCompletionTask(
             "Separate verified facts, assumptions, and unknowns; cite source URLs and observed dates when available.",
             "Do not approve suppliers, publish, contact people, place orders, spend money, or perform financial actions.",
             "This is a text-only request; do not claim to have used tools or searched the web unless the supplied context proves it.",
+            `Specialist role: ${task.roleId ?? "general"}`,
+            "Specialist instructions:",
+            task.roleInstructions?.trim() || "Follow the objective, separate facts from assumptions, and report unknowns.",
           ].join("\n"),
         },
         {
