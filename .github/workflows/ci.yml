@@ -2,6 +2,7 @@ name: CI
 
 on:
   # Keep the active agent pilot branch verified on every code push.
+  # Worker tests enforce the same minimum token length as the runtime.
   push:
     branches: [main, feat/render-agent-service-pilot]
   pull_request:
