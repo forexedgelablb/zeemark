@@ -181,3 +181,6 @@ export async function runAgentResponsesTask(
 
   return await response.json() as unknown;
 }
+
+export { run9RouterChatCompletionTask, NineRouterProviderError } from "./9router.js";
+export type { NineRouterClientConfig, NineRouterTask } from "./9router.js";
