@@ -14,6 +14,7 @@ DECLARE
   v_observation uuid;
   v_second_observation uuid;
   v_review_event uuid;
+  v_reviewer_id uuid := '00000000-0000-4000-8000-000000000001';
   v_count integer;
 BEGIN
   FOREACH v_table IN ARRAY v_tables LOOP
@@ -54,6 +55,8 @@ BEGIN
      OR has_column_privilege('service_role', 'public.supplier_evidence_capture_runs', 'idempotency_key', 'UPDATE') THEN
     RAISE EXCEPTION 'FAIL: capture run update privileges are not limited to lifecycle fields';
   END IF;
+
+  INSERT INTO auth.users (id) VALUES (v_reviewer_id);
 
   INSERT INTO public.suppliers (country_code, name)
   VALUES ('LB', 'Evidence fixture Lebanon')
@@ -99,14 +102,41 @@ BEGIN
     NULL;
   END;
 
+  -- Field-level evidence must carry its own source and confidence rationale.
+  BEGIN
+    INSERT INTO public.supplier_evidence_observations (
+      country_code, supplier_id, capture_run_id, field_key, raw_value,
+      evidence_class, confidence, confidence_method, evidence_fingerprint
+    ) VALUES (
+      'LB', v_lb_supplier, v_lb_run, 'contact_email', '"sales@example.invalid"'::jsonb,
+      'observed', 0.8, 'page text', 'missing-source-must-fail'
+    );
+    RAISE EXCEPTION 'FAIL: observation without a source was accepted';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
+
+  BEGIN
+    INSERT INTO public.supplier_evidence_observations (
+      country_code, supplier_id, capture_run_id, field_key, raw_value,
+      source_url, evidence_class, confidence, evidence_fingerprint
+    ) VALUES (
+      'LB', v_lb_supplier, v_lb_run, 'contact_email', '"sales@example.invalid"'::jsonb,
+      'https://example.invalid/contact', 'observed', 0.8, 'missing-confidence-method-must-fail'
+    );
+    RAISE EXCEPTION 'FAIL: observation without confidence rationale was accepted';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
+
   INSERT INTO public.supplier_evidence_observations (
     country_code, supplier_id, capture_run_id, field_key, raw_value,
     normalized_value, source_url, evidence_class, observed_at, confidence,
-    evidence_fingerprint
+    confidence_method, evidence_fingerprint
   ) VALUES (
     'LB', v_lb_supplier, v_lb_run, 'ships_to_lebanon', '"yes, ships to Lebanon"'::jsonb,
     'true'::jsonb, 'https://example.invalid/lb/shipping', 'observed',
-    now(), 0.85, 'lb-shipping-observation-001'
+    now(), 0.85, 'direct review of supplier shipping terms', 'lb-shipping-observation-001'
   ) RETURNING id INTO v_observation;
 
   BEGIN
@@ -124,23 +154,35 @@ BEGIN
 
   INSERT INTO public.supplier_evidence_observations (
     country_code, supplier_id, capture_run_id, field_key, raw_value,
-    evidence_class, confidence, evidence_fingerprint
+    source_reference, evidence_class, confidence, confidence_method, evidence_fingerprint
   ) VALUES (
     'LB', v_lb_supplier, v_lb_run, 'ships_to_lebanon', '"supplier says yes"'::jsonb,
-    'reported', 0.5, 'lb-shipping-observation-002'
+    'supplier email evidence', 'reported', 0.5, 'supplier-provided statement', 'lb-shipping-observation-002'
   ) RETURNING id INTO v_second_observation;
 
+  BEGIN
+    INSERT INTO public.supplier_evidence_review_events (
+      country_code, supplier_id, evidence_observation_id, decision, notes
+    ) VALUES (
+      'LB', v_lb_supplier, v_observation, 'accepted_as_verified',
+      'An accepted verification must identify its human reviewer.'
+    );
+    RAISE EXCEPTION 'FAIL: verification review without a reviewer was accepted';
+  EXCEPTION WHEN check_violation OR not_null_violation THEN
+    NULL;
+  END;
+
   INSERT INTO public.supplier_evidence_review_events (
-    country_code, supplier_id, evidence_observation_id, decision, notes
+    country_code, supplier_id, evidence_observation_id, decision, reviewed_by, notes
   ) VALUES (
-    'LB', v_lb_supplier, v_observation, 'accepted_as_verified',
+    'LB', v_lb_supplier, v_observation, 'accepted_as_verified', v_reviewer_id,
     'Independently checked against the cited shipping terms.'
   ) RETURNING id INTO v_review_event;
 
   INSERT INTO public.supplier_evidence_review_events (
-    country_code, supplier_id, evidence_observation_id, decision, notes
+    country_code, supplier_id, evidence_observation_id, decision, reviewed_by, notes
   ) VALUES (
-    'LB', v_lb_supplier, v_second_observation, 'kept_as_reported',
+    'LB', v_lb_supplier, v_second_observation, 'kept_as_reported', v_reviewer_id,
     'Supplier statement retained as reported; not independently verified.'
   );
 
