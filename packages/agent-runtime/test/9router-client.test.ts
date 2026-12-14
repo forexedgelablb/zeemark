@@ -19,6 +19,8 @@ describe("run9RouterChatCompletionTask", () => {
       expect(body.stream).toBe(false);
       expect(body.max_tokens).toBe(1200);
       expect(body.messages.at(-1).content).toContain("Country: LB");
+      expect(body.messages[0].content).toContain("Specialist instructions:");
+      expect(body.messages[0].content).toContain("Verify shipping evidence");
       return new Response(JSON.stringify({
         choices: [{ message: { role: "assistant", content: "Evidence-led result" } }],
       }), { status: 200 });
