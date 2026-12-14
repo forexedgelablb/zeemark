@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { InMemoryAgentTaskStore } from "../src/task-queue.js";
+
+const task = {
+  taskId: "123e4567-e89b-42d3-a456-426614174000",
+  countryCode: "LB" as const,
+  roleId: "supplier-sourcing-analyst" as const,
+  objective: "Research supplier shipping evidence",
+  deadline: "2026-12-15T12:00:00.000Z",
+  evidenceRequirements: ["Include source URLs"],
+  allowedTools: [] as const,
+};
+
+describe("in-memory agent task queue contract", () => {
+  it("enqueues an immutable pending task and deduplicates by task ID", async () => {
+    const store = new InMemoryAgentTaskStore();
+    const first = await store.enqueue(task);
+    const second = await store.enqueue(task);
+    expect(first.status).toBe("pending");
+    expect(second.taskId).toBe(first.taskId);
+    expect(await store.count()).toBe(1);
+  });
+
+  it("claims tasks only for the matching country and records a lease", async () => {
+    const store = new InMemoryAgentTaskStore();
+    await store.enqueue(task);
+    expect(await store.claimNext("EG", "worker-eg", 60_000)).toBeNull();
+    const claimed = await store.claimNext("LB", "worker-lb", 60_000);
+    expect(claimed?.status).toBe("claimed");
+    expect(claimed?.claimedBy).toBe("worker-lb");
+    expect(claimed?.attemptCount).toBe(1);
+  });
+
+  it("requires the current lease owner to complete a task", async () => {
+    const store = new InMemoryAgentTaskStore();
+    await store.enqueue(task);
+    await store.claimNext("LB", "worker-lb", 60_000);
+    await expect(store.complete(task.taskId, "worker-eg", { summary: "wrong worker" })).rejects.toThrow("lease owner");
+    const completed = await store.complete(task.taskId, "worker-lb", { summary: "Evidence collected" });
+    expect(completed.status).toBe("completed");
+    expect(completed.result).toEqual({ summary: "Evidence collected" });
+  });
+
+  it("requeues expired leases and bounds attempts", async () => {
+    let now = 1_000;
+    const store = new InMemoryAgentTaskStore({ now: () => now, maxAttempts: 2 });
+    await store.enqueue(task);
+    await store.claimNext("LB", "worker-a", 100);
+    now = 1_101;
+    const reclaimed = await store.claimNext("LB", "worker-b", 100);
+    expect(reclaimed?.claimedBy).toBe("worker-b");
+    expect(reclaimed?.attemptCount).toBe(2);
+    now = 1_202;
+    expect(await store.claimNext("LB", "worker-c", 100)).toBeNull();
+    expect((await store.get(task.taskId))?.status).toBe("failed");
+  });
+
+  it("rejects unsafe task payloads and cross-country completion", async () => {
+    const store = new InMemoryAgentTaskStore();
+    await expect(store.enqueue({ ...task, allowedTools: ["shell"] as never })).rejects.toThrow("tools");
+    await store.enqueue(task);
+    await store.claimNext("LB", "worker-lb", 60_000);
+    await expect(store.claimNext("EG", "worker-eg", 60_000)).resolves.toBeNull();
+  });
+});

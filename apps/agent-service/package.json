@@ -1,0 +1,13 @@
+{
+  "name": "@zeemark/agent-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node --check src/server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@zeemarkt/agent-runtime": "workspace:*"
+  }
+}

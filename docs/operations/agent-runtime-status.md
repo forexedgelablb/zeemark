@@ -1,35 +1,38 @@
 # ZEEMARK Agent Runtime Status
 
-Last checked: 9 December 2026
+Last checked: 14 December 2026
 
-## Completed
+## Existing foundation
 
-- The existing specialist role instructions in `agents/zeemark/` remain the source of truth for agent responsibilities.
-- PR #22 merged the new `@zeemarkt/agent-core` package.
-- The package enforces an allowlist of read-only scopes: `supplier.research.read`, `catalog.public.read`, and `country.config.read`.
-- PR #24 merged typed task/result/source/finding/audit-event contracts and validators. Results cannot claim `verified` evidence without linking a supplied source ID; source links must use HTTP or HTTPS.
-- Tests cover country mismatch, actor mismatch, unsupported scopes, ungranted scopes, and malformed/forged session context.
-- GitHub Actions typecheck, unit tests, and application build passed for PR #22, PR #23, PR #24, and their verified merge commits.
-- No new runtime dependency, model API key, database migration, production write, paid service, or Render change was introduced.
+- `@zeemarkt/agent-core` and `@zeemarkt/mcp-core` remain the source of truth for country scopes, task contracts, evidence and MCP policy.
+- Existing supplier intelligence, product qualification, profitability and media-agency packages must be reused, not duplicated.
+- The storefront remains on its existing Render service. The agent is a separate service and must not add routes to the static-export storefront.
 
-## Not yet running
+## Render agent service pilot
 
-The merged package is an authorization primitive, not an executing agent runtime. No specialist agent is currently running independently, and no model provider has been connected to the ZEEMARK application.
+Branch: `feat/render-agent-service-pilot` (draft PR follows)
 
-The existing storefront uses Next.js static export and is hosted on Render. The current local 9Router endpoint documented by 9Router is `http://localhost:20128/v1`; a hosted Supabase Edge Function or Render service cannot reach an operator's localhost endpoint.
+- Adds `apps/agent-service`, a separate Node HTTP service.
+- `GET /healthz` is public and reveals only health and enabled/disabled status.
+- `POST /v1/research/tasks` requires a server-side bearer token, validates objective size, derives country from server environment, and applies per-process rate/concurrency limits.
+- The service reuses `@zeemarkt/agent-runtime`, which calls the fixed Responses API endpoint, disables response storage, caps output at 1,200 tokens, and does not retry.
+- Execution is fail-closed unless `ZEEMARK_AGENT_ENABLED=true`, access token, API key, model and valid country are all configured.
+- Includes Node built-in contract tests for health, disabled execution, authentication and server-derived country.
+- Does not persist tasks or log request bodies. Provider errors are not exposed.
 
-## Next safe implementation sequence
+## Activation gates and boundaries
 
-1. Verify the actual local 9Router instance, version, model list, and API health on the operator's workstation.
-2. Test one non-streaming Chat Completions request and a complete function-tool cycle with the exact selected model.
-3. Choose the execution topology only after that test: a local agent worker beside 9Router, or a separately approved authenticated HTTPS gateway.
-4. Implement the Supplier Research Assistant with authenticated staff identity, server-derived country, read-only database access, evidence URLs/timestamps, rate limits, and audit metadata.
-5. Add the Trust & Quality Reviewer as a separate review stage; keep all supplier approvals and external actions human-controlled.
+- No API key, model, access token, numeric spend cap, or live API usage has been configured or approved.
+- No ZeroIDE tunnel is connected; do not expose local ports 39011/39012.
+- No staff JWT integration, durable task/audit store, approval continuation, distributed rate limits, or spend ledger exists yet.
+- No supplier approvals, publishing, outreach, purchases, payment operations, refunds, settlements or ad spend are permitted.
+- The existing storefront and production Supabase are unchanged.
+- Keep the Render service execution disabled until the user approves the actual API budget and credentials are entered directly into Render's private Environment settings.
 
-## Hard boundaries
+## Next sequence
 
-- Lebanon is the first pilot; Egypt remains isolated and later.
-- Do not expose a local 9Router port publicly or place its key in browser code.
-- Do not add a paid provider, hosted gateway, tunnel, new Render service, or new subscription without explicit approval.
-- Do not give agents Supabase service-role credentials, unrestricted SQL, customer payment data, bank access, or authority to approve suppliers, publish, contact suppliers, order, charge, refund, settle, or spend ad budget.
-- Render remains the storefront host.
+1. Pass GitHub Actions CI for the service and runtime packages.
+2. Deploy the service separately on Render Free with execution disabled.
+3. Verify health endpoint and confirm research endpoint returns 503 while disabled.
+4. Add staff identity, durable audit/task records, budget enforcement and approval continuation before enabling real research.
+5. Inspect ZeroIDE's actual read-only tool catalogue before considering a tunnel or allowlist.
