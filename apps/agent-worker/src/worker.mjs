@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { run9RouterChatCompletionTask } from "@zeemarkt/agent-runtime";
+import { readFile } from "node:fs/promises";
+import { getZeemarkAgentRegistry, run9RouterChatCompletionTask } from "@zeemarkt/agent-runtime";
 
 function validateConfig(config) {
   const url = new URL(config.cloudUrl);
@@ -38,11 +39,20 @@ export async function runWorkerCycle(config) {
 
   let text;
   try {
-    text = await (config.runLocalTask ?? ((task) => run9RouterChatCompletionTask({
-      model: config.model,
-      baseUrl: "http://127.0.0.1:20128/v1",
-      apiKey: config.localRouterApiKey,
-    }, task)))(claimed.task);
+    const runLocalTask = config.runLocalTask ?? (async (task) => {
+      const role = getZeemarkAgentRegistry(task.countryCode).find((entry) => entry.id === task.roleId);
+      if (!role) throw new Error("Unknown specialist role");
+      const roleInstructions = await readFile(
+        new URL(`../../../${role.instructionFile}`, import.meta.url),
+        "utf8",
+      );
+      return run9RouterChatCompletionTask({
+        model: config.model,
+        baseUrl: "http://127.0.0.1:20128/v1",
+        apiKey: config.localRouterApiKey,
+      }, { ...task, roleInstructions });
+    });
+    text = await runLocalTask(claimed.task);
   } catch {
     // Do not acknowledge. The database lease expires and the queue can retry safely.
     throw new Error("ZEEMARK local task execution failed");
