@@ -63,3 +63,8 @@
 .supplierEvidence p { margin: 4px 0; white-space: pre-wrap; }
 .supplierEvidence strong { color: #142d3a; }
 .supplierEvidence a { color: #657e50; text-decoration: underline; }
+
+
+.provenanceNotice { margin: 12px 0; padding: 13px 14px; border: 1px solid #e5e9df; background: #f7f8f4; color: #65767a; font-size: 10px; line-height: 1.7; overflow-wrap: anywhere; }
+.provenanceNotice strong { display: block; margin-bottom: 5px; color: #42565e; font-size: 11px; }
+.provenanceNotice p { margin: 4px 0; }
