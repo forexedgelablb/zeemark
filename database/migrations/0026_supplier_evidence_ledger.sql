@@ -70,8 +70,11 @@ CREATE TABLE public.supplier_evidence_observations (
   )),
   raw_value jsonb NOT NULL CHECK (raw_value <> 'null'::jsonb),
   normalized_value jsonb,
-  source_url text CHECK (source_url IS NULL OR source_url ~* '^https?://'),
-  source_reference text,
+  source_url text CHECK (source_url IS NULL OR source_url ~* '^https?://[^[:space:]/?#]+'),
+  source_reference text CHECK (
+    source_reference IS NULL
+    OR length(btrim(source_reference)) BETWEEN 1 AND 500
+  ),
   evidence_class text NOT NULL
     CHECK (evidence_class IN ('reported', 'observed', 'estimated')),
   observed_at timestamptz NOT NULL DEFAULT now(),
@@ -131,9 +134,15 @@ CREATE TABLE public.supplier_evidence_review_events (
     ON DELETE RESTRICT,
   CONSTRAINT supplier_evidence_review_events_country_supplier_id_key
     UNIQUE (country_code, supplier_id, id),
+  CONSTRAINT supplier_evidence_review_events_observation_id_key
+    UNIQUE (country_code, supplier_id, evidence_observation_id, id),
   CONSTRAINT supplier_evidence_review_events_supersedes_fk
-    FOREIGN KEY (country_code, supplier_id, supersedes_review_event_id)
-    REFERENCES public.supplier_evidence_review_events(country_code, supplier_id, id)
+    FOREIGN KEY (
+      country_code, supplier_id, evidence_observation_id, supersedes_review_event_id
+    )
+    REFERENCES public.supplier_evidence_review_events(
+      country_code, supplier_id, evidence_observation_id, id
+    )
     ON DELETE RESTRICT,
   CONSTRAINT supplier_evidence_review_events_not_self_superseding
     CHECK (supersedes_review_event_id IS NULL OR supersedes_review_event_id <> id)
@@ -199,6 +208,14 @@ LANGUAGE plpgsql
 SET search_path = pg_catalog
 AS $function$
 BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.status <> 'running' OR NEW.completed_at IS NOT NULL THEN
+      RAISE EXCEPTION 'Supplier evidence capture runs must start in running state'
+        USING ERRCODE = '55000';
+    END IF;
+    RETURN NEW;
+  END IF;
+
   IF TG_OP = 'DELETE' THEN
     RAISE EXCEPTION 'Supplier evidence capture runs cannot be deleted'
       USING ERRCODE = '55000';
@@ -227,7 +244,7 @@ END;
 $function$;
 
 CREATE TRIGGER supplier_evidence_capture_runs_lifecycle_guard
-  BEFORE UPDATE OR DELETE ON public.supplier_evidence_capture_runs
+  BEFORE INSERT OR UPDATE OR DELETE ON public.supplier_evidence_capture_runs
   FOR EACH ROW EXECUTE FUNCTION public.guard_supplier_evidence_capture_run_update();
 
 ALTER TABLE public.supplier_evidence_capture_runs ENABLE ROW LEVEL SECURITY;

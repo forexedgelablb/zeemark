@@ -83,6 +83,19 @@ BEGIN
 
   BEGIN
     INSERT INTO public.supplier_evidence_capture_runs (
+      country_code, supplier_id, idempotency_key, source_kind, run_mode,
+      status, started_at, completed_at
+    ) VALUES (
+      'LB', v_lb_supplier, 'lb-run-terminal-init', 'manual_staff_entry',
+      'read_only', 'completed', now() - interval '1 minute', now()
+    );
+    RAISE EXCEPTION 'FAIL: capture run was allowed to start in a terminal state';
+  EXCEPTION WHEN SQLSTATE '55000' THEN
+    NULL;
+  END;
+
+  BEGIN
+    INSERT INTO public.supplier_evidence_capture_runs (
       country_code, supplier_id, idempotency_key, source_kind, run_mode
     ) VALUES ('LB', v_lb_supplier, 'lb-run-001', 'manual_staff_entry', 'read_only');
     RAISE EXCEPTION 'FAIL: duplicate capture-run idempotency key was accepted';
@@ -114,6 +127,19 @@ BEGIN
       'observed', 0.8, 'page text', 'missing-source-must-fail'
     );
     RAISE EXCEPTION 'FAIL: observation without a source was accepted';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
+
+  BEGIN
+    INSERT INTO public.supplier_evidence_observations (
+      country_code, supplier_id, capture_run_id, field_key, raw_value,
+      source_reference, evidence_class, confidence, confidence_method, evidence_fingerprint
+    ) VALUES (
+      'LB', v_lb_supplier, v_lb_run, 'contact_email', '"sales@example.invalid"'::jsonb,
+      '   ', 'observed', 0.8, 'page text', 'blank-source-reference-must-fail'
+    );
+    RAISE EXCEPTION 'FAIL: observation with a blank source reference was accepted';
   EXCEPTION WHEN check_violation THEN
     NULL;
   END;
@@ -209,6 +235,29 @@ BEGIN
     'Supplier statement retained as reported; not independently verified.'
   );
 
+  BEGIN
+    INSERT INTO public.supplier_evidence_review_events (
+      country_code, supplier_id, evidence_observation_id, decision,
+      reviewed_by, supersedes_review_event_id, notes
+    ) VALUES (
+      'LB', v_lb_supplier, v_second_observation, 'needs_clarification',
+      v_reviewer_id, v_review_event,
+      'A review for a different observation must not be superseded.'
+    );
+    RAISE EXCEPTION 'FAIL: review event superseded an event for a different observation';
+  EXCEPTION WHEN foreign_key_violation THEN
+    NULL;
+  END;
+
+  INSERT INTO public.supplier_evidence_review_events (
+    country_code, supplier_id, evidence_observation_id, decision,
+    reviewed_by, supersedes_review_event_id, notes
+  ) VALUES (
+    'LB', v_lb_supplier, v_observation, 'needs_clarification',
+    v_reviewer_id, v_review_event,
+    'Valid same-observation review supersession.'
+  );
+
   SELECT count(*) INTO v_count
   FROM public.supplier_evidence_observations
   WHERE country_code = 'LB' AND supplier_id = v_lb_supplier
@@ -220,8 +269,8 @@ BEGIN
   SELECT count(*) INTO v_count
   FROM public.supplier_evidence_review_events
   WHERE country_code = 'LB' AND supplier_id = v_lb_supplier;
-  IF v_count <> 2 THEN
-    RAISE EXCEPTION 'FAIL: expected two independent review events, got %', v_count;
+  IF v_count <> 3 THEN
+    RAISE EXCEPTION 'FAIL: expected three append-only review events including a valid supersession, got %', v_count;
   END IF;
 
   -- Even an owner-level test session cannot rewrite or delete historical evidence.
