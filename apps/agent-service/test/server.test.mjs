@@ -195,3 +195,26 @@ test("worker endpoints reject an incorrect token and never cross country queues"
   assert.equal((await idle.json()).status, "idle");
   await stop();
 });
+
+test("task owner can inspect status and result through the country-scoped endpoint", async () => {
+  const store = new InMemoryAgentTaskStore();
+  await start({
+    ZEEMARK_AGENT_QUEUE_ENABLED: "true",
+    ZEEMARK_AGENT_ACCESS_TOKEN: "intake-token",
+    ZEEMARK_AGENT_COUNTRY: "LB",
+  }, store);
+  const intake = await fetch(`${baseUrl}/v1/agent/tasks`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer intake-token" },
+    body: JSON.stringify({ objective: "Research supplier shipping options" }),
+  });
+  const created = await intake.json();
+  const status = await fetch(`${baseUrl}/v1/agent/tasks/${created.taskId}`, {
+    headers: { authorization: "Bearer intake-token" },
+  });
+  const body = await status.json();
+  assert.equal(status.status, 200);
+  assert.equal(body.status, "pending");
+  assert.equal(body.countryCode, "LB");
+  await stop();
+});
