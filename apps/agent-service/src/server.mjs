@@ -36,7 +36,7 @@ function queueReady(env, activeTaskStore) {
 function workerReady(env, activeTaskStore) {
   return env.ZEEMARK_AGENT_WORKER_ENABLED === "true"
     && Boolean(env.ZEEMARK_AGENT_WORKER_TOKEN)
-    && Boolean(taskStore)
+    && Boolean(activeTaskStore)
     && ["LB", "EG"].includes(env.ZEEMARK_AGENT_COUNTRY || "LB");
 }
 
