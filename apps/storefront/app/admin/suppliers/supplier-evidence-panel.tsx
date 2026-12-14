@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createZeemarktCatalogClient } from "@zeemark/catalog-data";
+import { createZeemarktCatalogClient } from "@zeemarkt/catalog-data";
 import {
   formatSupplierEvidenceTimestamp,
   formatSupplierEvidenceValue,
