@@ -46,6 +46,8 @@ if (-not [int]::TryParse($modelChoice, [ref]$selectedIndex) -or $selectedIndex -
     throw "Invalid model selection."
 }
 $selectedModel = $modelIds[$selectedIndex - 1]
+$freeConfirmation = Read-Host "Confirm this model is local or explicitly no-cost and cannot trigger paid provider usage. Type YES to continue"
+if ($freeConfirmation -cne "YES") { throw "Worker setup stopped. No model was activated." }
 
 New-Item -ItemType Directory -Force -Path $configRoot | Out-Null
 $secureToken = Read-Host "Paste the ZEEMARK worker token from the private Render environment, then press Enter" -AsSecureString
