@@ -37,6 +37,11 @@ Last checked: 14 December 2026
 6. Verify actual 9Router model capability and a live task round trip using the local worker.
 7. Add durable execution audit records, staff identity integration, bounded budgets, result review workflow, and scheduled-task policy before broad autonomous operation.
 
+## Verification
+
+- GitHub Actions run 742 passed: typecheck, Supabase Edge Function typecheck, all tests, and application builds.
+- The deployed Render health endpoint reports execution, queue, and worker disabled.
+
 ## Current truth
 
 The system is materially closer: task planning, queue contract, API routes, durable-store adapter, and local worker are now implemented in code. It is **not yet an operational autonomous workforce** because the database migration and local worker pairing are not complete. Keep execution fail-closed until every gate passes.
