@@ -1,0 +1,49 @@
+name: Staff promotion authorization security
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "database/migrations/0015_hot_deals_promotions.sql"
+      - "database/migrations/0027_staff_review_promotion_null_role_guard.sql"
+      - "database/tests/staff_review_promotion_authorization_*.sql"
+      - ".github/workflows/staff-promotion-authorization-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  promotion-authorization:
+    name: Verify promotion RPC authorization on PostgreSQL 16
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: zeemark_security_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d zeemark_security_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: zeemark_security_test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Confirm PostgreSQL client
+        run: psql --version
+      - name: Create disposable ZEEMARK auth and marketplace fixture
+        run: psql -v ON_ERROR_STOP=1 -f database/tests/staff_review_promotion_authorization_setup.sql
+      - name: Apply existing promotion RPC definition
+        run: psql -v ON_ERROR_STOP=1 -f database/migrations/0015_hot_deals_promotions.sql
+      - name: Verify role and country authorization
+        run: psql -v ON_ERROR_STOP=1 -f database/tests/staff_review_promotion_authorization_regression.sql
