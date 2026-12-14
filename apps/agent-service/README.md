@@ -28,3 +28,15 @@ Without all required values, the service starts for health checks but research e
 - No task persistence or raw request logging in this pilot
 
 The endpoint is an authenticated pilot, not a production-grade multi-user identity system. Before broader use, add ZEEMARK staff JWT verification, durable task/audit records, approval continuation, distributed rate limits, and budget enforcement. Do not expose local ZeroIDE or privileged tools through this service yet.
+
+## Queue and local worker (draft)
+
+- `POST /v1/agent/tasks` — authenticated task intake; requires the durable Supabase RPC store to be configured.
+- `GET /v1/worker/tasks/next` — authenticated outbound worker claim, restricted to the service's configured country.
+- `POST /v1/worker/tasks/:id/complete` — lease-owner-only result submission.
+- `apps/agent-worker` — local text-only 9Router worker; no inbound port is opened.
+- Queue/worker flags remain disabled until the private Supabase queue schema is applied and verified.
+- The draft schema is documented at `docs/architecture/agent-task-queue-schema.sql`; it is not a production migration.
+- Windows setup scripts: `scripts/Install-ZEEMARK9RouterWorker.ps1` and `scripts/Start-ZEEMARK9RouterWorker.ps1`.
+
+The Supabase adapter requires `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in Render private environment. Never place the service-role key in a browser, worker config, or repository. The local worker needs only its country-scoped worker token and local 9Router model ID.
