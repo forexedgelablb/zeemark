@@ -12,8 +12,9 @@ Last checked: 14 December 2026
 - Supabase RPC task-store adapter is implemented. It uses only server-side Supabase service-role credentials and narrowly scoped RPC calls.
 - Draft SQL design creates a private-schema task table and service-role-only RPC functions. It is a design artifact, not an applied migration.
 - Local Windows worker package polls the cloud over outbound HTTPS and calls only 9Router on loopback `127.0.0.1:20128`. No inbound PC port is opened.
-- Windows setup/launcher scripts discover model IDs, keep the worker token DPAPI-encrypted per Windows user, install the worker package, and register logon startup.
-- Worker tests cover claim/execute/complete, idle queue, country mismatch, and safe lease expiry after local execution errors.
+- Windows setup/launcher scripts check cloud readiness, discover model IDs, require explicit no-cost model confirmation, run a harmless local text probe, keep the 32+ character worker token DPAPI-encrypted per Windows user, install the worker package, and register logon startup.
+- Worker tests cover local-model preflight, claim/execute/complete, idle queue, country mismatch, and safe lease expiry after local execution errors.
+- The intake API identifies a planned quality-review stage, but does not yet enqueue that review stage automatically.
 
 ## Cloud and production state
 
