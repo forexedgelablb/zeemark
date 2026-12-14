@@ -22,7 +22,11 @@ async function start(env, taskStore) {
 }
 
 async function stop() {
-  if (server?.listening) await new Promise((resolve) => server.close(resolve));
+  if (server?.listening) {
+    const closing = new Promise((resolve) => server.close(resolve));
+    server.closeAllConnections?.();
+    await closing;
+  }
 }
 
 test("health endpoint reports disabled execution without exposing configuration secrets", async () => {
