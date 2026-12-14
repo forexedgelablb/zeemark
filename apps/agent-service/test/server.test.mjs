@@ -78,7 +78,7 @@ test("authenticated research uses server-bound Lebanon country and never accepts
     method: "POST",
     headers: {
       "content-type": "application/json",
-      authorization: "Bearer correct-token",
+      authorization: "Bearer correct-token-12345678901234567890",
     },
     body: JSON.stringify({ objective: "Compare supplier shipping terms", countryCode: "EG" }),
   });
@@ -102,7 +102,7 @@ test("agent task intake creates a country-bound specialist task without a paid A
   }, store);
   const response = await fetch(`${baseUrl}/v1/agent/tasks`, {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: "Bearer intake-token" },
+    headers: { "content-type": "application/json", authorization: "Bearer intake-token-123456789012345678901234" },
     body: JSON.stringify({ objective: "Find Alibaba suppliers that ship to Lebanon" }),
   });
   const body = await response.json();
@@ -122,7 +122,7 @@ test("agent task intake fails closed when durable queue is not configured", asyn
   });
   const response = await fetch(`${baseUrl}/v1/agent/tasks`, {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: "Bearer intake-token" },
+    headers: { "content-type": "application/json", authorization: "Bearer intake-token-123456789012345678901234" },
     body: JSON.stringify({ objective: "Plan the Lebanon launch" }),
   });
   assert.equal(response.status, 503);
@@ -140,14 +140,14 @@ test("worker claims and completes a country-scoped task with the matching lease 
   }, store);
   const intake = await fetch(`${baseUrl}/v1/agent/tasks`, {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: "Bearer intake-token" },
+    headers: { "content-type": "application/json", authorization: "Bearer intake-token-123456789012345678901234" },
     body: JSON.stringify({ objective: "Research supplier shipping options" }),
   });
   const created = await intake.json();
   assert.equal(intake.status, 202);
 
   const claim = await fetch(`${baseUrl}/v1/worker/tasks/next`, {
-    headers: { authorization: "Bearer worker-token", "x-zeemark-worker-id": "worker-lb-01" },
+    headers: { authorization: "Bearer worker-token-123456789012345678901234", "x-zeemark-worker-id": "worker-lb-01" },
   });
   const claimed = await claim.json();
   assert.equal(claim.status, 200);
@@ -158,7 +158,7 @@ test("worker claims and completes a country-scoped task with the matching lease 
     method: "POST",
     headers: {
       "content-type": "application/json",
-      authorization: "Bearer worker-token",
+      authorization: "Bearer worker-token-123456789012345678901234",
       "x-zeemark-worker-id": "worker-lb-01",
     },
     body: JSON.stringify({ result: { summary: "Evidence gathered" } }),
@@ -190,7 +190,7 @@ test("worker endpoints reject an incorrect token and never cross country queues"
   });
   assert.equal(denied.status, 401);
   const idle = await fetch(`${baseUrl}/v1/worker/tasks/next`, {
-    headers: { authorization: "Bearer worker-token", "x-zeemark-worker-id": "worker-lb-01" },
+    headers: { authorization: "Bearer worker-token-123456789012345678901234", "x-zeemark-worker-id": "worker-lb-01" },
   });
   assert.equal((await idle.json()).status, "idle");
   await stop();
@@ -205,12 +205,12 @@ test("task owner can inspect status and result through the country-scoped endpoi
   }, store);
   const intake = await fetch(`${baseUrl}/v1/agent/tasks`, {
     method: "POST",
-    headers: { "content-type": "application/json", authorization: "Bearer intake-token" },
+    headers: { "content-type": "application/json", authorization: "Bearer intake-token-123456789012345678901234" },
     body: JSON.stringify({ objective: "Research supplier shipping options" }),
   });
   const created = await intake.json();
   const status = await fetch(`${baseUrl}/v1/agent/tasks/${created.taskId}`, {
-    headers: { authorization: "Bearer intake-token" },
+    headers: { authorization: "Bearer intake-token-123456789012345678901234" },
   });
   const body = await status.json();
   assert.equal(status.status, 200);
