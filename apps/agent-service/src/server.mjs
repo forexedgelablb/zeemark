@@ -140,7 +140,8 @@ export function createServer({ env = process.env, runTask = runAgentResponsesTas
           taskId: record.task.taskId,
           countryCode,
           primaryRoleId: plan.primaryRoleId,
-          reviewRoleId: plan.reviewRoleId,
+          plannedReviewRoleId: plan.reviewRoleId,
+          reviewStage: "planned_not_yet_queued",
           rationale: plan.rationale,
         });
       } catch {
