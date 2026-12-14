@@ -3,9 +3,6 @@
 -- Intended to be generated as a Supabase migration after local CLI validation.
 
 create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
-grant usage on schema private to postgres;
-
 create table if not exists private.zeemark_agent_tasks (
   task_id uuid primary key,
   country_code char(2) not null check (country_code in ('LB', 'EG')),
