@@ -76,7 +76,7 @@ Write-Host "9Router text capability probe passed."
 
 New-Item -ItemType Directory -Force -Path $configRoot | Out-Null
 $secureToken = Read-Host "Paste the ZEEMARK worker token from the private Render environment, then press Enter" -AsSecureString
-if ($secureToken.Length -lt 24) { throw "Worker token must be at least 24 characters." }
+if ($secureToken.Length -lt 32) { throw "Worker token must be at least 32 characters." }
 $secureToken | ConvertFrom-SecureString | Set-Content -Path $tokenPath -Encoding ASCII
 
 if (-not (Test-Path (Join-Path $installRoot ".git"))) {
