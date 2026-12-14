@@ -138,9 +138,8 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
     const observedFields = observedFieldsBySupplier.get(supplier.id) ?? new Set<string>();
     return {
       ...supplier,
-      evidence_observation_count: observations.filter((item) => item.supplier_id === supplier.id).length,
-      fields_with_observations: trackedFields.filter((field) => observedFields.has(field)),
-      fields_without_observations: trackedFields.filter((field) => !observedFields.has(field)),
+      returned_observation_count: observations.filter((item) => item.supplier_id === supplier.id).length,
+      fields_with_observations_in_response: trackedFields.filter((field) => observedFields.has(field)),
     };
   });
 
@@ -151,6 +150,7 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
     evidence,
     review_events: reviews,
     tracked_fields: trackedFields,
+    evidence_history_truncated: observations.length === 1000 || reviews.length === 1000,
     read_only: true,
   });
 });
