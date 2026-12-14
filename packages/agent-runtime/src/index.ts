@@ -184,3 +184,6 @@ export async function runAgentResponsesTask(
 
 export { run9RouterChatCompletionTask, NineRouterProviderError } from "./9router.js";
 export type { NineRouterClientConfig, NineRouterTask } from "./9router.js";
+
+export { getZeemarkAgentRegistry } from "./registry.js";
+export type { ZeemarkAgentRegistration } from "./registry.js";
