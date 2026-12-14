@@ -90,6 +90,15 @@ export class InMemoryAgentTaskStore implements AgentTaskStore {
       .sort((a, b) => a.createdAt - b.createdAt);
 
     for (const record of candidates) {
+      if (record.status === "pending" && Date.parse(record.task.deadline) <= timestamp) {
+        this.records.set(record.task.taskId, {
+          ...record,
+          status: "failed",
+          errorCode: "task_deadline_expired",
+          updatedAt: timestamp,
+        });
+        continue;
+      }
       if (record.status === "claimed" && record.leaseExpiresAt !== null && record.leaseExpiresAt <= timestamp) {
         if (record.attemptCount >= this.maxAttempts) {
           this.records.set(record.task.taskId, {
