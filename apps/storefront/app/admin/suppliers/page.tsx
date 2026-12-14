@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { createZeemarktCatalogClient } from "@zeemarkt/catalog-data";
 import styles from "./page.module.css";
 import { assessSupplierQualification } from "./supplier-qualification";
+import { SupplierEvidencePanel } from "./supplier-evidence-panel";
 
 type Supplier = {
   id: string;
@@ -347,6 +348,7 @@ export default function SupplierOperationsPage() {
                       <p><strong>Returns / defects:</strong> {supplier.return_policy || "Not provided"}</p>
                       <p><strong>Verification evidence:</strong> {supplier.verification_notes || "Not provided"}</p>
                     </div>
+                    {client && <SupplierEvidencePanel client={client} supplierId={supplier.id} supplierName={supplier.name} />}
                     <p className={styles.blockers}><strong>Qualification readiness: {assessment.readinessScore}/100.</strong> This measures file completeness, not supplier reliability. {assessment.verificationState === "independently_verified" ? "Independent verification is recorded." : "Supplier claims remain unverified."} {assessment.missingRequirements.length ? `Missing: ${assessment.missingRequirements.join("; ")}.` : "Recorded qualification fields are complete."}</p>
                     <p className={styles.blockers}>{blockers.length ? `Still required: ${blockers.join("; ")}.` : "All recorded qualification fields are present. Independently verify the evidence before approval."}</p>
                     <label className={styles.verifyRow}>
