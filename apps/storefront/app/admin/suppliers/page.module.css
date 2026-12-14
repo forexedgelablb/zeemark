@@ -63,3 +63,16 @@
 .supplierEvidence p { margin: 4px 0; white-space: pre-wrap; }
 .supplierEvidence strong { color: #142d3a; }
 .supplierEvidence a { color: #657e50; text-decoration: underline; }
+
+
+.evidencePanel { margin: 14px 0; padding-top: 12px; border-top: 1px solid #e4eae0; }
+.evidenceToggle { min-height: 36px; padding: 0 12px; border: 1px solid #d4ddd0; background: #fff; color: #42565e; font-size: 10px; font-weight: 700; cursor: pointer; }
+.evidenceToggle:disabled { opacity: .55; cursor: wait; }
+.evidenceHistory { margin-top: 12px; }
+.evidenceObservation { margin: 10px 0; padding: 12px; border: 1px solid #e0e7dd; background: #fff; color: #53656b; font-size: 10px; line-height: 1.7; overflow-wrap: anywhere; }
+.evidenceObservation p { margin: 5px 0; white-space: pre-wrap; }
+.evidenceObservation strong { color: #142d3a; }
+.evidenceObservation a { color: #657e50; text-decoration: underline; }
+.evidenceObservationHead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.evidenceObservationHead strong { color: #142d3a; text-transform: capitalize; }
+.evidenceClass { padding: 3px 6px; background: #edf2e8; color: #657e50; font-size: 9px; text-transform: capitalize; }

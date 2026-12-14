@@ -2,10 +2,10 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/staff-supplier-evidence-read-api]
   pull_request:
     types: [opened, synchronize, reopened]
-    branches: [main]
+    branches: [main, feat/supplier-evidence-ledger-prototype]
   workflow_dispatch:
 
 permissions:
@@ -39,8 +39,11 @@ jobs:
           deno check --node-modules-dir=auto supabase/functions/media-agent-runner/index.ts
           deno check --node-modules-dir=auto supabase/functions/staff-supplier-catalogue-import/index.ts
           deno check --node-modules-dir=auto supabase/functions/staff-intelligence/index.ts
+          deno check --node-modules-dir=auto supabase/functions/staff-supplier-evidence/index.ts
           deno check --node-modules-dir=auto supabase/functions/staff-google-demand-collector/index.ts
           deno check --node-modules-dir=auto supabase/functions/staff-google-demand-csv-import/index.ts
+      - name: Run supplier evidence query tests
+        run: deno test --node-modules-dir=auto supabase/functions/staff-supplier-evidence/supplier-evidence-query.test.ts
       - name: Run tests
         run: pnpm test
       - name: Build applications
