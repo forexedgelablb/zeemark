@@ -18,9 +18,13 @@ function json(response, status, body) {
   response.end(JSON.stringify(body));
 }
 
+function hasStrongSecret(value) {
+  return typeof value === "string" && value.length >= 32;
+}
+
 function executionReady(env) {
   return env.ZEEMARK_AGENT_ENABLED === "true"
-    && Boolean(env.ZEEMARK_AGENT_ACCESS_TOKEN)
+    && hasStrongSecret(env.ZEEMARK_AGENT_ACCESS_TOKEN)
     && Boolean(env.OPENAI_API_KEY)
     && Boolean(env.OPENAI_MODEL)
     && ["LB", "EG"].includes(env.ZEEMARK_AGENT_COUNTRY || "LB");
@@ -35,13 +39,13 @@ function queueReady(env, activeTaskStore) {
 
 function workerReady(env, activeTaskStore) {
   return env.ZEEMARK_AGENT_WORKER_ENABLED === "true"
-    && Boolean(env.ZEEMARK_AGENT_WORKER_TOKEN)
+    && hasStrongSecret(env.ZEEMARK_AGENT_WORKER_TOKEN)
     && Boolean(activeTaskStore)
     && ["LB", "EG"].includes(env.ZEEMARK_AGENT_COUNTRY || "LB");
 }
 
 function tokenMatches(header, expected) {
-  if (!expected || typeof header !== "string" || !header.startsWith("Bearer ")) return false;
+  if (!hasStrongSecret(expected) || typeof header !== "string" || !header.startsWith("Bearer ")) return false;
   const supplied = Buffer.from(header.slice(7));
   const target = Buffer.from(expected);
   return supplied.length === target.length && timingSafeEqual(supplied, target);
@@ -60,6 +64,19 @@ async function readJson(request) {
   } catch {
     throw Object.assign(new Error("Invalid JSON"), { status: 400 });
   }
+}
+
+function isRateLimited(rateWindows, request) {
+  const now = Date.now();
+  const clientKey = request.socket.remoteAddress || "unknown";
+  const window = rateWindows.get(clientKey);
+  if (!window || now - window.startedAt >= WINDOW_MS) {
+    rateWindows.set(clientKey, { startedAt: now, count: 1 });
+    return false;
+  }
+  if (window.count >= MAX_REQUESTS_PER_MINUTE) return true;
+  window.count += 1;
+  return false;
 }
 
 function validWorkerId(value) {
@@ -91,6 +108,7 @@ export function createServer({ env = process.env, runTask = runAgentResponsesTas
       if (!tokenMatches(request.headers.authorization, env.ZEEMARK_AGENT_ACCESS_TOKEN)) {
         return json(response, 401, { error: "unauthorized" });
       }
+      if (isRateLimited(rateWindows, request)) return json(response, 429, { error: "rate_limit_exceeded" });
 
       let payload;
       try {
