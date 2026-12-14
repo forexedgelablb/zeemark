@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createZeemarktCatalogClient } from "@zeemarkt/catalog-data";
 import styles from "./page.module.css";
-import { assessSupplierQualification } from "./supplier-qualification";
+import { assessSupplierQualification, assessSupplierProvenance } from "./supplier-qualification";
 
 type Supplier = {
   id: string;
@@ -336,6 +336,7 @@ export default function SupplierOperationsPage() {
                 {suppliers.filter((supplier) => supplier.status === "pending_review").map((supplier) => {
                   const blockers = supplierApprovalBlockers(supplier);
                   const assessment = assessSupplierQualification(supplier);
+                  const provenance = assessSupplierProvenance(supplier);
                   return <article className={styles.reviewCard} key={supplier.id}>
                     <div><strong>{supplier.name}</strong><span>{supplier.source_marketplace ?? supplier.supplier_type.replaceAll("_", " ")}</span></div>
                     <div className={styles.supplierEvidence}>
@@ -348,6 +349,13 @@ export default function SupplierOperationsPage() {
                       <p><strong>Verification evidence:</strong> {supplier.verification_notes || "Not provided"}</p>
                     </div>
                     <p className={styles.blockers}><strong>Qualification readiness: {assessment.readinessScore}/100.</strong> This measures file completeness, not supplier reliability. {assessment.verificationState === "independently_verified" ? "Independent verification is recorded." : "Supplier claims remain unverified."} {assessment.missingRequirements.length ? `Missing: ${assessment.missingRequirements.join("; ")}.` : "Recorded qualification fields are complete."}</p>
+                    <div className={styles.provenanceNotice}>
+                      <strong>Evidence provenance · {provenance.reportedFields.length} reported fields · {provenance.unknownFields.length} unknown fields</strong>
+                      <p>Populated values are supplier-reported records, not field-level independent verification. {provenance.unknownFields.length ? `Unknown: ${provenance.unknownFields.join(", ")}.` : "No required field in this summary is blank."}</p>
+                      <p>{provenance.recordVerification === "record_level_timestamp_present"
+                        ? `A record-level verification timestamp exists (${provenance.verifiedAt}); it does not identify which individual fields or sources were checked.`
+                        : "No record-level verification timestamp is recorded."} Field-level source references, capture dates and confidence are not available in the current supplier schema.</p>
+                    </div>
                     <p className={styles.blockers}>{blockers.length ? `Still required: ${blockers.join("; ")}.` : "All recorded qualification fields are present. Independently verify the evidence before approval."}</p>
                     <label className={styles.verifyRow}>
                       <input type="checkbox" checked={Boolean(verifiedSuppliers[supplier.id])} onChange={(event) => setVerifiedSuppliers((current) => ({ ...current, [supplier.id]: event.target.checked }))} />
