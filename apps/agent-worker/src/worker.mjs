@@ -8,7 +8,7 @@ function validateConfig(config) {
     || url.username || url.password || url.search || url.hash || url.pathname !== "/") {
     throw new Error("ZEEMARK worker cloud URL is not an approved HTTPS endpoint");
   }
-  if (!config.workerToken || config.workerToken.length < 24) throw new Error("ZEEMARK worker token is missing or too short");
+  if (!config.workerToken || config.workerToken.length < 32) throw new Error("ZEEMARK worker token is missing or too short");
   if (config.countryCode !== "LB" && config.countryCode !== "EG") throw new Error("Unsupported ZEEMARK worker country");
   if (!config.workerId || !/^[a-zA-Z0-9._:-]{3,120}$/.test(config.workerId)) throw new Error("Invalid ZEEMARK worker ID");
 }
