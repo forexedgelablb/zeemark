@@ -2,37 +2,40 @@
 
 Last checked: 14 December 2026
 
-## Existing foundation
+## Implemented in draft PR #91
 
-- `@zeemarkt/agent-core` and `@zeemarkt/mcp-core` remain the source of truth for country scopes, task contracts, evidence and MCP policy.
-- Existing supplier intelligence, product qualification, profitability and media-agency packages must be reused, not duplicated.
-- The storefront remains on its existing Render service. The agent is a separate service and must not add routes to the static-export storefront.
+- Existing eight ZEEMARK roles are registered without duplicating role definitions.
+- Deterministic task planner routes work to a specialist and includes the Trust & Quality Reviewer as the review stage.
+- Task envelope validation enforces LB/EG country context, known role IDs, bounded objectives/evidence, and an empty tool allowlist.
+- Test/development in-memory task store supports idempotent enqueue, country-scoped claims, expiring leases, bounded attempts, and lease-owner-only completion.
+- Agent service has authenticated task intake, outbound worker claim, and task completion endpoints.
+- Supabase RPC task-store adapter is implemented. It uses only server-side Supabase service-role credentials and narrowly scoped RPC calls.
+- Draft SQL design creates a private-schema task table and service-role-only RPC functions. It is a design artifact, not an applied migration.
+- Local Windows worker package polls the cloud over outbound HTTPS and calls only 9Router on loopback `127.0.0.1:20128`. No inbound PC port is opened.
+- Windows setup/launcher scripts discover model IDs, keep the worker token DPAPI-encrypted per Windows user, install the worker package, and register logon startup.
+- Worker tests cover claim/execute/complete, idle queue, country mismatch, and safe lease expiry after local execution errors.
 
-## Render agent service pilot
+## Cloud and production state
 
-Branch: `feat/render-agent-service-pilot` (draft PR follows)
+- Existing storefront Render service remains unchanged.
+- Separate Render agent pilot remains on Free plan; agent execution and queue flags are still disabled.
+- No OpenAI API key, paid model, paid fallback, or provider spend has been configured or approved.
+- No Supabase queue migration has been applied. Production database schema is unchanged.
+- The Supabase adapter requires the reviewed RPC schema to exist plus `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and an explicit queue-enable flag in Render private environment.
+- No worker token has been configured or issued. Local worker is not connected to Render.
+- No ZeroIDE tunnel is connected; ports 39011/39012 remain private.
+- No automated external actions are enabled: supplier approvals, publishing, outreach, purchases, customer messages, advertising spend, payments, refunds, transfers, or settlements remain human-controlled.
 
-- Adds `apps/agent-service`, a separate Node HTTP service.
-- `GET /healthz` is public and reveals only health and enabled/disabled status.
-- `POST /v1/research/tasks` requires a server-side bearer token, validates objective size, derives country from server environment, and applies per-process rate/concurrency limits.
-- The service reuses `@zeemarkt/agent-runtime`, which calls the fixed Responses API endpoint, disables response storage, caps output at 1,200 tokens, and does not retry.
-- Execution is fail-closed unless `ZEEMARK_AGENT_ENABLED=true`, access token, API key, model and valid country are all configured.
-- Includes Node built-in contract tests for health, disabled execution, authentication and server-derived country.
-- Does not persist tasks or log request bodies. Provider errors are not exposed.
+## Remaining gates before the agent can run end-to-end
 
-## Activation gates and boundaries
+1. Validate the queue SQL through a generated Supabase CLI migration on a disposable/staging database.
+2. Review security/performance advisors and concurrency/lease tests.
+3. Obtain explicit approval before applying the migration to ZEEMARK-LB-PRODUCTION.
+4. Configure the Supabase server secret and queue feature flag in Render private environment.
+5. Issue a worker token and complete the one-time Windows worker pairing/install. This cannot be performed from ChatGPT because no authorized PC remote-control device is connected.
+6. Verify actual 9Router model capability and a live task round trip using the local worker.
+7. Add durable execution audit records, staff identity integration, bounded budgets, result review workflow, and scheduled-task policy before broad autonomous operation.
 
-- No API key, model, access token, numeric spend cap, or live API usage has been configured or approved.
-- No ZeroIDE tunnel is connected; do not expose local ports 39011/39012.
-- No staff JWT integration, durable task/audit store, approval continuation, distributed rate limits, or spend ledger exists yet.
-- No supplier approvals, publishing, outreach, purchases, payment operations, refunds, settlements or ad spend are permitted.
-- The existing storefront and production Supabase are unchanged.
-- Keep the Render service execution disabled until the user approves the actual API budget and credentials are entered directly into Render's private Environment settings.
+## Current truth
 
-## Next sequence
-
-1. Pass GitHub Actions CI for the service and runtime packages.
-2. Deploy the service separately on Render Free with execution disabled.
-3. Verify health endpoint and confirm research endpoint returns 503 while disabled.
-4. Add staff identity, durable audit/task records, budget enforcement and approval continuation before enabling real research.
-5. Inspect ZeroIDE's actual read-only tool catalogue before considering a tunnel or allowlist.
+The system is materially closer: task planning, queue contract, API routes, durable-store adapter, and local worker are now implemented in code. It is **not yet an operational autonomous workforce** because the database migration and local worker pairing are not complete. Keep execution fail-closed until every gate passes.
