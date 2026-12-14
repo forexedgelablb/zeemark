@@ -92,10 +92,10 @@ BEGIN
   BEGIN
     INSERT INTO public.supplier_evidence_observations (
       country_code, supplier_id, capture_run_id, field_key, raw_value,
-      evidence_class, confidence, evidence_fingerprint
+      evidence_class, confidence, confidence_method, evidence_fingerprint
     ) VALUES (
       'LB', v_eg_supplier, v_lb_run, 'ships_to_lebanon', 'true'::jsonb,
-      'reported', 0.4, 'cross-country-fingerprint'
+      'reported', 0.4, 'test provenance', 'cross-country-fingerprint'
     );
     RAISE EXCEPTION 'FAIL: cross-country supplier evidence was accepted';
   EXCEPTION WHEN foreign_key_violation THEN
@@ -142,10 +142,10 @@ BEGIN
   BEGIN
     INSERT INTO public.supplier_evidence_observations (
       country_code, supplier_id, capture_run_id, field_key, raw_value,
-      evidence_class, confidence, evidence_fingerprint
+      evidence_class, confidence, confidence_method, evidence_fingerprint
     ) VALUES (
       'LB', v_lb_supplier, v_lb_run, 'ships_to_lebanon', '"yes, ships to Lebanon"'::jsonb,
-      'observed', 0.85, 'lb-shipping-observation-001'
+      'observed', 0.85, 'direct review of supplier shipping terms', 'lb-shipping-observation-001'
     );
     RAISE EXCEPTION 'FAIL: duplicate field observation was accepted';
   EXCEPTION WHEN unique_violation THEN
