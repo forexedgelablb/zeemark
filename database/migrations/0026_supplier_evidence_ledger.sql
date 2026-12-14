@@ -70,7 +70,7 @@ CREATE TABLE public.supplier_evidence_observations (
   )),
   raw_value jsonb NOT NULL CHECK (raw_value <> 'null'::jsonb),
   normalized_value jsonb,
-  source_url text,
+  source_url text CHECK (source_url IS NULL OR source_url ~* '^https?://'),
   source_reference text,
   evidence_class text NOT NULL
     CHECK (evidence_class IN ('reported', 'observed', 'estimated')),
@@ -78,11 +78,14 @@ CREATE TABLE public.supplier_evidence_observations (
   captured_at timestamptz NOT NULL DEFAULT now(),
   confidence numeric(4,3) NOT NULL DEFAULT 0.500
     CHECK (confidence >= 0 AND confidence <= 1),
-  confidence_method text,
+  confidence_method text NOT NULL
+    CHECK (length(btrim(confidence_method)) BETWEEN 3 AND 400),
   evidence_fingerprint text NOT NULL
     CHECK (length(btrim(evidence_fingerprint)) BETWEEN 1 AND 200),
   expires_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT supplier_evidence_observations_source_check
+    CHECK (source_url IS NOT NULL OR source_reference IS NOT NULL),
   CONSTRAINT supplier_evidence_observations_supplier_fk
     FOREIGN KEY (country_code, supplier_id)
     REFERENCES public.suppliers(country_code, id) ON DELETE RESTRICT,
@@ -114,7 +117,7 @@ CREATE TABLE public.supplier_evidence_review_events (
     'rejected',
     'needs_clarification'
   )),
-  reviewed_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+  reviewed_by uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   reviewed_at timestamptz NOT NULL DEFAULT now(),
   notes text NOT NULL DEFAULT '' CHECK (char_length(notes) <= 2000),
   supersedes_review_event_id uuid,
