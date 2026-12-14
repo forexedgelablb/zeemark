@@ -45,5 +45,7 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f database/tests/staff_review_promotion_authorization_setup.sql
       - name: Apply existing promotion RPC definition
         run: psql -v ON_ERROR_STOP=1 -f database/migrations/0015_hot_deals_promotions.sql
+      - name: Apply NULL-safe promotion RPC hardening
+        run: psql -v ON_ERROR_STOP=1 -f database/migrations/0027_staff_review_promotion_null_role_guard.sql
       - name: Verify role and country authorization
         run: psql -v ON_ERROR_STOP=1 -f database/tests/staff_review_promotion_authorization_regression.sql
