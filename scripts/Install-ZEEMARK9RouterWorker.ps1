@@ -16,6 +16,15 @@ $routerModelsUrl = "http://127.0.0.1:20128/v1/models"
 
 Write-Host "ZEEMARK local worker setup — read-only checks first."
 
+try {
+    $cloudHealth = Invoke-RestMethod -Method Get -Uri "$cloudUrl/healthz" -TimeoutSec 10
+} catch {
+    throw "ZEEMARK cloud agent is not reachable. No local worker setup was changed."
+}
+if (-not $cloudHealth.queueEnabled -or -not $cloudHealth.workerEnabled) {
+    throw "Cloud queue/worker is not enabled yet. Finish the reviewed database and Render setup before pairing this PC."
+}
+
 $node = Get-Command node -ErrorAction SilentlyContinue
 if (-not $node) { throw "Node.js 20+ is required. Install Node.js, then rerun this script." }
 $nodeVersion = (& node -p "process.versions.node").Trim()
@@ -48,6 +57,22 @@ if (-not [int]::TryParse($modelChoice, [ref]$selectedIndex) -or $selectedIndex -
 $selectedModel = $modelIds[$selectedIndex - 1]
 $freeConfirmation = Read-Host "Confirm this model is local or explicitly no-cost and cannot trigger paid provider usage. Type YES to continue"
 if ($freeConfirmation -cne "YES") { throw "Worker setup stopped. No model was activated." }
+
+$probeBody = @{
+    model = $selectedModel
+    stream = $false
+    max_tokens = 24
+    messages = @(@{ role = "user"; content = "Reply with READY only." })
+} | ConvertTo-Json -Depth 5
+try {
+    $probe = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:20128/v1/chat/completions" -ContentType "application/json" -Body $probeBody -TimeoutSec 90
+} catch {
+    throw "The selected 9Router model failed its harmless text probe. No worker was installed."
+}
+if (-not $probe.choices -or -not $probe.choices[0].message.content) {
+    throw "The selected 9Router model returned no text. No worker was installed."
+}
+Write-Host "9Router text capability probe passed."
 
 New-Item -ItemType Directory -Force -Path $configRoot | Out-Null
 $secureToken = Read-Host "Paste the ZEEMARK worker token from the private Render environment, then press Enter" -AsSecureString
