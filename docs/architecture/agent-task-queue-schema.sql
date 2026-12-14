@@ -244,10 +244,12 @@ $$;
 
 revoke all on function public.zeemark_agent_task_enqueue(uuid, text, text, text, timestamptz, text[], text[]) from public, anon, authenticated;
 revoke all on function public.zeemark_agent_task_claim(text, text, integer) from public, anon, authenticated;
-revoke all on function public.zeemark_agent_task_get(uuid) from public, anon, authenticated;\nrevoke all on function public.zeemark_agent_task_complete(uuid, text, jsonb) from public, anon, authenticated;
+revoke all on function public.zeemark_agent_task_get(uuid) from public, anon, authenticated;
+revoke all on function public.zeemark_agent_task_complete(uuid, text, jsonb) from public, anon, authenticated;
 revoke all on function public.zeemark_agent_task_fail(uuid, text, text) from public, anon, authenticated;
 
 grant execute on function public.zeemark_agent_task_enqueue(uuid, text, text, text, timestamptz, text[], text[]) to service_role;
 grant execute on function public.zeemark_agent_task_claim(text, text, integer) to service_role;
-grant execute on function public.zeemark_agent_task_get(uuid) to service_role;\ngrant execute on function public.zeemark_agent_task_complete(uuid, text, jsonb) to service_role;
+grant execute on function public.zeemark_agent_task_get(uuid) to service_role;
+grant execute on function public.zeemark_agent_task_complete(uuid, text, jsonb) to service_role;
 grant execute on function public.zeemark_agent_task_fail(uuid, text, text) to service_role;
