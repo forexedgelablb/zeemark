@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  # Keep the active agent pilot branch verified on every code push.
   push:
     branches: [main, feat/render-agent-service-pilot]
   pull_request:
