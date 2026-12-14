@@ -130,6 +130,36 @@ export function createServer({ env = process.env, runTask = runAgentResponsesTas
       }
     }
 
+    const taskStatusMatch = request.method === "GET"
+      ? url.pathname.match(/^\/v1\/agent\/tasks\/([0-9a-f-]{36})$/i)
+      : null;
+    if (taskStatusMatch) {
+      if (!queueReady(env, activeTaskStore)) {
+        return json(response, 503, { error: "durable_agent_queue_not_configured" });
+      }
+      if (!tokenMatches(request.headers.authorization, env.ZEEMARK_AGENT_ACCESS_TOKEN)) {
+        return json(response, 401, { error: "unauthorized" });
+      }
+      try {
+        const record = await activeTaskStore.get(taskStatusMatch[1]);
+        if (!record || record.task.countryCode !== (env.ZEEMARK_AGENT_COUNTRY || "LB")) {
+          return json(response, 404, { error: "task_not_found" });
+        }
+        return json(response, 200, {
+          taskId: record.task.taskId,
+          countryCode: record.task.countryCode,
+          roleId: record.task.roleId,
+          status: record.status,
+          attemptCount: record.attemptCount,
+          result: record.status === "completed" ? record.result : null,
+          errorCode: record.status === "failed" ? record.errorCode : null,
+          updatedAt: record.updatedAt,
+        });
+      } catch {
+        return json(response, 503, { error: "agent_queue_unavailable" });
+      }
+    }
+
     if (request.method === "GET" && url.pathname === "/v1/worker/tasks/next") {
       if (!workerReady(env, taskStore)) {
         return json(response, 503, { error: "agent_worker_not_configured" });
