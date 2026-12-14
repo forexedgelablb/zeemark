@@ -79,6 +79,8 @@ test("worker leaves failed local execution unacknowledged for lease expiry recov
     workerToken: "worker-secret-12345678901234567890",
     workerId: "worker-lb-01",
     countryCode: "LB",
+    model: "local-model",
+    probeLocalRouter: async () => {},
     fetcher: async () => {
       calls += 1;
       return new Response(JSON.stringify({ status: "claimed", task }), { status: 200 });
