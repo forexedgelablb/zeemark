@@ -54,12 +54,12 @@ BEGIN
     RAISE EXCEPTION 'FAIL: capture run update privileges are not limited to lifecycle fields';
   END IF;
 
-  INSERT INTO public.suppliers (country_code, name, external_supplier_ref)
-  VALUES ('LB', 'Evidence fixture Lebanon', 'evidence-ledger-lb')
+  INSERT INTO public.suppliers (country_code, name)
+  VALUES ('LB', 'Evidence fixture Lebanon')
   RETURNING id INTO v_lb_supplier;
 
-  INSERT INTO public.suppliers (country_code, name, external_supplier_ref)
-  VALUES ('EG', 'Evidence fixture Egypt', 'evidence-ledger-eg')
+  INSERT INTO public.suppliers (country_code, name)
+  VALUES ('EG', 'Evidence fixture Egypt')
   RETURNING id INTO v_eg_supplier;
 
   INSERT INTO public.supplier_evidence_capture_runs (
