@@ -63,3 +63,39 @@ describe("in-memory agent task queue contract", () => {
     await expect(store.claimNext("EG", "worker-eg", 60_000)).resolves.toBeNull();
   });
 });
+
+it("fails tasks whose deadline has passed without handing them to a worker", async () => {
+  let now = Date.parse("2026-12-15T12:00:00.000Z");
+  const store = new InMemoryAgentTaskStore({ now: () => now });
+  const expiredTask = {
+    taskId: "223e4567-e89b-42d3-a456-426614174000",
+    countryCode: "LB" as const,
+    roleId: "supplier-sourcing-analyst" as const,
+    objective: "Research suppliers",
+    deadline: "2026-12-15T12:01:00.000Z",
+    evidenceRequirements: [],
+    allowedTools: [] as const,
+  };
+  await store.enqueue(expiredTask);
+  now += 61_000;
+  expect(await store.claimNext("LB", "worker-lb", 60_000)).toBeNull();
+  expect((await store.get(expiredTask.taskId))?.status).toBe("failed");
+});
+
+it("rejects completion when the task deadline has elapsed", async () => {
+  let now = Date.parse("2026-12-15T12:00:00.000Z");
+  const store = new InMemoryAgentTaskStore({ now: () => now });
+  const activeTask = {
+    taskId: "323e4567-e89b-42d3-a456-426614174000",
+    countryCode: "LB" as const,
+    roleId: "supplier-sourcing-analyst" as const,
+    objective: "Research suppliers",
+    deadline: "2026-12-15T12:02:00.000Z",
+    evidenceRequirements: [],
+    allowedTools: [] as const,
+  };
+  await store.enqueue(activeTask);
+  await store.claimNext("LB", "worker-lb", 60_000);
+  now += 121_000;
+  await expect(store.complete(activeTask.taskId, "worker-lb", { summary: "late" })).rejects.toThrow("deadline");
+});
