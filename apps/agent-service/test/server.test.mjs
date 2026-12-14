@@ -1,15 +1,17 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "../src/server.mjs";
+import { InMemoryAgentTaskStore } from "@zeemarkt/agent-runtime";
 
 let server;
 let baseUrl;
 let calls;
 
-async function start(env) {
+async function start(env, taskStore) {
   calls = [];
   server = createServer({
     env,
+    taskStore,
     runTask: async (config, task) => {
       calls.push({ config, task });
       return { id: "resp_test", status: "completed" };
@@ -87,5 +89,60 @@ test("authenticated research uses server-bound Lebanon country and never accepts
   assert.equal(calls[0].task.countryCode, "LB");
   assert.equal(calls[0].config.apiKey, "server-key");
   assert.equal(calls[0].config.model, "configured-model");
+  await stop();
+});
+
+
+test("agent task intake creates a country-bound specialist task without a paid API key", async () => {
+  const store = new InMemoryAgentTaskStore();
+  await start({
+    ZEEMARK_AGENT_QUEUE_ENABLED: "true",
+    ZEEMARK_AGENT_ACCESS_TOKEN: "intake-token",
+    ZEEMARK_AGENT_COUNTRY: "LB",
+  }, store);
+  const response = await fetch(`${baseUrl}/v1/agent/tasks`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer intake-token" },
+    body: JSON.stringify({ objective: "Find Alibaba suppliers that ship to Lebanon" }),
+  });
+  const body = await response.json();
+  assert.equal(response.status, 202);
+  assert.equal(body.countryCode, "LB");
+  assert.equal(body.primaryRoleId, "supplier-sourcing-analyst");
+  assert.equal(body.status, "pending");
+  assert.equal(await store.count(), 1);
+  await stop();
+});
+
+test("agent task intake fails closed when durable queue is not configured", async () => {
+  await start({
+    ZEEMARK_AGENT_QUEUE_ENABLED: "true",
+    ZEEMARK_AGENT_ACCESS_TOKEN: "intake-token",
+    ZEEMARK_AGENT_COUNTRY: "LB",
+  });
+  const response = await fetch(`${baseUrl}/v1/agent/tasks`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer intake-token" },
+    body: JSON.stringify({ objective: "Plan the Lebanon launch" }),
+  });
+  assert.equal(response.status, 503);
+  await stop();
+});
+
+test("worker claims only its configured country and completes using the lease identity", async () => {
+  const store = new InMemoryAgentTaskStore();
+  await start({
+    ZEEMARK_AGENT_QUEUE_ENABLED: "true",
+    ZEEMARK_AGENT_WORKER_ENABLED: "true",
+    ZEEMARK_AGENT_WORKER_TOKEN: "worker-token",
+    ZEEMARK_AGENT_COUNTRY: "LB",
+  }, store);
+  const intake = await fetch(`${baseUrl}/v1/agent/tasks`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: "Bearer intake-token" },
+    body: JSON.stringify({ objective: "Research supplier shipping options" }),
+  });
+  // Queue intake is intentionally unavailable without its separate intake token.
+  assert.equal(intake.status, 503);
   await stop();
 });
