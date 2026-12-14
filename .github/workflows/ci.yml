@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/supplier-evidence-ledger-prototype]
   pull_request:
     types: [opened, synchronize, reopened]
     branches: [main]
