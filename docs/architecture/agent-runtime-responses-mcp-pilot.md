@@ -15,6 +15,9 @@ Provide a cloud-first ZEEMARK agent entry point that can use OpenAI's Responses 
 - MCP tool names associated with high-impact actions are rejected by the request builder.
 - Every MCP tool call requires explicit approval (`require_approval: "always"`).
 - The model is supplied by server configuration; no default model or provider fallback is silently selected.
+- The single-request client sends one non-streaming call to the fixed OpenAI Responses API endpoint only when explicitly invoked with a server-side API key.
+- Generated output is capped at 1,200 tokens. The client does not retry failed requests, avoiding hidden duplicate usage.
+- Provider error bodies are not copied into thrown errors.
 
 ## Intended first workflow
 
@@ -47,7 +50,7 @@ Provide a cloud-first ZEEMARK agent entry point that can use OpenAI's Responses 
 
 ## Not included / activation gates
 
-This PR does not create a production Edge Function, new Render service, database migration, Platform tunnel, API key, or secret. It does not deploy or invoke the Responses API, and it does not connect ZeroIDE. Those require separate review and explicit authorization.
+This PR does not create a production Edge Function, new Render service, database migration, Platform tunnel, API key, or secret. It does not invoke the Responses API during CI, and it does not connect ZeroIDE. Those require separate review and explicit authorization.
 
 Before activation:
 1. Confirm an OpenAI Platform API project and an approved API usage budget.
@@ -59,7 +62,7 @@ Before activation:
 
 ## Cost control
 
-- No API request is made by this package.
+- The client can make one API request only when explicitly invoked with a server-side key; no requests are made by package import or CI.
 - The API runtime must have a server-side per-task token limit, maximum tool-call count, timeout, daily spend cap, and hard stop when budget is exhausted.
 - Public web search and model tokens incur API usage charges. Do not enable live runs until the owner approves a numeric spend cap.
 - Prefer existing ZEEMARK 9Router/local models for experiments where the private local topology is appropriate; do not expose local router ports to the internet.
