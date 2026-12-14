@@ -193,3 +193,5 @@ export type { WorkerTaskEnvelope, ZeemarkAgentRoleId } from "./worker-protocol.j
 
 export { createAgentPlan } from "./planner.js";
 export type { AgentPlan } from "./planner.js";
+export { InMemoryAgentTaskStore } from "./task-queue.js";
+export type { AgentTaskRecord, AgentTaskStatus, AgentTaskStore, InMemoryAgentTaskStoreOptions } from "./task-queue.js";
