@@ -21,7 +21,7 @@ test("worker executes a claimed task locally and submits its result", async () =
   };
   const result = await runWorkerCycle({
     cloudUrl: "https://zeemark-agent-lb-pilot.onrender.com",
-    workerToken: "worker-secret",
+    workerToken: "worker-secret-12345678901234567890",
     workerId: "worker-lb-01",
     countryCode: "LB",
     fetcher,
@@ -40,7 +40,7 @@ test("worker ignores idle queue without invoking local model", async () => {
   let modelCalls = 0;
   const result = await runWorkerCycle({
     cloudUrl: "https://zeemark-agent-lb-pilot.onrender.com",
-    workerToken: "worker-secret",
+    workerToken: "worker-secret-12345678901234567890",
     workerId: "worker-lb-01",
     countryCode: "LB",
     fetcher: async () => new Response(JSON.stringify({ status: "idle" }), { status: 200 }),
@@ -54,7 +54,7 @@ test("worker refuses a task from another country and never posts its result", as
   let calls = 0;
   await assert.rejects(runWorkerCycle({
     cloudUrl: "https://zeemark-agent-lb-pilot.onrender.com",
-    workerToken: "worker-secret",
+    workerToken: "worker-secret-12345678901234567890",
     workerId: "worker-lb-01",
     countryCode: "LB",
     fetcher: async () => {
@@ -70,7 +70,7 @@ test("worker leaves failed local execution unacknowledged for lease expiry recov
   let calls = 0;
   await assert.rejects(runWorkerCycle({
     cloudUrl: "https://zeemark-agent-lb-pilot.onrender.com",
-    workerToken: "worker-secret",
+    workerToken: "worker-secret-12345678901234567890",
     workerId: "worker-lb-01",
     countryCode: "LB",
     fetcher: async () => {
