@@ -4,7 +4,7 @@ import { getZeemarkAgentRegistry, run9RouterChatCompletionTask } from "@zeemarkt
 
 function validateConfig(config) {
   const url = new URL(config.cloudUrl);
-  if (url.protocol !== "https:" || url.hostname !== "zeemark-agent-lb-pilot.onrender.com"
+  if (url.protocol !== "https:" || url.hostname !== `zeemark-agent-${String(config.countryCode).toLowerCase()}-pilot.onrender.com`
     || url.username || url.password || url.search || url.hash || url.pathname !== "/") {
     throw new Error("ZEEMARK worker cloud URL is not an approved HTTPS endpoint");
   }
