@@ -17,7 +17,7 @@ describe("in-memory agent task queue contract", () => {
     const first = await store.enqueue(task);
     const second = await store.enqueue(task);
     expect(first.status).toBe("pending");
-    expect(second.taskId).toBe(first.taskId);
+    expect(second.task.taskId).toBe(first.task.taskId);
     expect(await store.count()).toBe(1);
   });
 
@@ -45,12 +45,12 @@ describe("in-memory agent task queue contract", () => {
     let now = 1_000;
     const store = new InMemoryAgentTaskStore({ now: () => now, maxAttempts: 2 });
     await store.enqueue(task);
-    await store.claimNext("LB", "worker-a", 100);
-    now = 1_101;
-    const reclaimed = await store.claimNext("LB", "worker-b", 100);
+    await store.claimNext("LB", "worker-a", 5_000);
+    now = 6_001;
+    const reclaimed = await store.claimNext("LB", "worker-b", 5_000);
     expect(reclaimed?.claimedBy).toBe("worker-b");
     expect(reclaimed?.attemptCount).toBe(2);
-    now = 1_202;
+    now = 11_002;
     expect(await store.claimNext("LB", "worker-c", 100)).toBeNull();
     expect((await store.get(task.taskId))?.status).toBe("failed");
   });
@@ -95,7 +95,7 @@ it("rejects completion when the task deadline has elapsed", async () => {
     allowedTools: [] as const,
   };
   await store.enqueue(activeTask);
-  await store.claimNext("LB", "worker-lb", 60_000);
+  await store.claimNext("LB", "worker-lb", 300_000);
   now += 121_000;
   await expect(store.complete(activeTask.taskId, "worker-lb", { summary: "late" })).rejects.toThrow("deadline");
 });
