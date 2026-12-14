@@ -114,6 +114,14 @@ begin
     and status = 'claimed'
     and lease_expires_at <= now();
 
+  update private.zeemark_agent_tasks
+  set status = 'failed',
+      error_code = 'task_deadline_expired',
+      updated_at = now()
+  where country_code = p_country_code
+    and status = 'pending'
+    and deadline <= now();
+
   with candidate as (
     select task_id
     from private.zeemark_agent_tasks
@@ -136,6 +144,26 @@ begin
   return to_jsonb(v_row);
 end;
 $$;
+
+
+create or replace function public.zeemark_agent_task_get(
+  p_task_id uuid
+) returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_row private.zeemark_agent_tasks%rowtype;
+begin
+  if current_setting('request.jwt.claim.role', true) is distinct from 'service_role' then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  select * into v_row from private.zeemark_agent_tasks where task_id = p_task_id;
+  if not found then return null; end if;
+  return to_jsonb(v_row);
+end;
+$;
 
 create or replace function public.zeemark_agent_task_complete(
   p_task_id uuid,
@@ -213,10 +241,10 @@ $$;
 
 revoke all on function public.zeemark_agent_task_enqueue(uuid, text, text, text, timestamptz, text[], text[]) from public, anon, authenticated;
 revoke all on function public.zeemark_agent_task_claim(text, text, integer) from public, anon, authenticated;
-revoke all on function public.zeemark_agent_task_complete(uuid, text, jsonb) from public, anon, authenticated;
+revoke all on function public.zeemark_agent_task_get(uuid) from public, anon, authenticated;\nrevoke all on function public.zeemark_agent_task_complete(uuid, text, jsonb) from public, anon, authenticated;
 revoke all on function public.zeemark_agent_task_fail(uuid, text, text) from public, anon, authenticated;
 
 grant execute on function public.zeemark_agent_task_enqueue(uuid, text, text, text, timestamptz, text[], text[]) to service_role;
 grant execute on function public.zeemark_agent_task_claim(text, text, integer) to service_role;
-grant execute on function public.zeemark_agent_task_complete(uuid, text, jsonb) to service_role;
+grant execute on function public.zeemark_agent_task_get(uuid) to service_role;\ngrant execute on function public.zeemark_agent_task_complete(uuid, text, jsonb) to service_role;
 grant execute on function public.zeemark_agent_task_fail(uuid, text, text) to service_role;
