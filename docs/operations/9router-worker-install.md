@@ -18,8 +18,8 @@ $script = Join-Path $env:TEMP "Install-ZEEMARK9RouterWorker.ps1"; Invoke-WebRequ
 ```
 
 The installer:
-1. Checks Node and the local 9Router model list without reading provider secrets.
-2. Requires explicit confirmation that the chosen model is no-cost.
+1. Checks that the Render queue/worker is enabled, then checks Node and the local 9Router model list without reading provider secrets.
+2. Requires explicit confirmation that the chosen model is no-cost, then runs a harmless local text capability probe.
 3. Prompts for the worker token as a secure input and stores it encrypted using Windows DPAPI for the current Windows user.
 4. Clones/updates the public ZEEMARK repository under `%LOCALAPPDATA%\ZEEMARK\agent-worker`.
 5. Installs workspace dependencies and registers a Windows logon task.
