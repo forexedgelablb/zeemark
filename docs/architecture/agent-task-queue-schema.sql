@@ -154,7 +154,7 @@ create or replace function public.zeemark_agent_task_get(
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $task_get$
 declare
   v_row private.zeemark_agent_tasks%rowtype;
 begin
@@ -165,7 +165,7 @@ begin
   if not found then return null; end if;
   return to_jsonb(v_row);
 end;
-$;
+$task_get$;
 
 create or replace function public.zeemark_agent_task_complete(
   p_task_id uuid,
