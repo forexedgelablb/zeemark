@@ -44,8 +44,9 @@ Suggested fields:
 - Field: controlled `field_key` (for example `website_url`, `contact_email`, `ships_to_lebanon`, `supports_dropshipping`, `minimum_order_quantity`, `estimated_dispatch_days`, `shipping_methods`, `payment_terms`, `return_policy`, `supplier_type`, `country_of_origin`).
 - Values: `raw_value` JSONB as received and optional `normalized_value` JSONB. Never replace the raw claim with a normalized value.
 - Provenance: `source_kind`, `source_url` or `source_reference`, `observed_at`, `captured_at`, optional source publication/validity time, and a content/value fingerprint.
-- Evidence class: `reported`, `observed`, `verified`, or `estimated`. These labels describe how the evidence was obtained, not whether a reviewer accepted it.
-- `confidence` from 0 to 1, with the method/reason recorded; confidence alone never satisfies a hard gate.
+- Evidence class: `reported`, `observed`, or `estimated`. Verification is deliberately not an observation class: it is represented only by a separate human review event with decision `accepted_as_verified` and a required reviewer identity.
+- `confidence` from 0 to 1, with a required method/reason; confidence alone never satisfies a hard gate.
+- Every observation must carry its own source URL or source reference. A capture-run source reference alone is not enough to make a field-level observation independently traceable.
 - Optional `expires_at` or `recheck_after`; freshness is field-specific.
 - `created_at`.
 
@@ -58,7 +59,7 @@ Review is a separate event stream so the observation itself is never rewritten.
 Suggested fields:
 - `id`, `country_code`, `supplier_id`, `evidence_observation_id`.
 - `decision`: `accepted_as_verified`, `kept_as_reported`, `rejected`, or `needs_clarification`.
-- `reviewed_by` authenticated staff user, `reviewed_at`, reason/notes.
+- `reviewed_by` required authenticated staff user, `reviewed_at`, reason/notes.
 - Optional `supersedes_review_event_id` to make a later correction explicit.
 
 The current review state is derived from the latest valid review event. A reviewer cannot make a supplier approved by accepting one evidence item; supplier approval remains a separate existing human workflow.
@@ -92,7 +93,7 @@ Rules:
 - A later run may record a new observation, including an unchanged value, so freshness can be renewed without rewriting history.
 - A changed source value creates a new observation; it does not update the old row.
 - Corrections are new observations and/or review events with explicit references to the earlier record.
-- Append-only grants must prevent UPDATE, DELETE and TRUNCATE by application roles. Corrections are additive.
+- Append-only triggers reject UPDATE/DELETE on observations and review events; grants also deny UPDATE, DELETE and TRUNCATE to application roles. Capture runs permit only one terminal status transition and cannot be deleted. Corrections are additive.
 - Store a source URL/reference and a bounded excerpt or hash where permitted; avoid copying entire webpages or catalogues without a documented right and need.
 
 ## 5. Country isolation and security
