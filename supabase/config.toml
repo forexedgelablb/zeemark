@@ -21,6 +21,9 @@ verify_jwt = true
 [functions.staff-supplier-catalogue-import]
 verify_jwt = true
 
+[functions.staff-supplier-evidence]
+verify_jwt = true
+
 [functions.staff-google-demand-collector]
 verify_jwt = true
 
