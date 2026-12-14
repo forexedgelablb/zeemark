@@ -22,7 +22,7 @@ Malformed values return HTTP 400. Non-GET methods return HTTP 405.
 
 ## Response
 
-Returns supplier summaries, field-level evidence observations, review history and the tracked field list. Each observation includes source reference, observation/capture timestamps, evidence class, confidence and confidence rationale. Each observation is paired with its latest review event when one exists.
+Returns supplier summaries, field-level evidence observations, review history and the tracked field list. Each observation includes source reference, observation/capture timestamps, evidence class, confidence and confidence rationale. Each observation is paired with its latest review event when one exists. Supplier summaries report only fields represented in the returned page; they do not claim other fields have no evidence. The response flags when the bounded observation or review history reached its cap.
 
 A supplier field with no observation remains unknown. Supplier-reported and estimated observations are not independently verified by this endpoint. A review event is evidence review only; it does not approve a supplier or publish a product.
 
