@@ -13,6 +13,7 @@ DECLARE
   v_lb_run uuid;
   v_observation uuid;
   v_second_observation uuid;
+  v_review_event uuid;
   v_count integer;
 BEGIN
   FOREACH v_table IN ARRAY v_tables LOOP
@@ -134,7 +135,7 @@ BEGIN
   ) VALUES (
     'LB', v_lb_supplier, v_observation, 'accepted_as_verified',
     'Independently checked against the cited shipping terms.'
-  );
+  ) RETURNING id INTO v_review_event;
 
   INSERT INTO public.supplier_evidence_review_events (
     country_code, supplier_id, evidence_observation_id, decision, notes
@@ -158,12 +159,39 @@ BEGIN
     RAISE EXCEPTION 'FAIL: expected two independent review events, got %', v_count;
   END IF;
 
+  -- Even an owner-level test session cannot rewrite or delete historical evidence.
+  BEGIN
+    UPDATE public.supplier_evidence_observations
+       SET confidence = 0.1
+     WHERE id = v_observation;
+    RAISE EXCEPTION 'FAIL: append-only observation update was accepted';
+  EXCEPTION WHEN SQLSTATE '55000' THEN
+    NULL;
+  END;
+
+  BEGIN
+    DELETE FROM public.supplier_evidence_review_events
+     WHERE id = v_review_event;
+    RAISE EXCEPTION 'FAIL: append-only review deletion was accepted';
+  EXCEPTION WHEN SQLSTATE '55000' THEN
+    NULL;
+  END;
+
   UPDATE public.supplier_evidence_capture_runs
      SET status = 'completed', completed_at = now()
    WHERE id = v_lb_run AND country_code = 'LB';
   IF NOT FOUND THEN
     RAISE EXCEPTION 'FAIL: capture run did not transition to completed';
   END IF;
+
+  BEGIN
+    UPDATE public.supplier_evidence_capture_runs
+       SET status = 'failed', completed_at = now()
+     WHERE id = v_lb_run AND country_code = 'LB';
+    RAISE EXCEPTION 'FAIL: terminal capture run was allowed to transition again';
+  EXCEPTION WHEN SQLSTATE '55000' THEN
+    NULL;
+  END;
 
   RAISE NOTICE 'PASS: supplier evidence ledger country isolation, idempotency, history and grants';
 END;
