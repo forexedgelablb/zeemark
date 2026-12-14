@@ -131,3 +131,53 @@ export function buildAgentResponsesRequest(
     tools,
   };
 }
+
+
+export interface AgentResponsesClientConfig extends AgentRuntimeConfig {
+  apiKey: string;
+  fetcher?: typeof fetch;
+}
+
+export class AgentResponsesProviderError extends Error {
+  readonly status: number;
+
+  constructor(status: number) {
+    super(`OpenAI Responses API request failed with status ${status}`);
+    this.name = "AgentResponsesProviderError";
+    this.status = status;
+  }
+}
+
+/**
+ * Executes one bounded, non-streaming Responses API request.
+ * No retries are performed, preventing hidden duplicate spend. The caller
+ * must surface MCP approval requests and continue them only after review.
+ */
+export async function runAgentResponsesTask(
+  config: AgentResponsesClientConfig,
+  task: AgentRuntimeTask,
+): Promise<unknown> {
+  if (typeof config.apiKey !== "string" || !config.apiKey.trim()) {
+    throw new Error("OpenAI API key is not configured");
+  }
+
+  const { apiKey, fetcher = fetch, ...runtimeConfig } = config;
+  const request = buildAgentResponsesRequest(runtimeConfig, task);
+  const response = await fetcher("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      ...request,
+      max_output_tokens: 1200,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new AgentResponsesProviderError(response.status);
+  }
+
+  return await response.json() as unknown;
+}
