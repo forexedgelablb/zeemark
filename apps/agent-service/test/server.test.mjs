@@ -129,11 +129,12 @@ test("agent task intake fails closed when durable queue is not configured", asyn
   await stop();
 });
 
-test("worker claims only its configured country and completes using the lease identity", async () => {
+test("worker claims and completes a country-scoped task with the matching lease identity", async () => {
   const store = new InMemoryAgentTaskStore();
   await start({
     ZEEMARK_AGENT_QUEUE_ENABLED: "true",
     ZEEMARK_AGENT_WORKER_ENABLED: "true",
+    ZEEMARK_AGENT_ACCESS_TOKEN: "intake-token",
     ZEEMARK_AGENT_WORKER_TOKEN: "worker-token",
     ZEEMARK_AGENT_COUNTRY: "LB",
   }, store);
@@ -142,7 +143,55 @@ test("worker claims only its configured country and completes using the lease id
     headers: { "content-type": "application/json", authorization: "Bearer intake-token" },
     body: JSON.stringify({ objective: "Research supplier shipping options" }),
   });
-  // Queue intake is intentionally unavailable without its separate intake token.
-  assert.equal(intake.status, 503);
+  const created = await intake.json();
+  assert.equal(intake.status, 202);
+
+  const claim = await fetch(`${baseUrl}/v1/worker/tasks/next`, {
+    headers: { authorization: "Bearer worker-token", "x-zeemark-worker-id": "worker-lb-01" },
+  });
+  const claimed = await claim.json();
+  assert.equal(claim.status, 200);
+  assert.equal(claimed.status, "claimed");
+  assert.equal(claimed.task.countryCode, "LB");
+
+  const complete = await fetch(`${baseUrl}/v1/worker/tasks/${created.taskId}/complete`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: "Bearer worker-token",
+      "x-zeemark-worker-id": "worker-lb-01",
+    },
+    body: JSON.stringify({ result: { summary: "Evidence gathered" } }),
+  });
+  assert.equal(complete.status, 200);
+  assert.equal((await complete.json()).status, "completed");
+  assert.equal((await store.get(created.taskId)).status, "completed");
+  await stop();
+});
+
+test("worker endpoints reject an incorrect token and never cross country queues", async () => {
+  const store = new InMemoryAgentTaskStore();
+  await store.enqueue({
+    taskId: "123e4567-e89b-42d3-a456-426614174000",
+    countryCode: "EG",
+    roleId: "supplier-sourcing-analyst",
+    objective: "Research Egypt shipping",
+    deadline: "2026-12-15T12:00:00.000Z",
+    evidenceRequirements: [],
+    allowedTools: [],
+  });
+  await start({
+    ZEEMARK_AGENT_WORKER_ENABLED: "true",
+    ZEEMARK_AGENT_WORKER_TOKEN: "worker-token",
+    ZEEMARK_AGENT_COUNTRY: "LB",
+  }, store);
+  const denied = await fetch(`${baseUrl}/v1/worker/tasks/next`, {
+    headers: { authorization: "Bearer wrong-token", "x-zeemark-worker-id": "worker-lb-01" },
+  });
+  assert.equal(denied.status, 401);
+  const idle = await fetch(`${baseUrl}/v1/worker/tasks/next`, {
+    headers: { authorization: "Bearer worker-token", "x-zeemark-worker-id": "worker-lb-01" },
+  });
+  assert.equal((await idle.json()).status, "idle");
   await stop();
 });
