@@ -125,7 +125,7 @@ BEGIN
       'https://example.invalid/contact', 'observed', 0.8, 'missing-confidence-method-must-fail'
     );
     RAISE EXCEPTION 'FAIL: observation without confidence rationale was accepted';
-  EXCEPTION WHEN check_violation THEN
+  EXCEPTION WHEN check_violation OR not_null_violation THEN
     NULL;
   END;
 
