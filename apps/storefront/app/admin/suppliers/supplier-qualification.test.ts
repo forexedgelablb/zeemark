@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assessSupplierQualification, type SupplierQualificationInput } from "./supplier-qualification.js";
+import { assessSupplierQualification, assessSupplierProvenance, type SupplierQualificationInput } from "./supplier-qualification.js";
 
 const complete: SupplierQualificationInput = {
   status: "pending_review",
@@ -64,5 +64,63 @@ describe("assessSupplierQualification", () => {
       "written_returns_policy",
       "verification_evidence_notes",
     ]);
+  });
+});
+
+
+describe("assessSupplierProvenance", () => {
+  it("classifies populated supplier claims as reported, never independently verified", () => {
+    const result = assessSupplierProvenance({
+      status: "pending_review",
+      website_url: "https://supplier.example",
+      ships_to_lebanon: true,
+      supports_dropshipping: false,
+      payment_terms: "Prepayment required",
+      last_verified_at: null,
+    });
+
+    expect(result.reportedFields).toEqual([
+      "website_url",
+      "ships_to_lebanon",
+      "supports_dropshipping",
+      "payment_terms",
+    ]);
+    expect(result.unknownFields).toEqual([]);
+    expect(result.recordVerification).toBe("not_recorded");
+    expect(result.fieldLevelEvidenceAvailable).toBe(false);
+  });
+
+  it("keeps empty supplier fields unknown rather than interpreting them as negative claims", () => {
+    const result = assessSupplierProvenance({
+      status: "pending_review",
+      website_url: null,
+      ships_to_lebanon: null,
+      supports_dropshipping: null,
+      payment_terms: " ",
+      last_verified_at: null,
+    });
+
+    expect(result.reportedFields).toEqual([]);
+    expect(result.unknownFields).toEqual([
+      "website_url",
+      "ships_to_lebanon",
+      "supports_dropshipping",
+      "payment_terms",
+    ]);
+  });
+
+  it("labels a record-level verification timestamp without claiming field-level provenance", () => {
+    const result = assessSupplierProvenance({
+      status: "approved",
+      website_url: "https://supplier.example",
+      ships_to_lebanon: true,
+      supports_dropshipping: true,
+      payment_terms: "Written terms on file",
+      last_verified_at: "2026-12-13T08:00:00.000Z",
+    });
+
+    expect(result.recordVerification).toBe("record_level_timestamp_present");
+    expect(result.verifiedAt).toBe("2026-12-13T08:00:00.000Z");
+    expect(result.fieldLevelEvidenceAvailable).toBe(false);
   });
 });
