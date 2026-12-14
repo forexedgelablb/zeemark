@@ -88,7 +88,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "ZEEMARK worker dependencies could not be installed." }
 } finally { Pop-Location }
 
-$launcher = Join-Path $PSScriptRoot "Start-ZEEMARK9RouterWorker.ps1"
+$launcher = Join-Path $installRoot "scripts\Start-ZEEMARK9RouterWorker.ps1"
 $taskName = "ZEEMARK-$CountryCode-Agent-Worker"
 $action = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$launcher`" -CountryCode $CountryCode"
 & schtasks.exe /Create /SC ONLOGON /TN $taskName /TR $action /F | Out-Null
