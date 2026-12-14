@@ -12,7 +12,7 @@ returns table (
 )
 language plpgsql
 security definer
-set search_path = pg_catalog, pg_temp
+set search_path = ''
 as $function$
 declare
   v_promotion public.promotions%rowtype;
@@ -142,4 +142,4 @@ end;
 $function$;
 
 comment on function public.staff_review_promotion(uuid, text) is
-  'Atomic country-scoped staff approval with NULL-safe staff-role validation and locked-down search_path. Checks approved supplier, published in-stock product, current regular price, promotion schedule and minimum profit after platform fee. Offer visibility expires automatically by time-window filtering.';
+  'Atomic country-scoped staff approval with NULL-safe staff-role validation and an empty search_path. Checks approved supplier, published in-stock product, current regular price, promotion schedule and minimum profit after platform fee. Offer visibility expires automatically by time-window filtering.';
