@@ -1,4 +1,4 @@
-import { after, before, test } from "node:test";
+import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "../src/server.mjs";
 import { InMemoryAgentTaskStore } from "@zeemarkt/agent-runtime";
@@ -28,6 +28,10 @@ async function stop() {
     await closing;
   }
 }
+
+afterEach(async () => {
+  await stop();
+});
 
 test("health endpoint reports disabled execution without exposing configuration secrets", async () => {
   await start({ ZEEMARK_AGENT_ENABLED: "false", OPENAI_API_KEY: "do-not-return" });
