@@ -32,7 +32,7 @@ test("worker executes a claimed task locally and submits its result", async () =
   });
   assert.equal(result.status, "completed");
   assert.equal(calls.length, 2);
-  assert.equal(new Headers(calls[0].init.headers).get("authorization"), "Bearer worker-secret");
+  assert.equal(new Headers(calls[0].init.headers).get("authorization"), "Bearer worker-secret-12345678901234567890");
   assert.deepEqual(JSON.parse(calls[1].init.body), { result: { text: "Supplier evidence report" } });
 });
 
