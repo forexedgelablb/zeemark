@@ -32,7 +32,7 @@ function executionReady(env) {
 
 function queueReady(env, activeTaskStore) {
   return env.ZEEMARK_AGENT_QUEUE_ENABLED === "true"
-    && Boolean(env.ZEEMARK_AGENT_ACCESS_TOKEN)
+    && hasStrongSecret(env.ZEEMARK_AGENT_ACCESS_TOKEN)
     && Boolean(activeTaskStore)
     && ["LB", "EG"].includes(env.ZEEMARK_AGENT_COUNTRY || "LB");
 }
