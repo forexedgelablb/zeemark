@@ -5,6 +5,7 @@ on:
   # Worker tests enforce the same minimum token length as the runtime.
   # Validate the full worker claim and completion contract.
   # Server tests explicitly close idle keep-alive connections between cases.
+  # Test cleanup is also enforced after assertion failures.
   push:
     branches: [main, feat/render-agent-service-pilot]
   pull_request:
