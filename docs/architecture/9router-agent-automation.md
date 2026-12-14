@@ -1,6 +1,6 @@
 # ZEEMARK 9Router and Agent Automation Plan
 
-Status: required implementation scope; not yet connected or activated.
+Status: implementation in progress; local worker and queue adapters are now present in draft PR #91, but cloud persistence and worker pairing are not activated.
 Owner target: ZEEMARK-LB first, with the same software supporting an isolated ZEEMARK-EGY environment.
 
 ## Objective
@@ -13,8 +13,8 @@ Automate the setup, verification, configuration, and ongoing health checks for 9
 - The existing agent toolkit decision selects a TypeScript-first agent stack and a provider adapter boundary.
 - The documented 9Router endpoint is OpenAI-compatible Chat Completions at `http://localhost:20128/v1`.
 - That localhost endpoint is reachable only by processes on the machine running 9Router. Render cannot reach the founder's PC through localhost.
-- The separate Render agent service is live, but its AI execution is disabled. It currently uses a Responses API-only runtime; 9Router Chat Completions compatibility is not implemented or verified.
-- No 9Router credentials, provider keys, paid fallback, or local remote-access tunnel are configured by this plan.
+- The separate Render agent service is live, with AI execution and queue flags disabled. A text-only 9Router Chat Completions adapter and local worker have been added, but no real local model probe or cloud-to-PC round trip has passed.
+- The durable queue uses a Supabase RPC adapter. Its private-schema SQL is a draft design artifact only; it has not been applied to production. No worker token or OpenAI API key is configured, and no paid fallback is enabled.
 
 ## Target architecture
 
@@ -45,16 +45,16 @@ Automate the setup, verification, configuration, and ongoing health checks for 9
 
 ## Required automated 9Router setup workflow
 
-The local setup helper should be idempotent and should:
+The local setup helper is implemented as Windows PowerShell scripts and should be run once after the cloud queue schema and worker token are ready. It is designed to be idempotent and should:
 
-1. Detect Windows, Node version, 9Router installation/process, and local endpoint availability.
-2. If absent, present a reviewed installation plan and use the official 9Router release/install method only after owner confirmation. Do not run arbitrary third-party install scripts.
+1. Detect Node version, 9Router endpoint availability, and available model IDs.
+2. If 9Router is absent, stop safely and report that it must be installed through its official release path; do not run arbitrary third-party install scripts.
 3. Start or verify 9Router using the owner's existing configuration; never overwrite provider keys or model settings.
 4. Read only non-secret configuration metadata needed to enumerate model IDs and endpoint health. Never print, copy, upload, or commit API keys.
-5. Run a harmless non-streaming text probe, then a function-tool call and full tool-call/result cycle if supported.
+5. Run a harmless non-streaming text probe before any agent is enabled. The current worker uses text-only tasks and does not assume tool calling.
 6. Record provider/model identity, 9Router version, latency, capability results, quota/error response, and test timestamp without recording prompts containing private business data.
-7. Keep the router local by default. Do not expose port 20128 to the internet or create a tunnel until the authenticated outbound worker protocol and access policy are reviewed.
-8. Produce a concise pass/fail report and remediation steps. Re-running setup must not duplicate services, change keys, or reset working settings.
+7. Keep the router local by default. The worker makes outbound HTTPS requests; it never exposes port 20128 or opens an inbound tunnel.
+8. Store the worker token using Windows DPAPI, register a logon-start task, and produce a concise pass/fail report. Re-running setup must not overwrite provider keys or reset working settings.
 
 ## Required automated agent setup workflow
 
