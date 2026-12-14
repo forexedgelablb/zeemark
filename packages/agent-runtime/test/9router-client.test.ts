@@ -8,6 +8,8 @@ const task = {
   taskId: "task-123",
   countryCode: "LB" as const,
   objective: "Research supplier shipping options",
+  roleId: "supplier-sourcing-analyst",
+  roleInstructions: "Verify shipping evidence and do not invent delivery claims.",
 };
 
 describe("run9RouterChatCompletionTask", () => {
