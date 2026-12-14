@@ -13,6 +13,7 @@ DECLARE
   v_lb_run uuid;
   v_observation uuid;
   v_second_observation uuid;
+  v_estimated_observation uuid;
   v_review_event uuid;
   v_reviewer_id uuid := '00000000-0000-4000-8000-000000000001';
   v_count integer;
@@ -171,6 +172,26 @@ BEGIN
     );
     RAISE EXCEPTION 'FAIL: verification review without a reviewer was accepted';
   EXCEPTION WHEN check_violation OR not_null_violation THEN
+    NULL;
+  END;
+
+  INSERT INTO public.supplier_evidence_observations (
+    country_code, supplier_id, capture_run_id, field_key, raw_value,
+    source_reference, evidence_class, confidence, confidence_method, evidence_fingerprint
+  ) VALUES (
+    'LB', v_lb_supplier, v_lb_run, 'estimated_dispatch_days', '3'::jsonb,
+    'planning estimate only', 'estimated', 0.3, 'unverified planning estimate', 'lb-estimate-001'
+  ) RETURNING id INTO v_estimated_observation;
+
+  BEGIN
+    INSERT INTO public.supplier_evidence_review_events (
+      country_code, supplier_id, evidence_observation_id, decision, reviewed_by, notes
+    ) VALUES (
+      'LB', v_lb_supplier, v_estimated_observation, 'accepted_as_verified', v_reviewer_id,
+      'An estimate must remain planning-only and cannot satisfy verification.'
+    );
+    RAISE EXCEPTION 'FAIL: estimated evidence was accepted as verified';
+  EXCEPTION WHEN check_violation THEN
     NULL;
   END;
 
