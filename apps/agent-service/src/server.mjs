@@ -85,7 +85,7 @@ export function createServer({ env = process.env, runTask = runAgentResponsesTas
     }
 
     if (request.method === "POST" && url.pathname === "/v1/agent/tasks") {
-      if (!queueReady(env, taskStore)) {
+      if (!queueReady(env, activeTaskStore)) {
         return json(response, 503, { error: "durable_agent_queue_not_configured" });
       }
       if (!tokenMatches(request.headers.authorization, env.ZEEMARK_AGENT_ACCESS_TOKEN)) {
@@ -161,7 +161,7 @@ export function createServer({ env = process.env, runTask = runAgentResponsesTas
     }
 
     if (request.method === "GET" && url.pathname === "/v1/worker/tasks/next") {
-      if (!workerReady(env, taskStore)) {
+      if (!workerReady(env, activeTaskStore)) {
         return json(response, 503, { error: "agent_worker_not_configured" });
       }
       if (!tokenMatches(request.headers.authorization, env.ZEEMARK_AGENT_WORKER_TOKEN)) {
@@ -183,7 +183,7 @@ export function createServer({ env = process.env, runTask = runAgentResponsesTas
       ? url.pathname.match(/^\/v1\/worker\/tasks\/([0-9a-f-]{36})\/complete$/i)
       : null;
     if (completeMatch) {
-      if (!workerReady(env, taskStore)) {
+      if (!workerReady(env, activeTaskStore)) {
         return json(response, 503, { error: "agent_worker_not_configured" });
       }
       if (!tokenMatches(request.headers.authorization, env.ZEEMARK_AGENT_WORKER_TOKEN)) {
