@@ -116,10 +116,12 @@ begin
 
   update private.zeemark_agent_tasks
   set status = 'failed',
+      claimed_by = null,
+      lease_expires_at = null,
       error_code = 'task_deadline_expired',
       updated_at = now()
   where country_code = p_country_code
-    and status = 'pending'
+    and status in ('pending', 'claimed')
     and deadline <= now();
 
   with candidate as (
@@ -196,6 +198,7 @@ begin
     and status = 'claimed'
     and claimed_by = p_worker_id
     and lease_expires_at > now()
+    and deadline > now()
   returning * into v_row;
 
   if not found then raise exception 'task lease conflict' using errcode = '40001'; end if;
