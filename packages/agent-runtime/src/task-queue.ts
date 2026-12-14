@@ -186,6 +186,9 @@ export class InMemoryAgentTaskStore implements AgentTaskStore {
     if (!record || record.status !== "claimed" || record.claimedBy !== workerId) {
       throw new Error("Task lease owner mismatch");
     }
+    if (Date.parse(record.task.deadline) <= this.now()) {
+      throw new Error("Task deadline has expired");
+    }
     if (record.leaseExpiresAt === null || record.leaseExpiresAt <= this.now()) {
       throw new Error("Task lease has expired");
     }
