@@ -14,16 +14,16 @@ Last checked: 14 December 2026
 
 Draft PR: `feat/agent-runtime-responses-mcp-pilot`
 
-- Adds `@zeemarkt/agent-runtime` request-policy package.
-- Builds country-bound Responses API requests with public web search.
+- Adds `@zeemarkt/agent-runtime` with a country-bound Responses API request builder and a single-request HTTP client.
+- Enables public web search and disables response storage (`store: false`).
 - Adds Secure MCP Tunnel only when a tunnel ID, server label, and explicit tool allowlist are supplied.
 - Requires human approval for every MCP tool call.
-- Disables Responses API storage (`store: false`).
+- Caps output at 1,200 tokens, performs no automatic retries, and avoids copying provider error bodies into thrown errors.
 - Rejects MCP tool names associated with high-impact operations.
-- Adds tests for country validation, required task objective, explicit tunnel allowlist, approval policy, and high-impact tool rejection.
+- Adds tests for country validation, required task objective, explicit tunnel allowlist, approval policy, high-impact tool rejection, fixed API destination, server-side key handling, and provider error handling.
 - Adds the pilot architecture and activation runbook.
 
-This is a request-builder foundation only. It does not call the API, authenticate staff, persist tasks, continue approval requests, connect ZeroIDE, create a tunnel, add secrets, deploy an Edge Function or Render service, or change production.
+This branch provides the request builder and one-request client only. It does not authenticate staff, persist tasks, continue approval requests, connect ZeroIDE, create a tunnel, add secrets, deploy an Edge Function or Render service, or change production. CI uses a fake HTTP transport and must not call the provider.
 
 ## Not yet running
 
