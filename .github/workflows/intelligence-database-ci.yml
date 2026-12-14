@@ -6,6 +6,7 @@ on:
     paths:
       - "database/migrations/0022_intelligence_engine_data_foundation.sql"
       - "database/migrations/0023_supplier_catalogue_import_intake.sql"
+      - "database/migrations/0026_supplier_evidence_ledger.sql"
       - "database/tests/intelligence_engine_*.sql"
       - ".github/workflows/intelligence-database-ci.yml"
   push:
@@ -56,3 +57,5 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f database/migrations/0023_supplier_catalogue_import_intake.sql
       - name: Verify RLS, browser grants and append-only permissions
         run: psql -v ON_ERROR_STOP=1 -f database/tests/intelligence_engine_security.sql
+      - name: Verify supplier evidence ledger integrity and isolation
+        run: psql -v ON_ERROR_STOP=1 -f database/tests/intelligence_engine_supplier_evidence.sql
