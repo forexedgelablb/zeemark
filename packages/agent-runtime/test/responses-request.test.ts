@@ -10,11 +10,11 @@ const baseTask = {
 describe("ZEEMARK Responses API request policy", () => {
   it("uses web search, disables response storage, and binds the task to its country", () => {
     const request = buildAgentResponsesRequest(
-      { model: "gpt-6.2-sol" },
+      { model: "test-model" },
       baseTask,
     );
 
-    expect(request.model).toBe("gpt-6.2-sol");
+    expect(request.model).toBe("test-model");
     expect(request.store).toBe(false);
     expect(request.tools).toEqual([{ type: "web_search" }]);
     expect(request.input).toContain("Country: LB");
@@ -25,7 +25,7 @@ describe("ZEEMARK Responses API request policy", () => {
   it("adds only the configured private tunnel and explicit tool allowlist", () => {
     const request = buildAgentResponsesRequest(
       {
-        model: "gpt-6.2-sol",
+        model: "test-model",
         tunnel: {
           tunnelId: "tunnel_0123456789abcdef0123456789abcdef",
           serverLabel: "zeemark-zeroide-readonly",
@@ -48,21 +48,21 @@ describe("ZEEMARK Responses API request policy", () => {
   });
 
   it("does not attach a tunnel when no tunnel configuration is supplied", () => {
-    const request = buildAgentResponsesRequest({ model: "gpt-6.2-sol" }, baseTask);
+    const request = buildAgentResponsesRequest({ model: "test-model" }, baseTask);
     expect(request.tools.some((tool) => tool.type === "mcp")).toBe(false);
   });
 
   it("rejects unsupported countries and empty objectives", () => {
     expect(() =>
       buildAgentResponsesRequest(
-        { model: "gpt-6.2-sol" },
+        { model: "test-model" },
         { ...baseTask, countryCode: "AE" as never },
       ),
     ).toThrow("Unsupported ZEEMARK country");
 
     expect(() =>
       buildAgentResponsesRequest(
-        { model: "gpt-6.2-sol" },
+        { model: "test-model" },
         { ...baseTask, objective: "   " },
       ),
     ).toThrow("Task objective is required");
@@ -72,7 +72,7 @@ describe("ZEEMARK Responses API request policy", () => {
     expect(() =>
       buildAgentResponsesRequest(
         {
-          model: "gpt-6.2-sol",
+          model: "test-model",
           tunnel: {
             tunnelId: "tunnel_test",
             serverLabel: "zeemark-zeroide",
@@ -86,7 +86,7 @@ describe("ZEEMARK Responses API request policy", () => {
     expect(() =>
       buildAgentResponsesRequest(
         {
-          model: "gpt-6.2-sol",
+          model: "test-model",
           tunnel: {
             tunnelId: "tunnel_test",
             serverLabel: "zeemark-zeroide",
