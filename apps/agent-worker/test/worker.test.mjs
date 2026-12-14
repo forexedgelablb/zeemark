@@ -24,6 +24,8 @@ test("worker executes a claimed task locally and submits its result", async () =
     workerToken: "worker-secret-12345678901234567890",
     workerId: "worker-lb-01",
     countryCode: "LB",
+    model: "local-model",
+    probeLocalRouter: async () => {},
     fetcher,
     runLocalTask: async (claimed) => {
       assert.equal(claimed.countryCode, "LB");
@@ -43,6 +45,8 @@ test("worker ignores idle queue without invoking local model", async () => {
     workerToken: "worker-secret-12345678901234567890",
     workerId: "worker-lb-01",
     countryCode: "LB",
+    model: "local-model",
+    probeLocalRouter: async () => {},
     fetcher: async () => new Response(JSON.stringify({ status: "idle" }), { status: 200 }),
     runLocalTask: async () => { modelCalls += 1; return "unexpected"; },
   });
@@ -57,6 +61,8 @@ test("worker refuses a task from another country and never posts its result", as
     workerToken: "worker-secret-12345678901234567890",
     workerId: "worker-lb-01",
     countryCode: "LB",
+    model: "local-model",
+    probeLocalRouter: async () => {},
     fetcher: async () => {
       calls += 1;
       return new Response(JSON.stringify({ status: "claimed", task: { ...task, countryCode: "EG" } }), { status: 200 });
@@ -80,4 +86,18 @@ test("worker leaves failed local execution unacknowledged for lease expiry recov
     runLocalTask: async () => { throw new Error("provider secret detail"); },
   }), /local task execution failed/);
   assert.equal(calls, 1);
+});
+
+test("worker does not claim cloud tasks when the selected local model is unavailable", async () => {
+  let cloudCalls = 0;
+  await assert.rejects(runWorkerCycle({
+    cloudUrl: "https://zeemark-agent-lb-pilot.onrender.com",
+    workerToken: "worker-secret-12345678901234567890",
+    workerId: "worker-lb-01",
+    countryCode: "LB",
+    model: "missing-model",
+    probeLocalRouter: async () => { throw new Error("model unavailable"); },
+    fetcher: async () => { cloudCalls += 1; return new Response(JSON.stringify({ status: "idle" }), { status: 200 }); },
+  }), /local model unavailable/);
+  assert.equal(cloudCalls, 0);
 });
