@@ -13,6 +13,17 @@ function validateConfig(config) {
   if (!config.workerId || !/^[a-zA-Z0-9._:-]{3,120}$/.test(config.workerId)) throw new Error("Invalid ZEEMARK worker ID");
 }
 
+async function probeLocalRouterModel(fetcher, model, apiKey) {
+  const headers = apiKey ? { authorization: `Bearer ${apiKey}` } : {};
+  const response = await fetcher("http://127.0.0.1:20128/v1/models", { method: "GET", headers });
+  if (!response.ok) throw new Error("9Router model endpoint unavailable");
+  const payload = await response.json();
+  const models = Array.isArray(payload?.data)
+    ? payload.data.map((item) => item?.id)
+    : Array.isArray(payload?.models) ? payload.models.map((item) => item?.id) : [];
+  if (!models.includes(model)) throw new Error("Selected 9Router model is unavailable");
+}
+
 async function requestJson(fetcher, url, init) {
   const response = await fetcher(url, init);
   if (!response.ok) throw new Error(`ZEEMARK cloud worker request failed (${response.status})`);
@@ -22,6 +33,12 @@ async function requestJson(fetcher, url, init) {
 export async function runWorkerCycle(config) {
   validateConfig(config);
   const fetcher = config.fetcher ?? fetch;
+  if (typeof config.model !== "string" || !config.model.trim()) throw new Error("ZEEMARK 9Router model is required");
+  try {
+    await (config.probeLocalRouter ?? ((model) => probeLocalRouterModel(fetcher, model, config.localRouterApiKey)))(config.model);
+  } catch {
+    throw new Error("ZEEMARK local model unavailable");
+  }
   const headers = {
     authorization: `Bearer ${config.workerToken}`,
     "x-zeemark-worker-id": config.workerId,
