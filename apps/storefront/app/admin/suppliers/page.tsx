@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createZeemarktCatalogClient } from "@zeemarkt/catalog-data";
 import styles from "./page.module.css";
+import { assessSupplierQualification } from "./supplier-qualification";
 
 type Supplier = {
   id: string;
@@ -21,6 +22,7 @@ type Supplier = {
   shipping_methods: string[];
   return_policy: string | null;
   verification_notes: string | null;
+  last_verified_at: string | null;
   status: string;
   created_at: string;
 };
@@ -104,7 +106,7 @@ export default function SupplierOperationsPage() {
     setMessage("");
     const { data, error } = await supabase
       .from("suppliers")
-      .select("id,name,supplier_type,source_marketplace,website_url,country_of_origin,ships_to_lebanon,supports_dropshipping,minimum_order_quantity,estimated_dispatch_days,payment_terms,contact_email,contact_url,shipping_methods,return_policy,verification_notes,status,created_at")
+      .select("id,name,supplier_type,source_marketplace,website_url,country_of_origin,ships_to_lebanon,supports_dropshipping,minimum_order_quantity,estimated_dispatch_days,payment_terms,contact_email,contact_url,shipping_methods,return_policy,verification_notes,last_verified_at,status,created_at")
       .eq("country_code", countryCode)
       .order("created_at", { ascending: false });
     if (!active) return;
@@ -320,8 +322,11 @@ export default function SupplierOperationsPage() {
             <section className={styles.listCard}>
               <div className={styles.sectionHead}><div><p className={styles.eyebrow}>COUNTRY SUPPLIER REGISTER</p><h2>Supplier candidates</h2></div><span>{suppliers.length} records</span></div>
               {suppliers.length === 0 ? <p className={styles.empty}>No supplier candidates have been entered yet.</p> : (
-                <div className={styles.tableWrap}><table><thead><tr><th>Supplier</th><th>Source</th><th>Ships to LB</th><th>Dropship</th><th>MOQ</th><th>Status</th></tr></thead><tbody>
-                  {suppliers.map((supplier) => <tr key={supplier.id}><td><strong>{supplier.name}</strong><small>{supplier.supplier_type.replaceAll("_", " ")} · {supplier.country_of_origin ?? "Origin unknown"}</small></td><td>{supplier.source_marketplace ?? "—"}</td><td>{supplier.ships_to_lebanon === null ? "Unverified" : supplier.ships_to_lebanon ? "Claimed yes" : "Claimed no"}</td><td>{supplier.supports_dropshipping === null ? "Unverified" : supplier.supports_dropshipping ? "Claimed yes" : "Claimed no"}</td><td>{supplier.minimum_order_quantity ?? "—"}</td><td><span className={styles.status}>{supplier.status.replaceAll("_", " ")}</span></td></tr>)}
+                <div className={styles.tableWrap}><table><thead><tr><th>Supplier</th><th>Source</th><th>Ships to LB</th><th>Dropship</th><th>MOQ</th><th>Readiness</th><th>Status</th></tr></thead><tbody>
+                  {suppliers.map((supplier) => {
+                    const assessment = assessSupplierQualification(supplier);
+                    return <tr key={supplier.id}><td><strong>{supplier.name}</strong><small>{supplier.supplier_type.replaceAll("_", " ")} · {supplier.country_of_origin ?? "Origin unknown"}</small></td><td>{supplier.source_marketplace ?? "—"}</td><td>{supplier.ships_to_lebanon === null ? "Unverified" : supplier.ships_to_lebanon ? "Claimed yes" : "Claimed no"}</td><td>{supplier.supports_dropshipping === null ? "Unverified" : supplier.supports_dropshipping ? "Claimed yes" : "Claimed no"}</td><td>{supplier.minimum_order_quantity ?? "—"}</td><td><strong>{assessment.readinessScore}/100</strong><small>{assessment.verificationState.replaceAll("_", " ")}</small></td><td><span className={styles.status}>{supplier.status.replaceAll("_", " ")}</span></td></tr>;
+                  })}
                 </tbody></table></div>
               )}
               <p className={styles.helper}>Supplier claims are not independent verification. Approval remains a separate human-controlled review.</p>
@@ -330,6 +335,7 @@ export default function SupplierOperationsPage() {
                 <h3>Review pending suppliers</h3>
                 {suppliers.filter((supplier) => supplier.status === "pending_review").map((supplier) => {
                   const blockers = supplierApprovalBlockers(supplier);
+                  const assessment = assessSupplierQualification(supplier);
                   return <article className={styles.reviewCard} key={supplier.id}>
                     <div><strong>{supplier.name}</strong><span>{supplier.source_marketplace ?? supplier.supplier_type.replaceAll("_", " ")}</span></div>
                     <div className={styles.supplierEvidence}>
@@ -341,6 +347,7 @@ export default function SupplierOperationsPage() {
                       <p><strong>Returns / defects:</strong> {supplier.return_policy || "Not provided"}</p>
                       <p><strong>Verification evidence:</strong> {supplier.verification_notes || "Not provided"}</p>
                     </div>
+                    <p className={styles.blockers}><strong>Qualification readiness: {assessment.readinessScore}/100.</strong> This measures file completeness, not supplier reliability. {assessment.verificationState === "independently_verified" ? "Independent verification is recorded." : "Supplier claims remain unverified."} {assessment.missingRequirements.length ? `Missing: ${assessment.missingRequirements.join("; ")}.` : "Recorded qualification fields are complete."}</p>
                     <p className={styles.blockers}>{blockers.length ? `Still required: ${blockers.join("; ")}.` : "All recorded qualification fields are present. Independently verify the evidence before approval."}</p>
                     <label className={styles.verifyRow}>
                       <input type="checkbox" checked={Boolean(verifiedSuppliers[supplier.id])} onChange={(event) => setVerifiedSuppliers((current) => ({ ...current, [supplier.id]: event.target.checked }))} />
