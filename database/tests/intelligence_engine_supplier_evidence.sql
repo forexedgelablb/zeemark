@@ -1,0 +1,170 @@
+-- Supplier evidence ledger security and integrity contract.
+-- Run after 0022, 0023 and 0026 against the disposable ZEEMARK PostgreSQL fixture.
+DO $$
+DECLARE
+  v_table text;
+  v_tables text[] := ARRAY[
+    'public.supplier_evidence_capture_runs',
+    'public.supplier_evidence_observations',
+    'public.supplier_evidence_review_events'
+  ];
+  v_lb_supplier uuid;
+  v_eg_supplier uuid;
+  v_lb_run uuid;
+  v_observation uuid;
+  v_second_observation uuid;
+  v_count integer;
+BEGIN
+  FOREACH v_table IN ARRAY v_tables LOOP
+    IF to_regclass(v_table) IS NULL THEN
+      RAISE EXCEPTION 'FAIL: expected supplier evidence table % is missing', v_table;
+    END IF;
+    IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid = v_table::regclass) THEN
+      RAISE EXCEPTION 'FAIL: RLS is not enabled on %', v_table;
+    END IF;
+    IF has_table_privilege('anon', v_table, 'SELECT')
+       OR has_table_privilege('authenticated', v_table, 'SELECT')
+       OR has_table_privilege('anon', v_table, 'INSERT')
+       OR has_table_privilege('authenticated', v_table, 'INSERT')
+       OR has_table_privilege('anon', v_table, 'UPDATE')
+       OR has_table_privilege('authenticated', v_table, 'UPDATE')
+       OR has_table_privilege('anon', v_table, 'DELETE')
+       OR has_table_privilege('authenticated', v_table, 'DELETE') THEN
+      RAISE EXCEPTION 'FAIL: browser role has direct access to %', v_table;
+    END IF;
+    IF NOT has_table_privilege('service_role', v_table, 'SELECT')
+       OR NOT has_table_privilege('service_role', v_table, 'INSERT') THEN
+      RAISE EXCEPTION 'FAIL: service_role cannot read and append %', v_table;
+    END IF;
+  END LOOP;
+
+  IF has_table_privilege('service_role', 'public.supplier_evidence_observations', 'UPDATE')
+     OR has_table_privilege('service_role', 'public.supplier_evidence_observations', 'DELETE')
+     OR has_table_privilege('service_role', 'public.supplier_evidence_observations', 'TRUNCATE')
+     OR has_table_privilege('service_role', 'public.supplier_evidence_review_events', 'UPDATE')
+     OR has_table_privilege('service_role', 'public.supplier_evidence_review_events', 'DELETE')
+     OR has_table_privilege('service_role', 'public.supplier_evidence_review_events', 'TRUNCATE') THEN
+    RAISE EXCEPTION 'FAIL: evidence observations or review events are mutable by service_role';
+  END IF;
+
+  IF NOT has_column_privilege('service_role', 'public.supplier_evidence_capture_runs', 'status', 'UPDATE')
+     OR NOT has_column_privilege('service_role', 'public.supplier_evidence_capture_runs', 'completed_at', 'UPDATE')
+     OR has_column_privilege('service_role', 'public.supplier_evidence_capture_runs', 'source_reference', 'UPDATE')
+     OR has_column_privilege('service_role', 'public.supplier_evidence_capture_runs', 'idempotency_key', 'UPDATE') THEN
+    RAISE EXCEPTION 'FAIL: capture run update privileges are not limited to lifecycle fields';
+  END IF;
+
+  INSERT INTO public.suppliers (country_code, name, external_supplier_ref)
+  VALUES ('LB', 'Evidence fixture Lebanon', 'evidence-ledger-lb')
+  RETURNING id INTO v_lb_supplier;
+
+  INSERT INTO public.suppliers (country_code, name, external_supplier_ref)
+  VALUES ('EG', 'Evidence fixture Egypt', 'evidence-ledger-eg')
+  RETURNING id INTO v_eg_supplier;
+
+  INSERT INTO public.supplier_evidence_capture_runs (
+    country_code, supplier_id, idempotency_key, source_kind, source_reference, run_mode
+  ) VALUES (
+    'LB', v_lb_supplier, 'lb-run-001', 'manual_staff_entry',
+    'fixture://lb/source-001', 'read_only'
+  ) RETURNING id INTO v_lb_run;
+
+  INSERT INTO public.supplier_evidence_capture_runs (
+    country_code, supplier_id, idempotency_key, source_kind, source_reference, run_mode
+  ) VALUES (
+    'EG', v_eg_supplier, 'eg-run-001', 'permitted_public_page',
+    'https://example.invalid/eg/supplier', 'read_only'
+  );
+
+  BEGIN
+    INSERT INTO public.supplier_evidence_capture_runs (
+      country_code, supplier_id, idempotency_key, source_kind, run_mode
+    ) VALUES ('LB', v_lb_supplier, 'lb-run-001', 'manual_staff_entry', 'read_only');
+    RAISE EXCEPTION 'FAIL: duplicate capture-run idempotency key was accepted';
+  EXCEPTION WHEN unique_violation THEN
+    NULL;
+  END;
+
+  BEGIN
+    INSERT INTO public.supplier_evidence_observations (
+      country_code, supplier_id, capture_run_id, field_key, raw_value,
+      evidence_class, confidence, evidence_fingerprint
+    ) VALUES (
+      'LB', v_eg_supplier, v_lb_run, 'ships_to_lebanon', 'true'::jsonb,
+      'reported', 0.4, 'cross-country-fingerprint'
+    );
+    RAISE EXCEPTION 'FAIL: cross-country supplier evidence was accepted';
+  EXCEPTION WHEN foreign_key_violation THEN
+    NULL;
+  END;
+
+  INSERT INTO public.supplier_evidence_observations (
+    country_code, supplier_id, capture_run_id, field_key, raw_value,
+    normalized_value, source_url, evidence_class, observed_at, confidence,
+    evidence_fingerprint
+  ) VALUES (
+    'LB', v_lb_supplier, v_lb_run, 'ships_to_lebanon', '"yes, ships to Lebanon"'::jsonb,
+    'true'::jsonb, 'https://example.invalid/lb/shipping', 'observed',
+    now(), 0.85, 'lb-shipping-observation-001'
+  ) RETURNING id INTO v_observation;
+
+  BEGIN
+    INSERT INTO public.supplier_evidence_observations (
+      country_code, supplier_id, capture_run_id, field_key, raw_value,
+      evidence_class, confidence, evidence_fingerprint
+    ) VALUES (
+      'LB', v_lb_supplier, v_lb_run, 'ships_to_lebanon', '"yes, ships to Lebanon"'::jsonb,
+      'observed', 0.85, 'lb-shipping-observation-001'
+    );
+    RAISE EXCEPTION 'FAIL: duplicate field observation was accepted';
+  EXCEPTION WHEN unique_violation THEN
+    NULL;
+  END;
+
+  INSERT INTO public.supplier_evidence_observations (
+    country_code, supplier_id, capture_run_id, field_key, raw_value,
+    evidence_class, confidence, evidence_fingerprint
+  ) VALUES (
+    'LB', v_lb_supplier, v_lb_run, 'ships_to_lebanon', '"supplier says yes"'::jsonb,
+    'reported', 0.5, 'lb-shipping-observation-002'
+  ) RETURNING id INTO v_second_observation;
+
+  INSERT INTO public.supplier_evidence_review_events (
+    country_code, supplier_id, evidence_observation_id, decision, notes
+  ) VALUES (
+    'LB', v_lb_supplier, v_observation, 'accepted_as_verified',
+    'Independently checked against the cited shipping terms.'
+  );
+
+  INSERT INTO public.supplier_evidence_review_events (
+    country_code, supplier_id, evidence_observation_id, decision, notes
+  ) VALUES (
+    'LB', v_lb_supplier, v_second_observation, 'kept_as_reported',
+    'Supplier statement retained as reported; not independently verified.'
+  );
+
+  SELECT count(*) INTO v_count
+  FROM public.supplier_evidence_observations
+  WHERE country_code = 'LB' AND supplier_id = v_lb_supplier
+    AND field_key = 'ships_to_lebanon';
+  IF v_count <> 2 THEN
+    RAISE EXCEPTION 'FAIL: evidence history was overwritten; expected two observations, got %', v_count;
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM public.supplier_evidence_review_events
+  WHERE country_code = 'LB' AND supplier_id = v_lb_supplier;
+  IF v_count <> 2 THEN
+    RAISE EXCEPTION 'FAIL: expected two independent review events, got %', v_count;
+  END IF;
+
+  UPDATE public.supplier_evidence_capture_runs
+     SET status = 'completed', completed_at = now()
+   WHERE id = v_lb_run AND country_code = 'LB';
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'FAIL: capture run did not transition to completed';
+  END IF;
+
+  RAISE NOTICE 'PASS: supplier evidence ledger country isolation, idempotency, history and grants';
+END;
+$$;
