@@ -73,6 +73,11 @@ export class SupabaseRpcAgentTaskStore {
     return row ? mapTaskRow(row) : null;
   }
 
+  async get(taskId) {
+    const row = await this.rpc("zeemark_agent_task_get", { p_task_id: taskId });
+    return row ? mapTaskRow(row) : null;
+  }
+
   async complete(taskId, workerId, result) {
     const row = await this.rpc("zeemark_agent_task_complete", {
       p_task_id: taskId,
