@@ -26,6 +26,14 @@ Returns supplier summaries, field-level evidence observations, review history an
 
 A supplier field with no observation remains unknown. Supplier-reported and estimated observations are not independently verified by this endpoint. A review event is evidence review only; it does not approve a supplier or publish a product.
 
+The ledger enforces these integrity boundaries:
+
+- Capture runs must be created in the `running` state and may transition only once to `completed` or `failed`.
+- Every observation must include a non-empty source URL or source reference and a confidence rationale.
+- Evidence observations and review events are append-only.
+- A review event may supersede only a prior review event for the same evidence observation.
+- Estimated observations cannot be accepted as independently verified.
+
 ## Safety
 
 - Read-only GET endpoint; no evidence capture, review decisions, supplier approvals or product publication.
