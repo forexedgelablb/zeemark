@@ -6,6 +6,7 @@ on:
   # Validate the full worker claim and completion contract.
   # Server tests explicitly close idle keep-alive connections between cases.
   # Test cleanup is also enforced after assertion failures.
+  # Intake and worker credentials must both meet the minimum strength policy.
   push:
     branches: [main, feat/render-agent-service-pilot]
   pull_request:
