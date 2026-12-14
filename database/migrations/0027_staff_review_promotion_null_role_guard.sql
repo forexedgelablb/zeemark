@@ -57,7 +57,7 @@ begin
     end if;
     update public.promotions
        set status = 'paused', reviewed_by = auth.uid(),
-           reviewed_at = now(), updated_at = now()
+           reviewed_at = pg_catalog.now(), updated_at = pg_catalog.now()
      where id = v_promotion.id;
     return query select v_promotion.id, 'paused'::text, null::bigint;
     return;
@@ -70,13 +70,13 @@ begin
   if p_decision = 'rejected' then
     update public.promotions
        set status = 'rejected', reviewed_by = auth.uid(),
-           reviewed_at = now(), updated_at = now()
+           reviewed_at = pg_catalog.now(), updated_at = pg_catalog.now()
      where id = v_promotion.id;
     return query select v_promotion.id, 'rejected'::text, null::bigint;
     return;
   end if;
 
-  if v_promotion.ends_at <= now() or v_promotion.ends_at <= v_promotion.starts_at then
+  if v_promotion.ends_at <= pg_catalog.now() or v_promotion.ends_at <= v_promotion.starts_at then
     raise exception 'Promotion schedule is invalid or already expired' using errcode = '22023';
   end if;
   if v_promotion.offer_price_minor >= v_promotion.original_price_minor then
@@ -112,14 +112,14 @@ begin
     from public.product_price_rules pr
    where pr.product_id = v_product.id
      and pr.country_code = v_product.country_code
-     and pr.effective_from <= now()
+     and pr.effective_from <= pg_catalog.now()
    order by pr.effective_from desc
    limit 1;
   if v_current_price is null or v_current_price <> v_promotion.original_price_minor then
     raise exception 'Regular price must match the current published ZEEMARK price' using errcode = '22023';
   end if;
 
-  v_platform_fee := ceil(
+  v_platform_fee := pg_catalog.ceil(
     v_promotion.offer_price_minor::numeric
       * v_promotion.platform_fee_basis_points::numeric / 10000
   )::bigint;
@@ -134,7 +134,7 @@ begin
 
   update public.promotions
      set status = 'approved', reviewed_by = auth.uid(),
-         reviewed_at = now(), updated_at = now()
+         reviewed_at = pg_catalog.now(), updated_at = pg_catalog.now()
    where id = v_promotion.id;
 
   return query select v_promotion.id, 'approved'::text, v_profit::bigint;
