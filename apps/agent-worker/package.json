@@ -1,0 +1,14 @@
+{
+  "name": "@zeemark/agent-worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node --check src/worker.mjs",
+    "start": "node src/worker.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@zeemarkt/agent-runtime": "workspace:*"
+  }
+}
