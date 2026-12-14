@@ -190,3 +190,6 @@ export type { ZeemarkAgentRegistration } from "./registry.js";
 
 export { validateWorkerTaskEnvelope, ZEEMARK_AGENT_ROLE_IDS } from "./worker-protocol.js";
 export type { WorkerTaskEnvelope, ZeemarkAgentRoleId } from "./worker-protocol.js";
+
+export { createAgentPlan } from "./planner.js";
+export type { AgentPlan } from "./planner.js";
