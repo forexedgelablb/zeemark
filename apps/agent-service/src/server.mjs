@@ -1,6 +1,7 @@
 import { createServer as createHttpServer } from "node:http";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { createAgentPlan, runAgentResponsesTask, validateWorkerTaskEnvelope } from "@zeemarkt/agent-runtime";
+import { createSupabaseAgentTaskStore } from "./supabase-task-store.mjs";
 
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_OBJECTIVE_CHARS = 2000;
@@ -25,14 +26,14 @@ function executionReady(env) {
     && ["LB", "EG"].includes(env.ZEEMARK_AGENT_COUNTRY || "LB");
 }
 
-function queueReady(env, taskStore) {
+function queueReady(env, activeTaskStore) {
   return env.ZEEMARK_AGENT_QUEUE_ENABLED === "true"
     && Boolean(env.ZEEMARK_AGENT_ACCESS_TOKEN)
     && Boolean(taskStore)
     && ["LB", "EG"].includes(env.ZEEMARK_AGENT_COUNTRY || "LB");
 }
 
-function workerReady(env, taskStore) {
+function workerReady(env, activeTaskStore) {
   return env.ZEEMARK_AGENT_WORKER_ENABLED === "true"
     && Boolean(env.ZEEMARK_AGENT_WORKER_TOKEN)
     && Boolean(taskStore)
@@ -67,6 +68,7 @@ function validWorkerId(value) {
 
 export function createServer({ env = process.env, runTask = runAgentResponsesTask, taskStore = null } = {}) {
   const rateWindows = new Map();
+  const activeTaskStore = taskStore ?? createSupabaseAgentTaskStore(env);
   let activeTasks = 0;
 
   return createHttpServer(async (request, response) => {
@@ -114,7 +116,7 @@ export function createServer({ env = process.env, runTask = runAgentResponsesTas
       });
 
       try {
-        const record = await taskStore.enqueue(task);
+        const record = await activeTaskStore.enqueue(task);
         return json(response, 202, {
           status: record.status,
           taskId: record.task.taskId,
@@ -139,7 +141,7 @@ export function createServer({ env = process.env, runTask = runAgentResponsesTas
       if (!validWorkerId(workerId)) return json(response, 400, { error: "invalid_worker_id" });
 
       try {
-        const record = await taskStore.claimNext(env.ZEEMARK_AGENT_COUNTRY || "LB", workerId, TASK_LEASE_MS);
+        const record = await activeTaskStore.claimNext(env.ZEEMARK_AGENT_COUNTRY || "LB", workerId, TASK_LEASE_MS);
         if (!record) return json(response, 200, { status: "idle" });
         return json(response, 200, { status: "claimed", task: record.task, attemptCount: record.attemptCount });
       } catch {
@@ -172,7 +174,7 @@ export function createServer({ env = process.env, runTask = runAgentResponsesTas
       }
 
       try {
-        const record = await taskStore.complete(completeMatch[1], workerId, payload.result);
+        const record = await activeTaskStore.complete(completeMatch[1], workerId, payload.result);
         return json(response, 200, { status: record.status, taskId: record.task.taskId });
       } catch {
         return json(response, 409, { error: "task_lease_conflict" });
