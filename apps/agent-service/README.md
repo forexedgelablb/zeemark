@@ -10,7 +10,7 @@ A separate, minimal HTTP adapter for the ZEEMARK agent runtime. Designed to run 
 ## Required environment to enable execution
 
 - `ZEEMARK_AGENT_ENABLED=true`
-- `ZEEMARK_AGENT_ACCESS_TOKEN` — a long random service token
+- `ZEEMARK_AGENT_ACCESS_TOKEN` — a random service token of at least 32 characters
 - `ZEEMARK_AGENT_COUNTRY=LB` (default LB; EG can be configured separately later)
 - `OPENAI_API_KEY`
 - `OPENAI_MODEL`
