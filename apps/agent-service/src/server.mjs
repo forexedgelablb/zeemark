@@ -29,7 +29,7 @@ function executionReady(env) {
 function queueReady(env, activeTaskStore) {
   return env.ZEEMARK_AGENT_QUEUE_ENABLED === "true"
     && Boolean(env.ZEEMARK_AGENT_ACCESS_TOKEN)
-    && Boolean(taskStore)
+    && Boolean(activeTaskStore)
     && ["LB", "EG"].includes(env.ZEEMARK_AGENT_COUNTRY || "LB");
 }
 
@@ -79,8 +79,8 @@ export function createServer({ env = process.env, runTask = runAgentResponsesTas
         status: "ok",
         service: "zeemark-agent",
         executionEnabled: executionReady(env),
-        queueEnabled: queueReady(env, taskStore),
-        workerEnabled: workerReady(env, taskStore),
+        queueEnabled: queueReady(env, activeTaskStore),
+        workerEnabled: workerReady(env, activeTaskStore),
       });
     }
 
