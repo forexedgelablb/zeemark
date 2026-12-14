@@ -51,7 +51,7 @@ describe("in-memory agent task queue contract", () => {
     expect(reclaimed?.claimedBy).toBe("worker-b");
     expect(reclaimed?.attemptCount).toBe(2);
     now = 11_002;
-    expect(await store.claimNext("LB", "worker-c", 100)).toBeNull();
+    expect(await store.claimNext("LB", "worker-c", 5_000)).toBeNull();
     expect((await store.get(task.taskId))?.status).toBe("failed");
   });
 
