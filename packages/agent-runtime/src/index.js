@@ -34,3 +34,5 @@ export async function run9RouterChatCompletionTask(config, task) {
   if (Buffer.byteLength(output, "utf8") > MAX_OUTPUT_BYTES) throw new Error("9Router task output exceeds the allowed size");
   return output.trim();
 }
+
+export { SupabaseAgentTaskStore } from "./supabase-task-store.js";
