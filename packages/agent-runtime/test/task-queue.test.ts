@@ -6,7 +6,7 @@ const task = {
   countryCode: "LB" as const,
   roleId: "supplier-sourcing-analyst" as const,
   objective: "Research supplier shipping evidence",
-  deadline: "2026-12-15T12:00:00.000Z",
+  deadline: new Date(Date.now() + 60_000).toISOString(),
   evidenceRequirements: ["Include source URLs"],
   allowedTools: [] as const,
 };
