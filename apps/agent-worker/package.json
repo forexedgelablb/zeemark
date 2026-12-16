@@ -5,5 +5,9 @@
   "type": "module",
   "dependencies": {
     "@zeemarkt/agent-runtime": "workspace:*"
+  },
+  "scripts": {
+    "start": "node src/worker.mjs",
+    "test": "node --test"
   }
 }
