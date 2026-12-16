@@ -35,13 +35,13 @@ describe("SupabaseAgentTaskStore", () => {
     const fetcher = vi.fn(async (url: string, init: RequestInit) => {
       expect(url).toBe("https://project.supabase.co/rest/v1/rpc/enqueue_zeemark_agent_task");
       expect(init.method).toBe("POST");
-      expect((init.headers as Record<string, string>).apikey).toBe("service-role-secret");
+      expect((init.headers as Record<string, string>).apikey).toBe("service-role-secret-that-is-long-enough");
       expect(JSON.parse(String(init.body))).toEqual({ p_task: task });
       return new Response(JSON.stringify(row()), { status: 200 });
     });
     const store = new SupabaseAgentTaskStore({
       url: "https://project.supabase.co",
-      serviceRoleKey: "service-role-secret",
+      serviceRoleKey: "service-role-secret-that-is-long-enough",
       fetcher,
     });
     const result = await store.enqueue(task);
@@ -59,7 +59,7 @@ describe("SupabaseAgentTaskStore", () => {
       });
       return new Response(JSON.stringify([row({ country_code: "EG", status: "claimed", claimed_by: "worker-eg-01", attempt_count: 1 })]), { status: 200 });
     });
-    const store = new SupabaseAgentTaskStore({ url: "https://project.supabase.co", serviceRoleKey: "secret", fetcher });
+    const store = new SupabaseAgentTaskStore({ url: "https://project.supabase.co", serviceRoleKey: "service-role-secret-that-is-long-enough", fetcher });
     const result = await store.claimNext("EG", "worker-eg-01", 60_000);
     expect(result?.countryCode).toBe("EG");
     expect(result?.claimedBy).toBe("worker-eg-01");
@@ -75,7 +75,7 @@ describe("SupabaseAgentTaskStore", () => {
       });
       return new Response(JSON.stringify(row({ status: "completed", result: { text: "Draft prepared" } })), { status: 200 });
     });
-    const store = new SupabaseAgentTaskStore({ url: "https://project.supabase.co", serviceRoleKey: "secret", fetcher });
+    const store = new SupabaseAgentTaskStore({ url: "https://project.supabase.co", serviceRoleKey: "service-role-secret-that-is-long-enough", fetcher });
     const result = await store.complete(task.taskId, "worker-lb-01", { text: "Draft prepared" });
     expect(result.status).toBe("completed");
     expect(result.result).toEqual({ text: "Draft prepared" });
@@ -84,7 +84,7 @@ describe("SupabaseAgentTaskStore", () => {
   it("returns null for an unknown task", async () => {
     const store = new SupabaseAgentTaskStore({
       url: "https://project.supabase.co",
-      serviceRoleKey: "secret",
+      serviceRoleKey: "service-role-secret-that-is-long-enough",
       fetcher: async () => new Response("[]", { status: 200 }),
     });
     await expect(store.get(task.taskId)).resolves.toBeNull();
@@ -93,7 +93,7 @@ describe("SupabaseAgentTaskStore", () => {
   it("rejects non-HTTPS remote database URLs", () => {
     expect(() => new SupabaseAgentTaskStore({
       url: "http://example.com",
-      serviceRoleKey: "secret",
+      serviceRoleKey: "service-role-secret-that-is-long-enough",
     })).toThrow("HTTPS");
   });
 });
