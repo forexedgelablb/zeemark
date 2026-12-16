@@ -1,11 +1,18 @@
 import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { run9RouterChatCompletionTask } from "@zeemarkt/agent-runtime";
 
-function validateConfig(config) {
+export function validateConfig(config) {
   const url = new URL(config.cloudUrl);
-  if (url.protocol !== "https:" || url.hostname !== `zeemark-agent-${String(config.countryCode).toLowerCase()}-pilot.onrender.com`
-    || url.username || url.password || url.search || url.hash || url.pathname !== "/") {
-    throw new Error("ZEEMARK worker cloud URL is not an approved HTTPS endpoint");
+  const isProductionHost = url.protocol === "https:"
+    && url.hostname === `zeemark-agent-${String(config.countryCode).toLowerCase()}-pilot.onrender.com`
+    && url.pathname === "/";
+  const isLocalHost = config.allowLocal === true
+    && url.protocol === "http:"
+    && ["127.0.0.1", "localhost"].includes(url.hostname)
+    && url.pathname === "/";
+  if (!(isProductionHost || isLocalHost) || url.username || url.password || url.search || url.hash) {
+    throw new Error("ZEEMARK worker URL is not an approved endpoint");
   }
   if (!config.workerToken || config.workerToken.length < 24) throw new Error("ZEEMARK worker token is missing or too short");
   if (config.countryCode !== "LB" && config.countryCode !== "EG") throw new Error("Unsupported ZEEMARK worker country");
@@ -44,7 +51,6 @@ export async function runWorkerCycle(config) {
       apiKey: config.localRouterApiKey,
     }, task)))(claimed.task);
   } catch {
-    // Do not acknowledge. The database lease expires and the queue can retry safely.
     throw new Error("ZEEMARK local task execution failed");
   }
 
@@ -79,6 +85,7 @@ async function main() {
     countryCode: process.env.ZEEMARK_AGENT_COUNTRY || "LB",
     model: process.env.ZEEMARK_9ROUTER_MODEL,
     localRouterApiKey: process.env.ZEEMARK_9ROUTER_API_KEY,
+    allowLocal: process.env.NODE_ENV !== "production" && process.env.ZEEMARK_AGENT_LOCAL_MODE === "true",
   };
   validateConfig(config);
   if (!config.model?.trim()) throw new Error("ZEEMARK_9ROUTER_MODEL is required");
@@ -96,7 +103,7 @@ async function main() {
   }
 }
 
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   main().catch((error) => {
     process.stderr.write(`ZEEMARK worker could not start: ${error.message}\n`);
     process.exitCode = 1;
