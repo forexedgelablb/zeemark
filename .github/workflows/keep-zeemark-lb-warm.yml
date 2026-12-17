@@ -1,0 +1,27 @@
+name: Keep ZEEMARK-LB storefront warm
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zeemark-lb-storefront-keepalive
+  cancel-in-progress: false
+
+jobs:
+  wake-storefront:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Request the storefront
+        run: |
+          curl --fail --silent --show-error --location \
+            --retry 5 --retry-all-errors --retry-delay 10 \
+            --connect-timeout 10 --max-time 120 \
+            --output /dev/null \
+            --write-out 'ZEEMARK-LB returned HTTP %{http_code}\n' \
+            https://zeemark-lb.onrender.com/
