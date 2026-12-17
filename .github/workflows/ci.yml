@@ -41,6 +41,10 @@ jobs:
           deno check --node-modules-dir=auto supabase/functions/staff-intelligence/index.ts
           deno check --node-modules-dir=auto supabase/functions/staff-google-demand-collector/index.ts
           deno check --node-modules-dir=auto supabase/functions/staff-google-demand-csv-import/index.ts
+      - name: Parse agent queue migration SQL
+        run: |
+          python -m pip install --disable-pip-version-check pglast
+          python -c "from pathlib import Path; from pglast import parse_sql; p = Path('supabase/migrations/20261217020000_0026_agent_task_queue.sql'); parse_sql(p.read_text(encoding='utf-8')); print(f'Parsed {p}')"
       - name: Run tests
         run: pnpm test
       - name: Build applications
