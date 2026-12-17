@@ -162,6 +162,13 @@ test("worker claims and completes a country-scoped task with the matching lease 
   assert.equal(claimed.status, "claimed");
   assert.equal(claimed.task.countryCode, "LB");
 
+  const inProgress = await fetch(`${baseUrl}/v1/agent/tasks/${created.taskId}`, {
+    headers: { authorization: "Bearer intake-token-123456789012345678901234" },
+  });
+  const inProgressBody = await inProgress.json();
+  assert.equal(inProgressBody.progressPercent, 50);
+  assert.equal(inProgressBody.progressMessage, "Zee is working on this task");
+
   const complete = await fetch(`${baseUrl}/v1/worker/tasks/${created.taskId}/complete`, {
     method: "POST",
     headers: {
@@ -174,6 +181,13 @@ test("worker claims and completes a country-scoped task with the matching lease 
   assert.equal(complete.status, 200);
   assert.equal((await complete.json()).status, "completed");
   assert.equal((await store.get(created.taskId)).status, "completed");
+
+  const finished = await fetch(`${baseUrl}/v1/agent/tasks/${created.taskId}`, {
+    headers: { authorization: "Bearer intake-token-123456789012345678901234" },
+  });
+  const finishedBody = await finished.json();
+  assert.equal(finishedBody.progressPercent, 100);
+  assert.equal(finishedBody.progressMessage, "Task complete");
   await stop();
 });
 
