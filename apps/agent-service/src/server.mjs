@@ -79,6 +79,21 @@ function isRateLimited(rateWindows, request) {
   return false;
 }
 
+function taskProgress(record) {
+  switch (record.status) {
+    case "pending":
+      return { percent: 0, message: "Waiting for Zee to start" };
+    case "claimed":
+      return { percent: 50, message: "Zee is working on this task" };
+    case "completed":
+      return { percent: 100, message: "Task complete" };
+    case "failed":
+      return { percent: 0, message: "Task stopped; review the error" };
+    default:
+      return { percent: 0, message: "Task status unavailable" };
+  }
+}
+
 function validWorkerId(value) {
   return typeof value === "string" && /^[a-zA-Z0-9._:-]{3,120}$/.test(value);
 }
@@ -164,11 +179,14 @@ export function createServer({ env = process.env, runTask = runAgentResponsesTas
         if (!record || record.task.countryCode !== (env.ZEEMARK_AGENT_COUNTRY || "LB")) {
           return json(response, 404, { error: "task_not_found" });
         }
+        const progress = taskProgress(record);
         return json(response, 200, {
           taskId: record.task.taskId,
           countryCode: record.task.countryCode,
           roleId: record.task.roleId,
           status: record.status,
+          progressPercent: progress.percent,
+          progressMessage: progress.message,
           attemptCount: record.attemptCount,
           result: record.status === "completed" ? record.result : null,
           errorCode: record.status === "failed" ? record.errorCode : null,
