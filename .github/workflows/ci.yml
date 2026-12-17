@@ -41,11 +41,54 @@ jobs:
           deno check --node-modules-dir=auto supabase/functions/staff-intelligence/index.ts
           deno check --node-modules-dir=auto supabase/functions/staff-google-demand-collector/index.ts
           deno check --node-modules-dir=auto supabase/functions/staff-google-demand-csv-import/index.ts
-      - name: Parse agent queue migration SQL
-        run: |
-          python -m pip install --disable-pip-version-check pglast
-          python -c "from pathlib import Path; from pglast import parse_sql; p = Path('supabase/migrations/20261217020000_0026_agent_task_queue.sql'); parse_sql(p.read_text(encoding='utf-8')); print(f'Parsed {p}')"
       - name: Run tests
         run: pnpm test
       - name: Build applications
         run: pnpm build
+
+  agent-queue-migration:
+    name: Apply agent queue migration to disposable PostgreSQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: zeemark_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d zeemark_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/zeemark_test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Prepare Supabase roles
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;"
+      - name: Apply agent queue migration
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261217020000_0026_agent_task_queue.sql
+      - name: Verify RPC access policy
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF has_function_privilege('anon', 'public.zeemark_agent_task_enqueue(uuid,text,text,text,timestamptz,text[],text[])', 'EXECUTE') THEN
+              RAISE EXCEPTION 'anon must not execute the agent queue RPC';
+            END IF;
+            IF NOT has_function_privilege('service_role', 'public.zeemark_agent_task_enqueue(uuid,text,text,text,timestamptz,text[],text[])', 'EXECUTE') THEN
+              RAISE EXCEPTION 'service_role must execute the agent queue RPC';
+            END IF;
+            IF has_table_privilege('service_role', 'private.zeemark_agent_tasks', 'SELECT') THEN
+              RAISE EXCEPTION 'service_role must use the restricted RPC, not direct table access';
+            END IF;
+          END
+          $$;
+          SQL
