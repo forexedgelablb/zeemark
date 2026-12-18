@@ -6,12 +6,14 @@ on:
     paths:
       - "database/migrations/0022_intelligence_engine_data_foundation.sql"
       - "database/migrations/0023_supplier_catalogue_import_intake.sql"
+      - "database/migrations/0026_supplier_evidence_ledger.sql"
       - "database/tests/intelligence_engine_*.sql"
       - ".github/workflows/intelligence-database-ci.yml"
   push:
     branches: [main]
     paths:
       - "database/migrations/0022_intelligence_engine_data_foundation.sql"
+      - "database/migrations/0026_supplier_evidence_ledger.sql"
       - "database/tests/intelligence_engine_*.sql"
       - ".github/workflows/intelligence-database-ci.yml"
   workflow_dispatch:
@@ -54,5 +56,9 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f database/migrations/0022_intelligence_engine_data_foundation.sql
       - name: Apply supplier catalogue intake migration
         run: psql -v ON_ERROR_STOP=1 -f database/migrations/0023_supplier_catalogue_import_intake.sql
+      - name: Apply supplier evidence ledger migration
+        run: psql -v ON_ERROR_STOP=1 -f database/migrations/0026_supplier_evidence_ledger.sql
       - name: Verify RLS, browser grants and append-only permissions
         run: psql -v ON_ERROR_STOP=1 -f database/tests/intelligence_engine_security.sql
+      - name: Verify supplier evidence ledger integrity and isolation
+        run: psql -v ON_ERROR_STOP=1 -f database/tests/intelligence_engine_supplier_evidence.sql
