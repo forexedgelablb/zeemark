@@ -72,7 +72,8 @@ BEGIN
 END
 $$;
 
--- A non-service-role claim must not be accepted even if SQL EXECUTE is granted.
+-- A modern non-service-role claim must not be overridden by the obsolete claim GUC.
+SELECT pg_catalog.set_config('request.jwt.claim.role', 'service_role', true);
 SELECT pg_catalog.set_config('request.jwt.claims', '{"role":"authenticated"}', true);
 DO $$
 BEGIN
