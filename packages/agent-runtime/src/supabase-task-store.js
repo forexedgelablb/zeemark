@@ -18,7 +18,7 @@ function mapTask(row) {
     claimedBy: row.claimed_by,
     leaseExpiresAt: row.lease_expires_at ? Date.parse(row.lease_expires_at) : null,
     result: row.result ?? null,
-    completedAt: row.completed_at ?? null,
+    completedAt: row.status === "completed" ? (row.completed_at ?? row.updated_at ?? null) : null,
   };
 }
 
@@ -57,9 +57,17 @@ export class SupabaseAgentTaskStore {
   }
 
   async enqueue(task) {
-    const row = firstRow(await this.#request("rpc/enqueue_zeemark_agent_task", {
+    const row = firstRow(await this.#request("rpc/zeemark_agent_task_enqueue", {
       method: "POST",
-      body: JSON.stringify({ p_task: task }),
+      body: JSON.stringify({
+        p_task_id: task.taskId,
+        p_country_code: task.countryCode,
+        p_role_id: task.roleId,
+        p_objective: task.objective,
+        p_deadline: task.deadline,
+        p_evidence_requirements: task.evidenceRequirements ?? [],
+        p_allowed_tools: task.allowedTools ?? [],
+      }),
     }));
     if (!row) throw new Error("Supabase agent queue did not return the enqueued task");
     return mapTask(row);
@@ -67,8 +75,8 @@ export class SupabaseAgentTaskStore {
 
   async claimNext(countryCode, workerId, leaseMs) {
     if (!["LB", "EG"].includes(countryCode)) throw new Error("Unsupported worker country");
-    if (!Number.isSafeInteger(leaseMs) || leaseMs < 1000 || leaseMs > 300_000) throw new Error("Invalid worker lease");
-    const row = firstRow(await this.#request("rpc/claim_zeemark_agent_task", {
+    if (!Number.isSafeInteger(leaseMs) || leaseMs < 5000 || leaseMs > 300_000) throw new Error("Invalid worker lease");
+    const row = firstRow(await this.#request("rpc/zeemark_agent_task_claim", {
       method: "POST",
       body: JSON.stringify({
         p_country_code: countryCode,
@@ -80,7 +88,7 @@ export class SupabaseAgentTaskStore {
   }
 
   async complete(taskId, workerId, result) {
-    const row = firstRow(await this.#request("rpc/complete_zeemark_agent_task", {
+    const row = firstRow(await this.#request("rpc/zeemark_agent_task_complete", {
       method: "POST",
       body: JSON.stringify({ p_task_id: taskId, p_worker_id: workerId, p_result: result }),
     }));
@@ -89,8 +97,10 @@ export class SupabaseAgentTaskStore {
   }
 
   async get(taskId) {
-    const query = new URLSearchParams({ select: "*", task_id: `eq.${taskId}`, limit: "1" });
-    const rows = await this.#request(`agent_tasks?${query.toString()}`, { method: "GET" });
-    return mapTask(firstRow(rows));
+    const row = firstRow(await this.#request("rpc/zeemark_agent_task_get", {
+      method: "POST",
+      body: JSON.stringify({ p_task_id: taskId }),
+    }));
+    return mapTask(row);
   }
 }
