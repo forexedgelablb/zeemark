@@ -133,8 +133,11 @@ export function createServer({ env = process.env, taskStore = null, runTask = nu
       if (request.method === "POST" && completion) {
         if (env.ZEEMARK_AGENT_WORKER_ENABLED !== "true" || !store) return send(response, 503, { error: "worker_disabled" });
         if (!equalSecret(bearer(request), env.ZEEMARK_AGENT_WORKER_TOKEN)) return send(response, 401, { error: "unauthorized" });
+        const countryCode = countryFromEnv(env);
         const workerId = request.headers["x-zeemark-worker-id"];
-        if (typeof workerId !== "string") return send(response, 400, { error: "invalid_worker_context" });
+        if (!countryCode || typeof workerId !== "string") return send(response, 400, { error: "invalid_worker_context" });
+        const task = await store.get(completion[1]);
+        if (!task || task.countryCode !== countryCode) return send(response, 404, { error: "task_not_found" });
         const body = await readJson(request);
         if (!body.result || typeof body.result !== "object" || Array.isArray(body.result)) {
           return send(response, 400, { error: "invalid_result" });
