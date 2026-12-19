@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createZeemarktCatalogClient } from "@zeemarkt/catalog-data";
 import styles from "./page.module.css";
+import { groupMediaTasksByCampaign } from "./task-state";
 
 type PageState = "loading" | "configuration" | "login" | "ready" | "error";
 type Objective = "awareness" | "product_launch" | "traffic" | "sales" | "retention";
@@ -93,8 +94,30 @@ export default function MediaStudioPage() {
       setState("error");
       return;
     }
+    const campaignRows = (campaignResult.data ?? []) as Campaign[];
     setProducts((productResult.data ?? []) as Product[]);
-    setCampaigns((campaignResult.data ?? []) as Campaign[]);
+    setCampaigns(campaignRows);
+
+    // Task outputs are private staff data. Read them only through the signed-in
+    // Supabase client so the database's country/role RLS remains authoritative.
+    let taskQuery = supabase.from("media_campaign_tasks").select(
+      "id,campaign_id,task_key,role,title,objective,status,output_text,provider_model,error_code,attempt_count",
+    );
+    taskQuery = campaignRows.length > 0
+      ? taskQuery.in("campaign_id", campaignRows.map((campaign) => campaign.id))
+      : taskQuery.limit(1);
+    const taskResult = await taskQuery;
+    if (!active) return;
+
+    if (taskResult.error) {
+      setTasksByCampaign({});
+      setTaskStorageReady(false);
+    } else {
+      const taskRows = campaignRows.length > 0 ? (taskResult.data ?? []) as MediaTask[] : [];
+      setTasksByCampaign(groupMediaTasksByCampaign(taskRows));
+      setTaskStorageReady(true);
+    }
+
     setState("ready");
   }
 
