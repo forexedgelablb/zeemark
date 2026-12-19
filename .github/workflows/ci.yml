@@ -92,3 +92,5 @@ jobs:
           END
           $$;
           SQL
+      - name: Exercise queue RPCs with JSON JWT claims
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/agent_queue_json_claims.sql
