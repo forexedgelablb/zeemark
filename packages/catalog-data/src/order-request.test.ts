@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildOrderRequestPayload } from "./order-request.js";
+import { buildOrderRequestPayload, getOrderRequestConflictMessage } from "./order-request.js";
 
 const validInput = {
   countryCode: "LB" as const,
@@ -46,5 +46,31 @@ describe("guest order request payload", () => {
     expect(() => buildOrderRequestPayload({
       ...validInput, lines: [{ productId: "bad-id", quantity: 1 }],
     })).toThrow("product");
+  });
+});
+
+describe("guest order idempotency conflict guidance", () => {
+  const expected = "This request key was already used for a different order. Check your earlier request before submitting another.";
+  const error = (status: number, body: string) => ({
+    context: new Response(body, { status, headers: { "content-type": "application/json" } }),
+  });
+
+  it("returns fixed safe guidance only for the explicit 409 order conflict", async () => {
+    expect(await getOrderRequestConflictMessage(error(409, JSON.stringify({
+      code: "ORDER_REQUEST_CONFLICT", error: "untrusted detail",
+    })))).toBe(expected);
+  });
+
+  it("does not classify unrelated HTTP conflicts", async () => {
+    expect(await getOrderRequestConflictMessage(error(409, JSON.stringify({ error: "Out of stock" })))).toBeNull();
+  });
+
+  it("does not accept the conflict code on a non-409 response", async () => {
+    expect(await getOrderRequestConflictMessage(error(500, JSON.stringify({ code: "ORDER_REQUEST_CONFLICT" })))).toBeNull();
+  });
+
+  it("falls back safely for malformed responses and network errors", async () => {
+    expect(await getOrderRequestConflictMessage(error(409, "<html>bad</html>"))).toBeNull();
+    expect(await getOrderRequestConflictMessage(new Error("Network unavailable"))).toBeNull();
   });
 });
