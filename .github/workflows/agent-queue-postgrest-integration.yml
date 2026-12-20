@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: forexedgelablb/zeemark
-          ref: bc7b1cac7c6bfed40952aeffb96406ef5dbe64e0
+          ref: 2775d7dadd830f746166eb1e300ab7c7848934a1
           path: queue-code
           persist-credentials: false
       - uses: pnpm/action-setup@v4
@@ -83,7 +83,7 @@ jobs:
           echo "Disposable PostgREST did not become ready" >&2
           exit 1
       - name: Run real HTTP queue and synthetic worker integration
-        run: node --test database/tests/agent_queue_postgrest.integration.mjs
+        run: timeout 120s node --test --test-timeout=45000 database/tests/agent_queue_postgrest.integration.mjs
       - name: Show disposable service logs on failure
         if: failure()
         run: docker logs zeemark-postgrest-test || true
