@@ -23,8 +23,8 @@ const allowedStatuses = new Set([
 const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
-  const claims = ctx.jwtClaims ?? {};
-  const metadata = (claims.app_metadata ?? {}) as Record<string, unknown>;
+  const claims = ctx.jwtClaims;
+  const metadata = (claims?.app_metadata ?? {}) as Record<string, unknown>;
   const country = metadata.country_code;
   const role = metadata.role;
   if ((country !== "LB" && country !== "EG") ||
@@ -34,7 +34,11 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
 
   let body: Record<string, unknown>;
   try {
-    body = await req.json();
+    const parsed: unknown = await req.json();
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return json({ error: "Invalid request body" }, 400);
+    }
+    body = parsed as Record<string, unknown>;
   } catch {
     return json({ error: "Invalid request body" }, 400);
   }
@@ -49,8 +53,8 @@ const handleStaffRequest = withSupabase({ auth: "user" }, async (req, ctx) => {
   if (note.length < 5 || note.length > 1000) {
     return json({ error: "Enter an internal note of 5 to 1000 characters" }, 400);
   }
-  const actorId = typeof claims.sub === "string" ? claims.sub : "";
-  if (!actorId) return json({ error: "Staff identity could not be verified" }, 401);
+  const actorId = claims?.sub;
+  if (typeof actorId !== "string" || !actorId) return json({ error: "Staff identity could not be verified" }, 401);
 
   const { data, error } = await ctx.supabaseAdmin.rpc("record_staff_order_status", {
     p_country_code: country,
