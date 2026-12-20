@@ -86,4 +86,58 @@ describe("ZEEMARK order contribution calculation", () => {
     expect(result.isContributionPositive).toBe(false);
     expect(result.meetsTargetContributionMargin).toBe(false);
   });
+  it("does not count customer-paid delivery as merchandise profit under the asset-light model", () => {
+    const result = calculateOrderContribution({
+      ...complete,
+      merchandiseRevenueMinor: 2800,
+      discountsMinor: 0,
+      supplierCostMinor: 1500,
+      shippingChargedMinor: 600,
+      courierCostMinor: 600,
+      packagingHandlingMinor: 0,
+      fixedPaymentFeeMinor: 0,
+      paymentFeeBps: 0,
+      returnsFailedDeliveryReserveMinor: 0,
+      customerAcquisitionCostMinor: 0,
+    });
+    expect(result.netRevenueMinor).toBe(2800);
+    expect(result.netCourierCostMinor).toBe(0);
+    expect(result.contributionProfitMinor).toBe(1300);
+    expect(result.contributionMarginBps).toBe(4642);
+  });
+
+  it("includes payment fees on prepaid shipping even when the customer covers the courier cost", () => {
+    const result = calculateOrderContribution({
+      ...complete,
+      merchandiseRevenueMinor: 2800,
+      discountsMinor: 0,
+      supplierCostMinor: 1500,
+      shippingChargedMinor: 600,
+      courierCostMinor: 600,
+      packagingHandlingMinor: 0,
+      fixedPaymentFeeMinor: 25,
+      paymentFeeBps: 300,
+      returnsFailedDeliveryReserveMinor: 0,
+      customerAcquisitionCostMinor: 0,
+    });
+    expect(result.netCourierCostMinor).toBe(0);
+    expect(result.estimatedPaymentFeeMinor).toBe(127);
+    expect(result.contributionProfitMinor).toBe(1173);
+  });
+
+  it("blocks contribution when refusal exposure or packaging responsibility is unresolved", () => {
+    const result = calculateOrderContribution({
+      ...complete,
+      shippingChargedMinor: 600,
+      courierCostMinor: 600,
+      packagingHandlingMinor: null,
+      returnsFailedDeliveryReserveMinor: null,
+    });
+    expect(result.calculable).toBe(false);
+    expect(result.contributionProfitMinor).toBeNull();
+    expect(result.meetsTargetContributionMargin).toBe(false);
+    expect(result.blockers).toContain("Packaging and handling cost is missing.");
+    expect(result.blockers).toContain("Returns and failed-delivery reserve is missing.");
+  });
+
 });
