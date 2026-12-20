@@ -24,7 +24,7 @@ const store = new SupabaseAgentTaskStore({
     const target = new URL(url);
     assert.equal(target.origin, origin);
     assert.ok(target.pathname.startsWith("/rest/v1/rpc/"));
-    return fetch(origin + target.pathname.slice("/rest/v1".length), init);
+    return fetch(origin + target.pathname.slice("/rest/v1".length), { ...init, signal: AbortSignal.timeout(10_000) });
   },
 });
 const servers = {};
@@ -46,11 +46,12 @@ before(async () => {
 });
 after(async () => {
   for (const { server } of Object.values(servers)) {
-    await new Promise(resolve => server.close(resolve));
+    await new Promise(resolve => { server.close(resolve); server.closeAllConnections(); });
   }
 });
 async function request(country, path, { body, worker, id = workerId } = {}) {
   return fetch(servers[country].origin + path, {
+    signal: AbortSignal.timeout(10_000),
     method: body ? "POST" : "GET",
     headers: { authorization: "Bearer " + (worker ? workerToken : intakeToken),
       ...(worker ? { "x-zeemark-worker-id": id } : {}),
@@ -69,6 +70,7 @@ async function enqueue(country) {
 async function cycle(country) {
   return runWorkerCycle({
     cloudUrl: servers[country].origin, allowLocal: true, workerToken, workerId, countryCode: country,
+    fetcher: (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(10_000) }),
     runLocalTask: async task => {
       assert.equal(task.countryCode, country);
       assert.deepEqual(task.allowedTools, []);
@@ -112,6 +114,7 @@ test("wrong-country completion and wrong lease owner do not change a claimed tas
 test("non-service JWTs cannot call the protected queue RPC", async () => {
   for (const role of ["anon", "authenticated"]) {
     const response = await fetch(origin + "/rpc/zeemark_agent_task_get", {
+      signal: AbortSignal.timeout(10_000),
       method: "POST", headers: { authorization: "Bearer " + jwt(role), "content-type": "application/json" },
       body: JSON.stringify({ p_task_id: randomUUID() }),
     });
