@@ -321,7 +321,7 @@ export async function getPublicPromotions(
   return (data ?? []) as PublicPromotion[];
 }
 
-export { buildOrderRequestPayload } from "./order-request";
+export { buildOrderRequestPayload, getOrderRequestConflictMessage } from "./order-request";
 export type { GuestOrderRequestInput } from "./order-request";
 
 export { parseSupplierOfferCsv, summarizeSupplierOfferPreview } from "./supplier-offer-import";
