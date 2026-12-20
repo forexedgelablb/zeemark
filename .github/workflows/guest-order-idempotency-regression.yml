@@ -41,5 +41,7 @@ jobs:
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/guest_order_request_country_lock_setup.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/migrations/0024_guest_order_request_country_lock.sql
+      - name: Apply forward fix
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261220162000_0029_guest_order_idempotency_payload.sql
       - name: Verify exact replay and reject conflicting request keys
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/guest_order_request_idempotency_regression.sql
