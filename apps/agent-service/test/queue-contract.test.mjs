@@ -67,9 +67,9 @@ test("Supabase task store uses the private queue migration's public RPC contract
 
 const leaseTestId = "10000000-0000-4000-8000-000000000001";
 const leaseConflict = { code: "40001", message: "task lease conflict", details: null, hint: null };
-function create(error) {
+function create(error, status = 500) {
   return new SupabaseAgentTaskStore({ url: "http://127.0.0.1:3100", serviceRoleKey: "synthetic-test-key-long-enough",
-    fetcher: async () => new Response(JSON.stringify(error), { status: 500 }),
+    fetcher: async () => new Response(JSON.stringify(error), { status }),
   });
 }
 test("identifies only the explicit RPC lease conflict", async () => {
@@ -78,4 +78,11 @@ test("identifies only the explicit RPC lease conflict", async () => {
 test("does not misclassify unrelated errors or expose their raw messages", async () => {
   const store = create({ code: "40001", message: "unrelated synthetic database detail" });
   await assert.rejects(store.complete(leaseTestId, "wrong-worker", { text: "synthetic" }), { message: "Supabase agent queue request failed with HTTP 500" });
+});
+
+test("maps the non-retryable PT409 response to the same lease conflict", async () => {
+  await assert.rejects(create({ code: "PT409", message: "task lease conflict" }, 409).complete(leaseTestId, "wrong-worker", { text: "synthetic" }), /lease owner/);
+});
+test("does not accept a PT409 code with the wrong HTTP status", async () => {
+  await assert.rejects(create({ code: "PT409", message: "task lease conflict" }).complete(leaseTestId, "wrong-worker", { text: "synthetic" }), { message: "Supabase agent queue request failed with HTTP 500" });
 });
