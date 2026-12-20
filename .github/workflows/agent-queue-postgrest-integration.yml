@@ -1,0 +1,92 @@
+name: Agent queue real PostgREST integration
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+    paths:
+      - 'database/tests/agent_queue_postgrest.integration.mjs'
+      - 'supabase/migrations/20261217020000_0026_agent_task_queue.sql'
+      - 'supabase/migrations/20261219195000_0027_agent_queue_json_claims.sql'
+      - '.github/workflows/agent-queue-postgrest-integration.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: zeemark_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d zeemark_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/zeemark_test
+      # Fixed synthetic fixture only; never a real credential.
+      POSTGREST_TEST_JWT_SECRET: zeemark-disposable-test-jwt-secret-only-20261220
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out exact PR 101 queue/worker candidate
+        uses: actions/checkout@v4
+        with:
+          repository: forexedgelablb/zeemark
+          ref: bc7b1cac7c6bfed40952aeffb96406ef5dbe64e0
+          path: queue-code
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Link candidate workspace dependencies
+        working-directory: queue-code
+        run: pnpm install --filter @zeemarkt/agent-service --filter @zeemarkt/agent-worker --no-frozen-lockfile
+      - name: Install PostgreSQL client and create disposable roles
+        run: |
+          sudo apt-get update && sudo apt-get install -y postgresql-client
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE anon NOLOGIN;
+          CREATE ROLE authenticated NOLOGIN;
+          CREATE ROLE service_role NOLOGIN;
+          CREATE ROLE authenticator NOINHERIT LOGIN PASSWORD 'disposable-password';
+          GRANT anon, authenticated, service_role TO authenticator;
+          GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+          SQL
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261217020000_0026_agent_task_queue.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261219195000_0027_agent_queue_json_claims.sql
+      - name: Start isolated real PostgREST v14.1
+        run: |
+          docker run --rm -d --name zeemark-postgrest-test --network host \
+            -e PGRST_DB_URI=postgresql://authenticator:disposable-password@127.0.0.1:5432/zeemark_test \
+            -e PGRST_DB_SCHEMAS=public -e PGRST_DB_ANON_ROLE=anon \
+            -e PGRST_JWT_SECRET="$POSTGREST_TEST_JWT_SECRET" \
+            -e PGRST_SERVER_HOST=127.0.0.1 -e PGRST_SERVER_PORT=3100 \
+            postgrest/postgrest:v14.1@sha256:e9490aa503a5fb07d8e8c80da46e5c0c193894e583b59ed9077e74c4101ffae2
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3100/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          echo "Disposable PostgREST did not become ready" >&2
+          exit 1
+      - name: Run real HTTP queue and synthetic worker integration
+        run: node --test database/tests/agent_queue_postgrest.integration.mjs
+      - name: Show disposable service logs on failure
+        if: failure()
+        run: docker logs zeemark-postgrest-test || true
+      - name: Destroy disposable PostgREST container
+        if: always()
+        run: docker rm -f zeemark-postgrest-test || true
