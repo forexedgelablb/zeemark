@@ -64,3 +64,18 @@ test("Supabase task store uses the private queue migration's public RPC contract
   await assert.rejects(store.claimNext("LB", workerId, 1_000), /Invalid worker lease/);
   assert.equal(calls.length, 5);
 });
+
+const leaseTestId = "10000000-0000-4000-8000-000000000001";
+const leaseConflict = { code: "40001", message: "task lease conflict", details: null, hint: null };
+function create(error) {
+  return new SupabaseAgentTaskStore({ url: "http://127.0.0.1:3100", serviceRoleKey: "synthetic-test-key-long-enough",
+    fetcher: async () => new Response(JSON.stringify(error), { status: 500 }),
+  });
+}
+test("identifies only the explicit RPC lease conflict", async () => {
+  await assert.rejects(create(leaseConflict).complete(leaseTestId, "wrong-worker", { text: "synthetic" }), /lease owner/);
+});
+test("does not misclassify unrelated errors or expose their raw messages", async () => {
+  const store = create({ code: "40001", message: "unrelated synthetic database detail" });
+  await assert.rejects(store.complete(leaseTestId, "wrong-worker", { text: "synthetic" }), { message: "Supabase agent queue request failed with HTTP 500" });
+});
