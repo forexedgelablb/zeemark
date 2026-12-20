@@ -50,6 +50,9 @@ Deno.serve(async (req: Request) => {
     });
     if (error) {
       const message = error.message ?? "";
+      if (error.code === "22023" && message === "Request key already used for a different order request") {
+        return json(409, { error: "This request key was already used for a different order. Check your earlier request before submitting another.", code: "ORDER_REQUEST_CONFLICT" });
+      }
       if (message.includes("no longer available")) return json(409, { error: "A product in your cart is no longer available. Please refresh the catalogue." });
       if (message.includes("different currencies")) return json(400, { error: "Please place separate requests for products in different currencies." });
       if (message.includes("Enter ") || message.includes("Invalid") || message.includes("must") || message.includes("greater") || message.includes("needs review")) return json(400, { error: message });

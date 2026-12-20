@@ -13,6 +13,7 @@ import {
   type CartSelection,
   type PublicCatalog,
   buildOrderRequestPayload,
+  getOrderRequestConflictMessage,
 } from "@zeemarkt/catalog-data";
 import styles from "./page.module.css";
 
@@ -119,7 +120,7 @@ export default function CartPage() {
         body: payload,
         headers: { "idempotency-key": key },
       });
-      if (error) throw new Error(data?.error || "We could not submit your request. Please try again.");
+      if (error) throw new Error(await getOrderRequestConflictMessage(error) || data?.error || "We could not submit your request. Please try again.");
       if (!data?.order?.order_reference) {
         if (data?.accepted) throw new Error("We could not verify your request. Please contact ZEEMARK.");
         throw new Error(data?.error || "We could not confirm your request. Please try again.");
