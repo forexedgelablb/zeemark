@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'database/tests/guest_order_request_idempotency_regression.sql'
+      - 'database/tests/guest_to_staff_lifecycle.sql'
       - 'database/tests/guest_order_request_country_lock_setup.sql'
       - 'database/tests/guest_order_request_country_lock.sql'
       - 'supabase/functions/order-request/**'
@@ -37,6 +38,13 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/zeemark_test
     steps:
       - uses: actions/checkout@v4
+      - name: Check out pinned PR 105 staff authorization migration
+        uses: actions/checkout@v4
+        with:
+          repository: forexedgelablb/zeemark
+          ref: ceb29550c709d608ebd384238239ed438424f0f4
+          path: staff-candidate
+          persist-credentials: false
       - name: Install PostgreSQL client
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Prepare synthetic fixture and apply historical RPC
@@ -63,6 +71,9 @@ jobs:
           END
           $$;
           SQL
+
+      - name: Verify complete synthetic guest-to-staff order lifecycle
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/guest_to_staff_lifecycle.sql
 
   edge-contract:
     runs-on: ubuntu-latest
