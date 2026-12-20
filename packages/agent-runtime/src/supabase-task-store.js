@@ -55,7 +55,8 @@ export class SupabaseAgentTaskStore {
     if (!response.ok) {
       if (path === "rpc/zeemark_agent_task_complete") {
         const error = await response.json().catch(() => null);
-        if (error?.code === "40001" && error?.message === "task lease conflict") {
+        if ((error?.code === "40001" || (response.status === 409 && error?.code === "PT409"))
+          && error?.message === "task lease conflict") {
           throw new Error("Task lease owner conflict");
         }
       }
