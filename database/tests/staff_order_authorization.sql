@@ -3,7 +3,7 @@
 -- named zeemark_test_* with an owner capable of creating the fixture roles.
 -- Baseline: main d0b54bfbec7963c593d782b29873c674b8026edc;
 -- migration 0020 blob 2651572a6cbdbcc5f891e31cfe9aec24b7410574.
--- For a future fix, insert the new forward migration after the baseline \i.
+-- Apply the forward migration after the historical baseline.
 -- Contract: only a CURRENT catalog_admin or supplier_manager with matching
 -- trusted app_metadata.country_code may change order state; deny with 42501.
 -- This uses synthetic tables, not the full production migration stream.
@@ -25,7 +25,7 @@ create table auth.users(id uuid primary key, raw_app_meta_data jsonb, raw_user_m
 create table public.orders(country_code char(2) not null, id uuid not null,
   status text not null, updated_at timestamptz not null default now(), primary key(country_code,id));
 \i database/migrations/0020_audited_customer_order_status.sql
--- Insert future forward migration here for the green run; never edit 0020 in place.
+\i supabase/migrations/20261220125500_0028_staff_order_actor_authorization.sql
 do $$
 declare
   c record;
