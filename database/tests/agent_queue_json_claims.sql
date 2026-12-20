@@ -47,7 +47,7 @@ BEGIN
   BEGIN
     PERFORM public.zeemark_agent_task_complete(lb_id, 'other-lb-worker', '{"draft":true}');
     RAISE EXCEPTION 'Wrong lease owner must be rejected';
-  EXCEPTION WHEN serialization_failure THEN NULL;
+  EXCEPTION WHEN SQLSTATE 'PT409' THEN NULL;
   END;
   r := public.zeemark_agent_task_complete(lb_id, 'worker-lb-test', '{"draft":true}');
   IF r->>'status' IS DISTINCT FROM 'completed' OR r->'result' IS DISTINCT FROM '{"draft":true}'::jsonb THEN
@@ -65,6 +65,11 @@ BEGIN
   IF r->>'task_id' IS DISTINCT FROM eg_id::text THEN
     RAISE EXCEPTION 'EG claim did not return the correct EG task';
   END IF;
+  BEGIN
+    PERFORM public.zeemark_agent_task_fail(eg_id, 'wrong-eg-worker', 'synthetic_failure');
+    RAISE EXCEPTION 'Wrong lease owner must not fail a task';
+  EXCEPTION WHEN SQLSTATE 'PT409' THEN NULL;
+  END;
   r := public.zeemark_agent_task_fail(eg_id, 'worker-eg-test', 'synthetic_failure');
   IF r->>'status' IS DISTINCT FROM 'failed' OR r->>'error_code' IS DISTINCT FROM 'synthetic_failure' THEN
     RAISE EXCEPTION 'Lease-owner failure did not persist status';
