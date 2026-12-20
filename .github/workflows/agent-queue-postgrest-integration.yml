@@ -88,14 +88,14 @@ jobs:
       - name: Seed synthetic order RPC records for loopback HTTP tests
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
-          DO $
+          DO $$
           BEGIN
             IF current_database() <> 'zeemark_test' OR EXISTS (SELECT 1 FROM public.orders)
                OR EXISTS (SELECT 1 FROM auth.users) THEN
               RAISE EXCEPTION 'Refusing non-empty or non-disposable order fixture';
             END IF;
           END
-          $;
+          $$;
           INSERT INTO auth.users VALUES
             ('20000000-0000-4000-8000-000000000001','{"role":"catalog_admin","country_code":"LB"}','{}'),
             ('20000000-0000-4000-8000-000000000002','{"role":"supplier_manager","country_code":"LB"}','{}'),
@@ -127,7 +127,7 @@ jobs:
       - name: Verify persisted synthetic order audit and immutable price
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
-          DO $
+          DO $$
           BEGIN
             IF (SELECT count(*) FROM public.orders) <> 1
                OR (SELECT count(*) FROM public.orders WHERE country_code='LB' AND status='fulfilled' AND total_minor=150) <> 1
@@ -137,7 +137,7 @@ jobs:
               RAISE EXCEPTION 'Unexpected order, item or audit rows after HTTP workflow';
             END IF;
           END
-          $;
+          $$;
           SQL
       - name: Show disposable service logs on failure
         if: failure()
