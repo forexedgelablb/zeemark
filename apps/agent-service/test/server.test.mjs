@@ -176,7 +176,7 @@ test("worker endpoints reject an incorrect token and never cross country queues"
     countryCode: "EG",
     roleId: "supplier-sourcing-analyst",
     objective: "Research Egypt shipping",
-    deadline: "2026-12-15T12:00:00.000Z",
+    deadline: new Date(Date.now() + 60_000).toISOString(),
     evidenceRequirements: [],
     allowedTools: [],
   });
@@ -219,4 +219,42 @@ test("task owner can inspect status and result without seeing another country", 
   assert.equal(body.status, "pending");
   assert.equal(body.countryCode, "LB");
   await stop();
+});
+
+test("worker completion rejects a task from another country even when the lease worker ID matches", async () => {
+  const store = new InMemoryAgentTaskStore();
+  const taskId = "123e4567-e89b-42d3-a456-426614174001";
+  const workerId = "shared-worker-01";
+  await store.enqueue({
+    taskId,
+    countryCode: "EG",
+    roleId: "supplier-sourcing-analyst",
+    objective: "Prepare a synthetic Egypt research draft",
+    deadline: new Date(Date.now() + 60_000).toISOString(),
+    evidenceRequirements: [],
+    allowedTools: [],
+  });
+  assert.equal((await store.claimNext("EG", workerId, 60_000)).taskId, taskId);
+  await start({
+    ZEEMARK_AGENT_WORKER_ENABLED: "true",
+    ZEEMARK_AGENT_WORKER_TOKEN: "worker-token",
+    ZEEMARK_AGENT_COUNTRY: "LB",
+  }, store);
+  try {
+    const response = await fetch(`${baseUrl}/v1/worker/tasks/${taskId}/complete`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: "Bearer worker-token",
+        "x-zeemark-worker-id": workerId,
+      },
+      body: JSON.stringify({ result: { text: "Synthetic test result" } }),
+    });
+    assert.equal(response.status, 404);
+    assert.deepEqual(await response.json(), { error: "task_not_found" });
+    assert.equal((await store.get(taskId)).status, "claimed");
+    assert.equal((await store.get(taskId)).result, null);
+  } finally {
+    await stop();
+  }
 });
