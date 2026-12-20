@@ -52,7 +52,15 @@ export class SupabaseAgentTaskStore {
         ...init.headers,
       },
     });
-    if (!response.ok) throw new Error(`Supabase agent queue request failed with HTTP ${response.status}`);
+    if (!response.ok) {
+      if (path === "rpc/zeemark_agent_task_complete") {
+        const error = await response.json().catch(() => null);
+        if (error?.code === "40001" && error?.message === "task lease conflict") {
+          throw new Error("Task lease owner conflict");
+        }
+      }
+      throw new Error(`Supabase agent queue request failed with HTTP ${response.status}`);
+    }
     return response.json();
   }
 
