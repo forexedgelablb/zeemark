@@ -43,6 +43,8 @@ jobs:
           deno check --node-modules-dir=auto supabase/functions/staff-google-demand-csv-import/index.ts
       - name: Run tests
         run: pnpm test
+      - name: Verify staff order request body contract
+        run: node --test supabase/functions/staff-order-status/index.test.mjs
       - name: Build applications
         run: pnpm build
 
