@@ -8,6 +8,7 @@ on:
       - 'database/tests/agent_queue_postgrest.integration.mjs'
       - 'supabase/migrations/20261217020000_0026_agent_task_queue.sql'
       - 'supabase/migrations/20261219195000_0027_agent_queue_json_claims.sql'
+      - 'supabase/migrations/20261220165500_0030_agent_queue_lease_conflict.sql'
       - '.github/workflows/agent-queue-postgrest-integration.yml'
   workflow_dispatch:
 
@@ -43,7 +44,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: forexedgelablb/zeemark
-          ref: 2775d7dadd830f746166eb1e300ab7c7848934a1
+          ref: ebfbcd89913b7c748be6ae80ba3f64728aa3fc67
           path: queue-code
           persist-credentials: false
       - uses: pnpm/action-setup@v4
@@ -68,6 +69,7 @@ jobs:
           SQL
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261217020000_0026_agent_task_queue.sql
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261219195000_0027_agent_queue_json_claims.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261220165500_0030_agent_queue_lease_conflict.sql
       - name: Start isolated real PostgREST v14.1
         run: |
           docker run --rm -d --name zeemark-postgrest-test --network host \
