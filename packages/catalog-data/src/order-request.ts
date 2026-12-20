@@ -53,3 +53,20 @@ export function buildOrderRequestPayload(input: GuestOrderRequestInput): GuestOr
     lines,
   };
 }
+
+/** Recognize only the explicit order-key conflict response. Never rotate the
+ * request key or automatically retry: a previous request may already exist. */
+export async function getOrderRequestConflictMessage(error: unknown): Promise<string | null> {
+  if (!error || typeof error !== "object" || !("context" in error)) return null;
+  const response = error.context;
+  if (!(response instanceof Response) || response.status !== 409) return null;
+  try {
+    const body: unknown = await response.clone().json();
+    if (body && typeof body === "object" && "code" in body && body.code === "ORDER_REQUEST_CONFLICT") {
+      return "This request key was already used for a different order. Check your earlier request before submitting another.";
+    }
+  } catch {
+    // Non-JSON or already-consumed response: keep the existing generic fallback.
+  }
+  return null;
+}
