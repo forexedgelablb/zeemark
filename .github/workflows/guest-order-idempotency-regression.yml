@@ -7,6 +7,8 @@ on:
     paths:
       - 'database/tests/guest_order_request_idempotency_regression.sql'
       - 'database/tests/guest_order_request_country_lock_setup.sql'
+      - 'database/tests/guest_order_request_country_lock.sql'
+      - 'supabase/functions/order-request/**'
       - 'database/migrations/0024_guest_order_request_country_lock.sql'
       - 'supabase/migrations/**'
       - '.github/workflows/guest-order-idempotency-regression.yml'
@@ -45,3 +47,34 @@ jobs:
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261220162000_0029_guest_order_idempotency_payload.sql
       - name: Verify exact replay and reject conflicting request keys
         run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/guest_order_request_idempotency_regression.sql
+      - name: Verify country isolation and restricted RPC grants after forward fix
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/guest_order_request_country_lock.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF has_function_privilege('anon', 'public.create_guest_order_request(text,text,text,text,jsonb,text,jsonb)', 'EXECUTE')
+               OR has_function_privilege('authenticated', 'public.create_guest_order_request(text,text,text,text,jsonb,text,jsonb)', 'EXECUTE') THEN
+              RAISE EXCEPTION 'Guest order RPC must remain server-only';
+            END IF;
+            IF NOT has_function_privilege('service_role', 'public.create_guest_order_request(text,text,text,text,jsonb,text,jsonb)', 'EXECUTE') THEN
+              RAISE EXCEPTION 'Service role must retain guest order RPC access';
+            END IF;
+          END
+          $$;
+          SQL
+
+  edge-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Edge handler contract tests
+        run: node --test supabase/functions/order-request/index.test.mjs
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Typecheck guest order Edge Function
+        run: deno check --node-modules-dir=auto supabase/functions/order-request/index.ts
