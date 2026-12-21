@@ -1,0 +1,109 @@
+name: Full isolated Supabase migration rehearsal
+
+on:
+  push:
+    branches: ['test/full-schema-rehearsal-20261221']
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'supabase/migrations/**'
+      - 'database/migrations/**'
+      - '.github/workflows/full-supabase-migration-rehearsal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  clean-schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: supabase/setup-cli@v3.2.0
+        with:
+          version: 2.99.0
+      - name: Inventory the migration streams and prepare fresh local project
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d supabase/migrations
+          find supabase/migrations -maxdepth 1 -type f -name '*.sql' -printf '%f\n' | sort
+          if test -d database/migrations; then
+            echo 'Historical database/migrations inventory (not applied a second time):'
+            find database/migrations -maxdepth 1 -type f -name '*.sql' -printf '%f\n' | sort
+          fi
+          REHEARSAL_DIR="$RUNNER_TEMP/zeemark-full-schema-rehearsal"
+          echo "REHEARSAL_DIR=$REHEARSAL_DIR" >> "$GITHUB_ENV"
+          mkdir "$REHEARSAL_DIR"
+          cd "$REHEARSAL_DIR"
+          supabase --version
+          supabase init
+          mkdir -p supabase/migrations
+          cp -R "$GITHUB_WORKSPACE/supabase/migrations/." supabase/migrations/
+          python - <<'PY'
+          import pathlib, re, tomllib
+          path = pathlib.Path("supabase/config.toml")
+          cfg = path.read_text()
+          cfg, n = re.subn(r'(?m)^project_id\s*=.*$', 'project_id = "zeemark_full_schema_ci"', cfg, count=1)
+          assert n == 1, "missing generated project_id"
+          cfg, n = re.subn(r'(?m)^major_version\s*=.*$', 'major_version = 17', cfg, count=1)
+          assert n == 1, "missing generated database version"
+          path.write_text(cfg)
+          parsed = tomllib.loads(cfg)
+          assert parsed["db"]["major_version"] == 17
+          files = sorted(pathlib.Path("supabase/migrations").glob("*.sql"))
+          assert files, "no migration files"
+          versions = [p.name.split("_", 1)[0] for p in files]
+          assert all(re.fullmatch(r"\d{14}", v) for v in versions), "non-timestamp migration version"
+          assert len(set(versions)) == len(versions), "duplicate migration version"
+          pathlib.Path("expected-versions.txt").write_text("\n".join(versions) + "\n")
+          print(f"Rehearsing {len(files)} timestamped migrations")
+          PY
+      - name: Start fresh disposable Supabase stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$REHEARSAL_DIR"
+          test ! -e supabase/.temp/project-ref
+          supabase start
+      - name: Reset only isolated local database and replay every migration without seeds
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$REHEARSAL_DIR"
+          test ! -e supabase/.temp/project-ref
+          supabase db reset --local --no-seed
+          supabase migration list --local
+      - name: Verify exact migration history and core schema
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$REHEARSAL_DIR"
+          db=supabase_db_zeemark_full_schema_ci
+          docker inspect "$db" >/dev/null
+          docker exec "$db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -A -t -c 'SELECT version FROM supabase_migrations.schema_migrations ORDER BY version' > actual-versions.txt
+          diff -u expected-versions.txt actual-versions.txt
+          docker exec -i "$db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF to_regclass('public.orders') IS NULL
+               OR to_regclass('public.order_items') IS NULL
+               OR to_regclass('public.products') IS NULL
+               OR to_regclass('public.suppliers') IS NULL
+               OR to_regclass('auth.users') IS NULL THEN
+              RAISE EXCEPTION 'Core application or Supabase Auth schema is missing';
+            END IF;
+          END
+          $$;
+          SQL
+      - name: Shut down disposable stack
+        if: always()
+        shell: bash
+        run: |
+          if test -n "${REHEARSAL_DIR:-}" && test -f "$REHEARSAL_DIR/supabase/config.toml"; then
+            cd "$REHEARSAL_DIR"
+            supabase stop --no-backup
+          fi
