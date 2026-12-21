@@ -18,8 +18,6 @@ jobs:
   clean-schema:
     runs-on: ubuntu-latest
     timeout-minutes: 18
-    env:
-      REHEARSAL_DIR: ${{ runner.temp }}/zeemark-full-schema-rehearsal
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,6 +35,8 @@ jobs:
             echo 'Historical database/migrations inventory (not applied a second time):'
             find database/migrations -maxdepth 1 -type f -name '*.sql' -printf '%f\n' | sort
           fi
+          REHEARSAL_DIR="$RUNNER_TEMP/zeemark-full-schema-rehearsal"
+          echo "REHEARSAL_DIR=$REHEARSAL_DIR" >> "$GITHUB_ENV"
           mkdir "$REHEARSAL_DIR"
           cd "$REHEARSAL_DIR"
           supabase --version
@@ -103,7 +103,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          if test -f "$REHEARSAL_DIR/supabase/config.toml"; then
+          if test -n "${REHEARSAL_DIR:-}" && test -f "$REHEARSAL_DIR/supabase/config.toml"; then
             cd "$REHEARSAL_DIR"
             supabase stop --no-backup
           fi
