@@ -1,10 +1,9 @@
 name: Full isolated Supabase migration rehearsal
 
 on:
-  push:
-    branches: ['test/full-schema-rehearsal-20261221']
   pull_request:
     types: [opened, synchronize, reopened]
+    branches: ['test/combined-launch-gates-20261220']
     paths:
       - 'supabase/migrations/**'
       - 'database/migrations/**'
@@ -32,7 +31,7 @@ jobs:
           test -d supabase/migrations
           find supabase/migrations -maxdepth 1 -type f -name '*.sql' -printf '%f\n' | sort
           if test -d database/migrations; then
-            echo 'Historical database/migrations inventory (not applied a second time):'
+            echo 'Historical database/migrations foundation and superseded files:'
             find database/migrations -maxdepth 1 -type f -name '*.sql' -printf '%f\n' | sort
           fi
           REHEARSAL_DIR="$RUNNER_TEMP/zeemark-full-schema-rehearsal"
@@ -44,7 +43,7 @@ jobs:
           mkdir -p supabase/migrations
           cp -R "$GITHUB_WORKSPACE/supabase/migrations/." supabase/migrations/
           python - <<'PY'
-          import pathlib, re, tomllib
+          import os, pathlib, re, shutil, tomllib
           path = pathlib.Path("supabase/config.toml")
           cfg = path.read_text()
           cfg, n = re.subn(r'(?m)^project_id\s*=.*$', 'project_id = "zeemark_full_schema_ci"', cfg, count=1)
@@ -54,13 +53,65 @@ jobs:
           path.write_text(cfg)
           parsed = tomllib.loads(cfg)
           assert parsed["db"]["major_version"] == 17
-          files = sorted(pathlib.Path("supabase/migrations").glob("*.sql"))
+          # Stage legacy prerequisites only in this disposable workspace.
+          # Preserve both 0013 and 0014 files; assigning a unique local version
+          # avoids Supabase's duplicate migration-version rejection.
+          legacy = pathlib.Path(os.environ["GITHUB_WORKSPACE"]) / "database/migrations"
+          staged = pathlib.Path("supabase/migrations")
+          foundation = [
+            "0001_catalog_foundation.sql",
+            "0002_catalog_row_level_security.sql",
+            "0003_catalog_rls_policy_optimization.sql",
+            "0004_zeemarkt_lb_database_country_lock.sql",
+            "0005_move_country_lock_function_private.sql",
+            "0006_public_catalog_column_permissions.sql",
+            "0007_staff_only_product_cost_read.sql",
+            "0008_server_only_product_cost_rpc.sql",
+            "0009_remove_temporary_cost_rpc.sql",
+            "0010_supplier_due_diligence_and_product_source_fields.sql",
+            "0011_restrict_catalog_browser_write_grants.sql",
+            "0012_staff_product_approval_and_pricing_rpc.sql",
+            "0013_catalog_read_grants_and_privilege_cleanup.sql",
+            "0013_order_payment_supplier_settlement_foundation.sql",
+            "0014_staff_product_approval_role_null_guard.sql",
+            "0014_usd_treasury_account_registry.sql",
+            "0015_hot_deals_promotions.sql",
+            "0016_hot_deals_column_privileges.sql",
+            "0017_product_cost_column_privilege_hardening.sql",
+            "0018_guest_order_request_atomic_submission.sql",
+            "0019_guest_order_request_snapshot_consistency.sql",
+            "0020_audited_customer_order_status.sql",
+            "0021_secure_first_admin_invitation.sql",
+            "0022_intelligence_engine_data_foundation.sql",
+            "0023_supplier_catalogue_import_intake.sql",
+            "0024_guest_order_request_country_lock.sql",
+          ]
+          replacements = {
+            "0025_landed_cost_product_approval.sql": "20261212203000_0025_landed_cost_product_approval.sql",
+            "0026_agent_task_queue.sql": "20261217020000_0026_agent_task_queue.sql",
+          }
+          assert {p.name for p in legacy.glob("*.sql")} == set(foundation) | set(replacements), "historical inventory changed; review ordering"
+          for old_name, canonical_name in replacements.items():
+              assert (staged / canonical_name).is_file(), f"missing canonical replacement: {canonical_name}"
+          assert (legacy / "0025_landed_cost_product_approval.sql").read_bytes() == (staged / replacements["0025_landed_cost_product_approval.sql"]).read_bytes(), "landed-cost duplicate diverged"
+          # 0026 legacy public queue is intentionally superseded by the private queue.
+          forward = sorted(staged.glob("*.sql"))
+          assert forward and forward[0].name == "20261205122851_media_campaign_drafts.sql", "review first timestamped migration"
+          foundation_versions = []
+          for i, name in enumerate(foundation, 1):
+              version = f"202612040000{i:02d}"
+              destination = staged / f"{version}_{name}"
+              assert not destination.exists(), f"staging collision: {destination}"
+              shutil.copyfile(legacy / name, destination)
+              foundation_versions.append(version)
+          files = sorted(staged.glob("*.sql"))
           assert files, "no migration files"
           versions = [p.name.split("_", 1)[0] for p in files]
           assert all(re.fullmatch(r"\d{14}", v) for v in versions), "non-timestamp migration version"
           assert len(set(versions)) == len(versions), "duplicate migration version"
+          assert versions == foundation_versions + [p.name.split("_", 1)[0] for p in forward], "migration dependency order changed"
           pathlib.Path("expected-versions.txt").write_text("\n".join(versions) + "\n")
-          print(f"Rehearsing {len(files)} timestamped migrations")
+          print(f"Rehearsing {len(foundation)} legacy prerequisites and {len(forward)} timestamped migrations ({len(files)} total)")
           PY
       - name: Start fresh disposable Supabase stack
         shell: bash
@@ -93,10 +144,18 @@ jobs:
                OR to_regclass('public.order_items') IS NULL
                OR to_regclass('public.products') IS NULL
                OR to_regclass('public.suppliers') IS NULL
-               OR to_regclass('auth.users') IS NULL THEN
+               OR to_regclass('auth.users') IS NULL
+               OR to_regclass('private.zeemark_agent_tasks') IS NULL
+               OR to_regprocedure('private.zeemarkt_marketplace_country()') IS NULL THEN
               RAISE EXCEPTION 'Core application or Supabase Auth schema is missing';
             END IF;
-          END
+            IF private.zeemarkt_marketplace_country() IS DISTINCT FROM 'LB' THEN
+              RAISE EXCEPTION 'Disposable database country lock must be LB';
+            END IF;
+            IF to_regclass('public.agent_tasks') IS NOT NULL THEN
+              RAISE EXCEPTION 'Superseded public agent queue was applied';
+            END IF;
+          END;
           $$;
           SQL
       - name: Shut down disposable stack
