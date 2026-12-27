@@ -166,7 +166,7 @@ jobs:
           test ! -e supabase/.temp/project-ref
           db=supabase_db_zeemark_full_schema_ci
           docker exec -i "$db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
-          DO $
+          DO $ledger_acl$
           DECLARE
             ledger regclass := 'public.financial_ledger_entries'::regclass;
             role_name text;
@@ -186,7 +186,7 @@ jobs:
               END IF;
             END LOOP;
           END;
-          $;
+          $ledger_acl$;
           SQL
       - name: Shut down disposable stack
         if: always()
