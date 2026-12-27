@@ -3,7 +3,7 @@ name: Full isolated Supabase migration rehearsal
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    branches: ['test/combined-launch-gates-20261220']
+    branches: ['test/combined-launch-gates-20261220', 'test/full-schema-rehearsal-20261221']
     paths:
       - 'supabase/migrations/**'
       - 'database/migrations/**'
@@ -157,6 +157,36 @@ jobs:
             END IF;
           END;
           $$;
+          SQL
+      - name: Verify effective append-only financial ledger privileges
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$REHEARSAL_DIR"
+          test ! -e supabase/.temp/project-ref
+          db=supabase_db_zeemark_full_schema_ci
+          docker exec -i "$db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          DO $
+          DECLARE
+            ledger regclass := 'public.financial_ledger_entries'::regclass;
+            role_name text;
+          BEGIN
+            IF NOT has_table_privilege('service_role', ledger, 'SELECT')
+               OR NOT has_table_privilege('service_role', ledger, 'INSERT') THEN
+              RAISE EXCEPTION 'Ledger service_role must retain SELECT/INSERT';
+            END IF;
+            IF has_table_privilege('service_role', ledger, 'UPDATE, DELETE, TRUNCATE')
+               OR has_any_column_privilege('service_role', ledger, 'UPDATE') THEN
+              RAISE EXCEPTION 'Ledger service_role can mutate existing history';
+            END IF;
+            FOREACH role_name IN ARRAY ARRAY['anon', 'authenticated'] LOOP
+              IF has_table_privilege(role_name, ledger, 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE')
+                 OR has_any_column_privilege(role_name, ledger, 'SELECT, INSERT, UPDATE') THEN
+                RAISE EXCEPTION 'Browser role % has ledger access', role_name;
+              END IF;
+            END LOOP;
+          END;
+          $;
           SQL
       - name: Shut down disposable stack
         if: always()
