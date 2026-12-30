@@ -7,6 +7,7 @@ on:
     paths:
       - 'supabase/migrations/**'
       - 'database/migrations/**'
+      - 'database/tests/financial_ledger_transactions.sql'
       - '.github/workflows/full-supabase-migration-rehearsal.yml'
   workflow_dispatch:
 
@@ -188,6 +189,16 @@ jobs:
           END;
           $ledger_acl$;
           SQL
+      - name: Exercise ledger transactions in the unseeded local database
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$REHEARSAL_DIR"
+          test ! -e supabase/.temp/project-ref
+          db=supabase_db_zeemark_full_schema_ci
+          docker exec -i -e PGAPPNAME=zeemark_disposable_ledger "$db" \
+            psql -X -w -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            < "$GITHUB_WORKSPACE/database/tests/financial_ledger_transactions.sql"
       - name: Shut down disposable stack
         if: always()
         shell: bash
