@@ -20,13 +20,21 @@ export interface SupplierDispatchGate {
   stockConfirmed: boolean;
 }
 
+// A malformed or inherited runtime payload must not authorize a financial action.
+function hasOwnGateFields(input: unknown, keys: readonly string[]): boolean {
+  return input !== null && typeof input === "object" && !Array.isArray(input)
+    && keys.every(key => Object.prototype.hasOwnProperty.call(input, key));
+}
+
 export function canDispatchSupplierOrder(input: SupplierDispatchGate): boolean {
+  if (!hasOwnGateFields(input, ["paymentStatus", "supplierStatus", "paymentTermsStatus",
+    "shipsToCountry", "supportsDropshipping", "stockConfirmed"])) return false;
   return input.paymentStatus === "captured"
     && input.supplierStatus === "approved"
     && input.paymentTermsStatus === "approved"
-    && input.shipsToCountry
-    && input.supportsDropshipping
-    && input.stockConfirmed;
+    && input.shipsToCountry === true
+    && input.supportsDropshipping === true
+    && input.stockConfirmed === true;
 }
 
 export interface SupplierSettlementGate {
@@ -37,12 +45,11 @@ export interface SupplierSettlementGate {
 }
 
 export function canReleaseSupplierSettlement(input: SupplierSettlementGate): boolean {
+  if (!hasOwnGateFields(input, ["paymentStatus", "supplierOrderStatus", "paymentTermsStatus",
+    "fundsCleared"])) return false;
   return input.paymentStatus === "captured"
-    && input.fundsCleared
-    && (input.supplierOrderStatus === "accepted"
-      || input.supplierOrderStatus === "processing"
-      || input.supplierOrderStatus === "shipped"
-      || input.supplierOrderStatus === "delivered")
+    && input.fundsCleared === true
+    && input.supplierOrderStatus === "delivered"
     && input.paymentTermsStatus === "approved";
 }
 
@@ -103,5 +110,9 @@ export function canTransitionCustomerOrder(
   current: CustomerOrderStatus,
   next: CustomerOrderStatus,
 ): boolean {
-  return customerOrderTransitions[current]?.includes(next) ?? false;
+  if (typeof current !== "string" || typeof next !== "string"
+    || !Object.prototype.hasOwnProperty.call(customerOrderTransitions, current)) {
+    return false;
+  }
+  return customerOrderTransitions[current].includes(next);
 }
