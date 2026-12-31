@@ -10,6 +10,8 @@ on:
       - 'database/tests/financial_ledger_transactions.sql'
       - 'database/tests/financial_identity_candidate_rehearsal.sql'
       - 'database/tests/settlement_candidate_rehearsal.sql'
+      - 'database/tests/settlement_eligibility_rehearsal.sql'
+      - 'database/tests/run-settlement-concurrency.sh'
       - '.github/workflows/full-supabase-migration-rehearsal.yml'
   workflow_dispatch:
 
@@ -225,6 +227,9 @@ jobs:
           docker exec -i -e PGAPPNAME=zeemark_disposable_settlement "$db" \
             psql -X -w -U postgres -d postgres -v ON_ERROR_STOP=1 \
             < "$GITHUB_WORKSPACE/database/tests/settlement_candidate_rehearsal.sql"
+      - name: Verify eligibility candidate and concurrent synthetic reservations
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/database/tests/run-settlement-concurrency.sh"
       - name: Shut down disposable stack
         if: always()
         shell: bash
