@@ -1,0 +1,39 @@
+name: Order fulfilment domain regression
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main, 'test/combined-launch-gates-20261220', 'test/full-schema-rehearsal-20261221', 'test/ledger-append-only-acl-20261227']
+    paths:
+      - 'packages/catalog-domain/src/order-workflow.ts'
+      - 'packages/catalog-domain/test/order-workflow.test.ts'
+      - 'packages/catalog-domain/test/*.node.mjs'
+      - '.github/workflows/order-fulfilment-domain.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'packages/catalog-domain/src/order-workflow.ts'
+      - 'packages/catalog-domain/test/*.node.mjs'
+      - '.github/workflows/order-fulfilment-domain.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  order-domain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify settlement, dispatch and customer transition fail closed
+        run: |
+          node --experimental-strip-types --test \
+            packages/catalog-domain/test/settlement-policy.node.mjs \
+            packages/catalog-domain/test/dispatch-gate.node.mjs \
+            packages/catalog-domain/test/customer-transition.node.mjs \
+            packages/catalog-domain/test/fulfilment-input-boundary.node.mjs

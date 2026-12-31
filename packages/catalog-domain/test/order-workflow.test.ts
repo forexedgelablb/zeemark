@@ -29,31 +29,29 @@ describe("ZEEMARK supplier order workflow", () => {
     expect(canDispatchSupplierOrder({ ...dispatch, supportsDropshipping: false })).toBe(false);
   });
 
-  it("releases a supplier payable only after customer funds clear and supplier accepts", () => {
-    expect(canReleaseSupplierSettlement({
-      paymentStatus: "captured",
-      supplierOrderStatus: "accepted",
-      paymentTermsStatus: "approved",
+  it("fails closed on malformed dispatch capability flags", () => {
+    expect(canDispatchSupplierOrder(dispatch)).toBe(true);
+    for (const key of ["shipsToCountry", "supportsDropshipping", "stockConfirmed"] as const) {
+      for (const value of [undefined, null, 0, 1, "true", "false", "", {}, []]) {
+        expect(canDispatchSupplierOrder({ ...dispatch, [key]: value } as unknown as typeof dispatch)).toBe(false);
+      }
+    }
+  });
+
+  it("requires delivery, cleared funds and approved terms before settlement", () => {
+    const delivered = {
+      paymentStatus: "captured" as const,
+      supplierOrderStatus: "delivered" as const,
+      paymentTermsStatus: "approved" as const,
       fundsCleared: true,
-    })).toBe(true);
-    expect(canReleaseSupplierSettlement({
-      paymentStatus: "pending",
-      supplierOrderStatus: "accepted",
-      paymentTermsStatus: "approved",
-      fundsCleared: true,
-    })).toBe(false);
-    expect(canReleaseSupplierSettlement({
-      paymentStatus: "captured",
-      supplierOrderStatus: "pending_confirmation",
-      paymentTermsStatus: "approved",
-      fundsCleared: true,
-    })).toBe(false);
-    expect(canReleaseSupplierSettlement({
-      paymentStatus: "captured",
-      supplierOrderStatus: "accepted",
-      paymentTermsStatus: "approved",
-      fundsCleared: false,
-    })).toBe(false);
+    };
+    expect(canReleaseSupplierSettlement(delivered)).toBe(true);
+    for (const supplierOrderStatus of ["pending_confirmation", "accepted", "processing", "shipped", "rejected", "cancelled", "exception"] as const) {
+      expect(canReleaseSupplierSettlement({ ...delivered, supplierOrderStatus })).toBe(false);
+    }
+    expect(canReleaseSupplierSettlement({ ...delivered, paymentStatus: "pending" })).toBe(false);
+    expect(canReleaseSupplierSettlement({ ...delivered, fundsCleared: false })).toBe(false);
+    expect(canReleaseSupplierSettlement({ ...delivered, paymentTermsStatus: "suspended" })).toBe(false);
   });
 
   it("calculates supplier payable in integer minor units", () => {
