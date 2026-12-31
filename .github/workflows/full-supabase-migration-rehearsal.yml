@@ -3,11 +3,15 @@ name: Full isolated Supabase migration rehearsal
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    branches: ['test/combined-launch-gates-20261220', 'test/full-schema-rehearsal-20261221']
+    branches: ['test/combined-launch-gates-20261220', 'test/full-schema-rehearsal-20261221', 'test/ledger-append-only-acl-20261227']
     paths:
       - 'supabase/migrations/**'
       - 'database/migrations/**'
       - 'database/tests/financial_ledger_transactions.sql'
+      - 'database/tests/financial_identity_candidate_rehearsal.sql'
+      - 'database/tests/settlement_candidate_rehearsal.sql'
+      - 'database/tests/settlement_eligibility_rehearsal.sql'
+      - 'database/tests/run-settlement-concurrency.sh'
       - '.github/workflows/full-supabase-migration-rehearsal.yml'
   workflow_dispatch:
 
@@ -199,6 +203,33 @@ jobs:
           docker exec -i -e PGAPPNAME=zeemark_disposable_ledger "$db" \
             psql -X -w -U postgres -d postgres -v ON_ERROR_STOP=1 \
             < "$GITHUB_WORKSPACE/database/tests/financial_ledger_transactions.sql"
+      - name: Reproduce and test financial identity constraint candidates with rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$REHEARSAL_DIR"
+          test ! -e supabase/.temp/project-ref
+          db=supabase_db_zeemark_full_schema_ci
+          docker exec "$db" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -A -t -c 'SELECT version FROM supabase_migrations.schema_migrations ORDER BY version' > identity-current-versions.txt
+          diff -u expected-versions.txt identity-current-versions.txt
+          docker exec -i -e PGAPPNAME=zeemark_disposable_finance_identity "$db" \
+            psql -X -w -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            < "$GITHUB_WORKSPACE/database/tests/financial_identity_candidate_rehearsal.sql"
+      - name: Reproduce settlement gaps and verify same-row candidate constraints
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$REHEARSAL_DIR"
+          test ! -e supabase/.temp/project-ref
+          db=supabase_db_zeemark_full_schema_ci
+          docker exec "$db" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -A -t -c 'SELECT version FROM supabase_migrations.schema_migrations ORDER BY version' > settlement-current-versions.txt
+          diff -u expected-versions.txt settlement-current-versions.txt
+          docker exec -i -e PGAPPNAME=zeemark_disposable_settlement "$db" \
+            psql -X -w -U postgres -d postgres -v ON_ERROR_STOP=1 \
+            < "$GITHUB_WORKSPACE/database/tests/settlement_candidate_rehearsal.sql"
+      - name: Verify eligibility candidate and concurrent synthetic reservations
+        shell: bash
+        run: bash "$GITHUB_WORKSPACE/database/tests/run-settlement-concurrency.sh"
       - name: Shut down disposable stack
         if: always()
         shell: bash
