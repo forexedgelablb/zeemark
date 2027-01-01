@@ -1,5 +1,5 @@
--- Disposable full-schema PostgreSQL acceptance only. Not a migration.
--- Phase 1 proves each existing gap on synthetic rows; phase 2 exercises candidate DDL, then rolls back all changes.
+-- Disposable LB only. Run baseline=true through 0032, false after the full reset.
+\if :baseline
 \set ON_ERROR_STOP on
 BEGIN;
 SET LOCAL lock_timeout = '3s';
@@ -20,7 +20,6 @@ BEGIN
  RAISE EXCEPTION 'Requires empty disposable LB schema and test marker';
  END IF;
 END $guard$;
--- Apply only after candidate constraints, in the same disposable transaction.
 INSERT INTO auth.users(id) VALUES ('28dec000-0000-4000-8000-000000000001');
 SET LOCAL ROLE service_role;
 DO $test$
@@ -91,9 +90,9 @@ BEGIN
  OR EXISTS (SELECT FROM pg_constraint WHERE conname IN ('supplier_payment_terms_approved_agreement_required','zm_terms_supplier_identity_uq','zm_suborder_supplier_identity_uq','zm_suborder_terms_supplier_fk','zm_settlement_supplier_fk','zm_payment_order_identity_uq','zm_ledger_payment_order_fk')) THEN
   RAISE EXCEPTION 'Rollback did not restore original disposable state';
  END IF;
- RAISE NOTICE 'PASS outer rollback restored empty fixture and removed candidate constraints';
+ RAISE NOTICE 'PASS baseline rollback restored empty fixture and unchanged schema';
 END $cleanup$;
-
+\else
 \set ON_ERROR_STOP on
 BEGIN;
 SET LOCAL lock_timeout = '3s';
@@ -114,37 +113,6 @@ BEGIN
  RAISE EXCEPTION 'Requires empty disposable LB schema and test marker';
  END IF;
 END $guard$;
--- DRAFT fragment: enclosing transaction required; no standalone application.
--- DRAFT ONLY, not a migration in the repository. Review full stream first.
--- Add a separately named constraint; validation fails closed if legacy rows violate it.
--- Do not silently repair or approve any existing supplier terms.
-ALTER TABLE public.supplier_payment_terms
-  ADD CONSTRAINT supplier_payment_terms_approved_agreement_required
-  CHECK (status <> 'approved' OR (
-    written_agreement_url IS NOT NULL
-    AND written_agreement_url ~* '^https?://'
-    AND approved_by IS NOT NULL
-    AND approved_at IS NOT NULL
-  ));
-
--- REVIEW ONLY. No migration number assigned. Apply only to a disposable clone
--- after checking the full migration stream and reviewing existing-row counts.
-
--- A validation failure must roll back; do not repair or delete existing records.
-ALTER TABLE public.supplier_payment_terms ADD CONSTRAINT zm_terms_supplier_identity_uq UNIQUE (country_code,supplier_id,id);
-ALTER TABLE public.supplier_orders ADD CONSTRAINT zm_suborder_supplier_identity_uq UNIQUE (country_code,supplier_id,id);
-ALTER TABLE public.supplier_orders ADD CONSTRAINT zm_suborder_terms_supplier_fk FOREIGN KEY (country_code,supplier_id,payment_terms_id) REFERENCES public.supplier_payment_terms(country_code,supplier_id,id) ON DELETE RESTRICT;
-ALTER TABLE public.supplier_settlements ADD CONSTRAINT zm_settlement_supplier_fk FOREIGN KEY (country_code,supplier_id,supplier_order_id) REFERENCES public.supplier_orders(country_code,supplier_id,id) ON DELETE RESTRICT;
-
--- REVIEW ONLY. Not an assigned migration. Never apply to hosted data in this task.
--- Preserve optional references; validate consistency when both are provided.
-
-ALTER TABLE public.payments ADD CONSTRAINT zm_payment_order_identity_uq
- UNIQUE (country_code, order_id, id);
-ALTER TABLE public.financial_ledger_entries ADD CONSTRAINT zm_ledger_payment_order_fk
- FOREIGN KEY (country_code, order_id, payment_id)
- REFERENCES public.payments(country_code, order_id, id) ON DELETE RESTRICT;
--- Apply only after candidate constraints, in the same disposable transaction.
 INSERT INTO auth.users(id) VALUES ('28dec000-0000-4000-8000-000000000001');
 SET LOCAL ROLE service_role;
 DO $test$
@@ -215,9 +183,9 @@ BEGIN
  OR EXISTS (SELECT FROM public.supplier_orders)
  OR EXISTS (SELECT FROM public.supplier_settlements)
  OR EXISTS (SELECT FROM public.financial_ledger_entries)
- OR EXISTS (SELECT FROM auth.users WHERE id='28dec000-0000-4000-8000-000000000001')
- OR EXISTS (SELECT FROM pg_constraint WHERE conname IN ('supplier_payment_terms_approved_agreement_required','zm_terms_supplier_identity_uq','zm_suborder_supplier_identity_uq','zm_suborder_terms_supplier_fk','zm_settlement_supplier_fk','zm_payment_order_identity_uq','zm_ledger_payment_order_fk')) THEN
+ OR EXISTS (SELECT FROM auth.users WHERE id='28dec000-0000-4000-8000-000000000001') THEN
   RAISE EXCEPTION 'Rollback did not restore original disposable state';
  END IF;
- RAISE NOTICE 'PASS outer rollback restored empty fixture and removed candidate constraints';
+ RAISE NOTICE 'PASS outer rollback restored empty fixture';
 END $cleanup$;
+\endif
