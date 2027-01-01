@@ -3,7 +3,7 @@ name: Full isolated Supabase migration rehearsal
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    branches: ['test/combined-launch-gates-20261220', 'test/full-schema-rehearsal-20261221', 'test/ledger-append-only-acl-20261227', 'test/financial-identity-rehearsal-20261231', 'test/settlement-0033-20270101']
+    branches: ['test/combined-launch-gates-20261220', 'test/full-schema-rehearsal-20261221', 'test/ledger-append-only-acl-20261227', 'test/financial-identity-rehearsal-20261231', 'test/settlement-0033-20270101', 'test/combined-order-settlement-20270101']
     paths:
       - 'supabase/migrations/**'
       - 'database/migrations/**'
@@ -13,6 +13,9 @@ on:
       - 'database/tests/settlement_eligibility_rehearsal.sql'
       - 'database/tests/run-settlement-concurrency.sh'
       - 'database/tests/settlement_upgrade.sql'
+      - 'database/tests/order-edge-http.integration.mjs'
+      - 'supabase/functions/order-request/**'
+      - 'supabase/functions/staff-order-status/**'
       - '.github/workflows/full-supabase-migration-rehearsal.yml'
   workflow_dispatch:
 
@@ -48,6 +51,11 @@ jobs:
           supabase init
           mkdir -p supabase/migrations
           cp -R "$GITHUB_WORKSPACE/supabase/migrations/." supabase/migrations/
+          # Start only the two original order handlers in this local stack.
+          for function in order-request staff-order-status; do
+            mkdir -p "supabase/functions/$function"
+            cp "$GITHUB_WORKSPACE/supabase/functions/$function/index.ts" "supabase/functions/$function/index.ts"
+          done
           python - <<'PY'
           import os, pathlib, re, shutil, tomllib
           path = pathlib.Path("supabase/config.toml")
@@ -264,6 +272,15 @@ jobs:
           docker exec -i -e PGAPPNAME=zeemark_disposable_settlement "$db" \
             psql -X -w -U postgres -d postgres -v ON_ERROR_STOP=1 -v baseline=false \
             < "$GITHUB_WORKSPACE/database/tests/settlement_candidate_rehearsal.sql"
+      - name: Exercise actual local Edge runtime, Auth, order RPC and audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$REHEARSAL_DIR"
+          test ! -e supabase/.temp/project-ref
+          node "$GITHUB_WORKSPACE/database/tests/order-edge-http.integration.mjs"
+          # Reset only the isolated stack so the independent settlement test starts empty.
+          supabase db reset --local --no-seed
       - name: Verify installed eligibility guard and concurrent synthetic reservations
         shell: bash
         run: bash "$GITHUB_WORKSPACE/database/tests/run-settlement-concurrency.sh"

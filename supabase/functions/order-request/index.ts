@@ -50,6 +50,9 @@ Deno.serve(async (req: Request) => {
     });
     if (error) {
       const message = error.message ?? "";
+      if (error.code === "P0001" && message === "Marketplace country does not match this database") {
+        return json(400, { error: "This order cannot be placed in the selected marketplace.", code: "MARKETPLACE_COUNTRY_MISMATCH" });
+      }
       if (error.code === "22023" && message === "Request key already used for a different order request") {
         return json(409, { error: "This request key was already used for a different order. Check your earlier request before submitting another.", code: "ORDER_REQUEST_CONFLICT" });
       }

@@ -67,3 +67,21 @@ test('preserves the existing successful request response and reference', async (
   assert.equal(response.status, 201);
   assert.deepEqual(await response.json(), { order });
 });
+
+test('maps the real database country guard to a controlled client error', async () => {
+  const calls = configure({ data: null, error: { code: 'P0001', message: 'Marketplace country does not match this database' } });
+  const response = await invoke(new Request('https://example.invalid/order-request', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'idempotency-key': key },
+    body: JSON.stringify({ ...payload, countryCode: 'EG' }),
+  }));
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: 'This order cannot be placed in the selected marketplace.', code: 'MARKETPLACE_COUNTRY_MISMATCH' });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][1].p_country_code, 'EG');
+});
+test('does not misclassify a different error code with similar country text', async () => {
+  configure({ data: null, error: { code: 'XX000', message: 'Marketplace country does not match this database' } });
+  const response = await call();
+  assert.equal(response.status, 500);
+});
