@@ -3,7 +3,7 @@ name: Full isolated Supabase migration rehearsal
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    branches: ['test/combined-launch-gates-20261220', 'test/full-schema-rehearsal-20261221', 'test/ledger-append-only-acl-20261227', 'test/financial-identity-rehearsal-20261231']
+    branches: ['test/combined-launch-gates-20261220', 'test/full-schema-rehearsal-20261221', 'test/ledger-append-only-acl-20261227', 'test/financial-identity-rehearsal-20261231', 'test/settlement-0033-20270101']
     paths:
       - 'supabase/migrations/**'
       - 'database/migrations/**'
