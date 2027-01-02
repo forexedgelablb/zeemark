@@ -3,7 +3,7 @@ name: Full isolated Supabase migration rehearsal
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    branches: ['test/combined-launch-gates-20261220', 'test/full-schema-rehearsal-20261221', 'test/ledger-append-only-acl-20261227', 'test/financial-identity-rehearsal-20261231', 'test/settlement-0033-20270101', 'test/combined-order-settlement-20270101']
+    branches: ['test/combined-launch-gates-20261220', 'test/full-schema-rehearsal-20261221', 'test/ledger-append-only-acl-20261227', 'test/financial-identity-rehearsal-20261231', 'test/settlement-0033-20270101', 'test/combined-order-settlement-20270101', 'test/express-launch-app-ci-20270102']
     paths:
       - 'supabase/migrations/**'
       - 'database/migrations/**'
@@ -13,6 +13,7 @@ on:
       - 'database/tests/settlement_eligibility_rehearsal.sql'
       - 'database/tests/run-settlement-concurrency.sh'
       - 'database/tests/settlement_upgrade.sql'
+      - 'database/tests/promotion_role_claims.sql'
       - 'database/tests/order-edge-http.integration.mjs'
       - 'supabase/functions/order-request/**'
       - 'supabase/functions/staff-order-status/**'
@@ -158,6 +159,7 @@ jobs:
           docker exec "$db" psql -X -w -U postgres -d postgres -v ON_ERROR_STOP=1 -At \
             -c 'SELECT version FROM supabase_migrations.schema_migrations ORDER BY version' > pre-upgrade.txt
           diff -u baseline-versions.txt pre-upgrade.txt
+          docker exec -i "$db" psql -X -w -U postgres -d postgres -v ON_ERROR_STOP=1 -v expected_missing_role=22023 < "$tests/promotion_role_claims.sql"
           docker exec -i -e PGAPPNAME=zeemark_disposable_finance_identity "$db" \
             psql -X -w -U postgres -d postgres -v ON_ERROR_STOP=1 -v baseline=true \
             < "$tests/financial_identity_candidate_rehearsal.sql"
@@ -208,6 +210,14 @@ jobs:
           END;
           $$;
           SQL
+      - name: Reject missing promotion review role and preserve valid staff access
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$REHEARSAL_DIR"
+          test ! -e supabase/.temp/project-ref
+          db=supabase_db_zeemark_full_schema_ci
+          docker exec -i "$db" psql -X -w -U postgres -d postgres -v ON_ERROR_STOP=1 -v expected_missing_role=42501 < "$GITHUB_WORKSPACE/database/tests/promotion_role_claims.sql"
       - name: Verify effective append-only financial ledger privileges
         shell: bash
         run: |
